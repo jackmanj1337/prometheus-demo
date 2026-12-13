@@ -25,7 +25,11 @@ Future<void> main(List<String> arguments) async {
       'behavior': 'allow',
       'downloadPath': check.downloads.resolveSymbolicLinksSync(),
     });
-    await (phase == 'online' ? check.online() : check.offline());
+    await switch (phase) {
+      'online' => check.online(),
+      'offline' => check.offline(),
+      _ => check.measure(),
+    };
     await browser.close();
   } catch (_) {
     await check.last?.picture('$output/pictures/failure.png');
@@ -76,6 +80,47 @@ final class _Check {
     await _phone();
     await _leaveMidway();
   }
+
+  /// Prints a JSON line for `browser.py measure`: the milliseconds until the
+  /// first frame, with nothing stored and then from the store, and the
+  /// browser's process numbers while a battle is open.
+  Future<void> measure() async {
+    final first = await _open(1280, 800);
+    final fresh = await _firstFrame(first);
+    await _waitUntilStored(first);
+    await first.page.close();
+    final again = await _open(1280, 800);
+    final stored = await _firstFrame(again);
+    await MouseHands(again).button('Start battle');
+    await again.wait('End turn');
+    await Future<void>.delayed(const Duration(seconds: 5));
+    final answer = await browser.send('SystemInfo.getProcessInfo');
+    stdout.writeln(
+      jsonEncode({
+        'fresh': fresh,
+        'stored': stored,
+        'pids': [
+          for (final process in answer['processInfo']! as List)
+            (process as Map)['id'],
+        ],
+      }),
+    );
+    await stdout.flush();
+    // Waits for the memory to be read.
+    stdin.readLineSync();
+  }
+
+  Future<num> _firstFrame(App app) async => await app.page.evaluate(
+    "performance.getEntriesByName('first-frame')[0].startTime",
+  ) as num;
+
+  Future<void> _waitUntilStored(App app) =>
+      waitFor('the app to be stored', seconds: 60, () async {
+        final isReady = await app.page.evaluate(
+          'navigator.serviceWorker.ready.then((worker) => !!worker.active)',
+        );
+        return isReady == true ? true : null;
+      });
 
   Future<App> _open(
     int width,
@@ -273,12 +318,7 @@ final class _Check {
     await _chooseSeed(hands, full.seed);
     await hands.button('Start battle');
     await _play(app, _part(full.commands.take(_leftAfter)), [hands], null);
-    await waitFor('the app to be stored', seconds: 60, () async {
-      final isReady = await app.page.evaluate(
-        'navigator.serviceWorker.ready.then((worker) => !!worker.active)',
-      );
-      return isReady == true ? true : null;
-    });
+    await _waitUntilStored(app);
     stdout.writeln('Left a battle after $_leftAfter actions');
   }
 

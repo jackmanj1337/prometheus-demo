@@ -4,6 +4,7 @@ Usage:
   python prototypes/flutter/browser.py build [--dart PATH]
   python prototypes/flutter/browser.py serve [--port 8080] [--network]
   python prototypes/flutter/browser.py check [--dart PATH] [--browser PATH] [--show]
+  python prototypes/flutter/browser.py measure [--dart PATH] [--browser PATH]
 
 Dart is found as in check.py, with Flutter beside it. --browser, or the BROWSER
 variable, names Chrome or Edge when it is not in a usual place. --show opens its
@@ -18,6 +19,7 @@ import http.server
 import json
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -164,26 +166,60 @@ def check(dart, browser, is_shown):
     print(f"Pictures: {CHECKED / 'pictures'}")
 
 
+def measure(dart, browser):
+    """Start five times with an empty profile, from a server on this computer."""
+    from package import STARTS, memory_of
+
+    dart, _ = find_tools(dart)
+    browser = find_browser(browser)
+    CHECKED.mkdir(parents=True, exist_ok=True)
+    server = open_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    results = []
+    for _ in range(STARTS):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+            command = [
+                dart, "run", "tool/browser_check.dart", "measure",
+                f"http://localhost:{server.server_port}/", browser, profile, CHECKED, MILESTONE, "hidden",
+            ]
+            with subprocess.Popen(
+                [str(part) for part in command], cwd=PLAYER, text=True,
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            ) as process:
+                found = next((json.loads(line) for line in process.stdout if line.startswith("{")), None)
+                if not found:
+                    sys.exit("FAILED: the browser gave no measurements")
+                results.append((found["fresh"], found["stored"], *memory_of(found["pids"])))
+                process.stdin.write("\n")
+    server.shutdown()
+    fresh, stored, private, whole = (statistics.median(values) for values in zip(*results))
+    print(f"First frame after {fresh:.0f} ms the first time, {stored:.0f} ms from the browser's own store")
+    print(f"The whole browser: {private:.0f} MB private, {whole:.0f} MB with shared, with a battle open")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("build", "serve", "check"):
+    for name in ("build", "serve", "check", "measure"):
         command = commands.add_parser(name)
         if name == "serve":
             command.add_argument("--port", type=int, default=8080)
             command.add_argument("--network", action="store_true")
         else:
             command.add_argument("--dart", default=os.environ.get("DART") or "dart")
-        if name == "check":
+        if name in ("check", "measure"):
             command.add_argument("--browser", default=os.environ.get("BROWSER"))
+        if name == "check":
             command.add_argument("--show", action="store_true")
     options = parser.parse_args()
     if options.command == "build":
         build(options.dart)
     elif options.command == "serve":
         serve(options.port, options.network)
-    else:
+    elif options.command == "check":
         check(options.dart, options.browser, options.show)
+    else:
+        measure(options.dart, options.browser)
 
 
 if __name__ == "__main__":
