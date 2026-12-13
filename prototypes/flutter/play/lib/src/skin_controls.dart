@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_board/board.dart';
 
-import 'file_dialog.dart';
+import 'platform_files_native.dart'
+    if (dart.library.js_interop) 'platform_files_web.dart';
 import 'skin_choice.dart';
 
 /// Changes skin, including to a skin file on this computer.
@@ -20,12 +21,12 @@ class SkinPicker extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     try {
       if (index != _openFile) return await skins.choose(index);
-      final path = await showFileDialog(
+      final file = await pickJsonFile(
         context,
         title: 'Open a skin file',
         folder: folder,
       );
-      if (path != null) await skins.addFile(path);
+      if (file != null) await skins.addFile('${file.folder}/${file.name}');
     } catch (error) {
       messenger.showSnackBar(
         SnackBar(content: Text('The skin was not changed. $error')),
@@ -41,7 +42,11 @@ class SkinPicker extends StatelessWidget {
     items: [
       for (final (index, label) in skins.labels.indexed)
         DropdownMenuItem(value: index, child: Text(label)),
-      const DropdownMenuItem(value: _openFile, child: Text('Open skin file…')),
+      if (canOpenSkinFiles)
+        const DropdownMenuItem(
+          value: _openFile,
+          child: Text('Open skin file…'),
+        ),
     ],
     onChanged: (index) => _choose(context, index!),
   );

@@ -72,17 +72,22 @@ def compare_played(shared, headless):
     print(f"{len(scripts)} of these came from the player app, and {len(copies)} more full battles were identical.")
 
 
+def find_tools(dart, needs_flutter=True):
+    dart = shutil.which(dart)
+    if not dart:
+        sys.exit("Dart was not found. Pass --dart PATH or set DART.")
+    flutter = shutil.which("flutter", path=Path(dart).parent)
+    if not flutter and needs_flutter:
+        sys.exit("Flutter was not found beside Dart. Use the Dart in the Flutter SDK.")
+    return dart, flutter
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dart", default=os.environ.get("DART") or "dart")
     parser.add_argument("--rules-only", action="store_true", help="skip everything that needs Flutter")
     options = parser.parse_args()
-    dart = shutil.which(options.dart)
-    if not dart:
-        sys.exit("Dart was not found. Pass --dart PATH or set DART.")
-    flutter = shutil.which("flutter", path=Path(dart).parent)
-    if not flutter and not options.rules_only:
-        sys.exit("Flutter was not found beside Dart. Use the Dart in the Flutter SDK, or --rules-only.")
+    dart, flutter = find_tools(options.dart, needs_flutter=not options.rules_only)
 
     shared = ROOT / "tools" / "demo.py"
     run("Shared files", sys.executable, shared, "setup", cwd=ROOT)

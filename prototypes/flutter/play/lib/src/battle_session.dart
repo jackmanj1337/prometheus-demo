@@ -29,6 +29,15 @@ final class BattleSession extends ChangeNotifier {
     _start();
   }
 
+  /// Returns to where [script] stops, by giving its commands again.
+  ///
+  /// Throws a [FormatException] when a command no longer fits [pack].
+  BattleSession.resume(this.pack, BattleScript script)
+    : _seed = script.seed,
+      setup = script.setup {
+    _start(script.commands);
+  }
+
   final Pack pack;
   final BattleSetup setup;
   int _seed;
@@ -38,9 +47,14 @@ final class BattleSession extends ChangeNotifier {
   Tile? _destination;
   BattleUnit? _target;
   bool _isFast = false;
+  List<Command> _commands = [];
 
   int get seed => _seed;
   Battle get battle => _battle;
+
+  /// What the person has commanded so far. With the pack, the seed and the
+  /// setup, it is enough to repeat the whole battle.
+  List<Command> get commands => List.unmodifiable(_commands);
   Playback get playback => _playback;
 
   Stage get stage {
@@ -150,17 +164,23 @@ final class BattleSession extends ChangeNotifier {
   void act(ActionKind kind) {
     final unit = _selected!;
     final destination = _destination!;
-    final rejection = _battle.apply(
-      UnitCommand(unit.id, destination, kind, target: _target?.id),
+    final command = UnitCommand(
+      unit.id,
+      destination,
+      kind,
+      target: _target?.id,
     );
+    final rejection = _battle.apply(command);
     assert(rejection == null, 'the menu offered an illegal action');
     if (rejection != null) return;
+    _commands.add(command);
     _playback.unitNamed(unit.id)!.tile = destination;
     _showResult();
   }
 
   void endPhase() {
-    _battle.apply(const EndPhase());
+    if (_battle.apply(const EndPhase()) != null) return;
+    _commands.add(const EndPhase());
     _showResult();
   }
 
@@ -182,10 +202,19 @@ final class BattleSession extends ChangeNotifier {
     super.dispose();
   }
 
-  void _start() {
+  void _start([List<Command> commands = const []]) {
     _clear();
     _battle = Battle(pack, seed: _seed, setup: setup);
-    _playback = Playback(_battle, setup: setup)
+    _commands = [];
+    for (final command in commands) {
+      if (_battle.apply(command) case final rejection?) {
+        throw FormatException('An action no longer fits: ${rejection.code}');
+      }
+      _commands.add(command);
+    }
+    _playback = Playback(_battle, setup: setup);
+    if (commands.isNotEmpty) _playback.skip();
+    _playback
       ..isFast = _isFast
       ..addListener(notifyListeners);
   }

@@ -591,6 +591,7 @@ class _EditorPageState extends State<EditorPage> {
       units: [
         for (final unit in pack.units)
           BoardUnit(
+            name: unit.name,
             sprite: unit.sprite,
             faction: unit.faction,
             tile: unit.tile,

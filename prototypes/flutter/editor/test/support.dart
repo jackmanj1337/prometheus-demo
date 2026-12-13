@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_board/board.dart';
 import 'package:prometheus_editor/src/editor_page.dart';
+import 'package:prometheus_play/play.dart';
 
 /// A frozen input, wherever the tests were started from.
 String milestonePath(String name) {
@@ -104,6 +105,30 @@ extension Author on WidgetTester {
   /// Shows the results still to come at once.
   Future<void> skip() async {
     if (find.text('Skip').evaluate().isNotEmpty) await click('Skip');
+  }
+
+  /// Gives [commands] in the preview by pressing tiles and buttons.
+  Future<void> play(List<Command> commands) async {
+    for (final command in commands) {
+      final battle = widget<BattleView>(find.byType(BattleView)).session.battle;
+      switch (command) {
+        case EndPhase():
+          await endTurn();
+        case UnitCommand(:final unit, :final to, :final kind, :final target):
+          final from = battle.livingUnit(unit)!.tile;
+          await clickTile(from.column, from.row);
+          await clickTile(to.column, to.row);
+          if (battle.livingUnit(target) case final target?) {
+            await click('Attack ${target.definition.name}');
+          }
+          await click(switch (kind) {
+            ActionKind.attack => 'Attack',
+            ActionKind.wait => 'Wait',
+            ActionKind.seize => 'Seize',
+          });
+          await skip();
+      }
+    }
   }
 
   /// Starts the preview's battle again.

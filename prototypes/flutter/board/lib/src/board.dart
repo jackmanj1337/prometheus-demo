@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:prometheus_battle/battle.dart';
 
@@ -11,6 +12,7 @@ import 'skin.dart';
 /// A unit as the board shows it.
 final class BoardUnit {
   const BoardUnit({
+    required this.name,
     required this.sprite,
     required this.faction,
     required this.tile,
@@ -18,6 +20,7 @@ final class BoardUnit {
     this.isSpent = false,
   });
 
+  final String name;
   final String sprite;
   final String faction;
   final Tile tile;
@@ -165,6 +168,40 @@ final class _BoardPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BoardPainter oldDelegate) => true;
+
+  /// Describes each tile to screen readers, such as `1,6 plain, Blade, player,
+  /// health 20`. Browser checks find tiles by the same words.
+  @override
+  SemanticsBuilderCallback get semanticsBuilder => (_) {
+    final pack = board.pack;
+    final units = {for (final unit in board.units) unit.tile: unit};
+    return [
+      for (var row = 0; row < pack.rows; row++)
+        for (var column = 0; column < pack.columns; column++)
+          _tileSemantics((
+            column: column,
+            row: row,
+          ), units[(column: column, row: row)]),
+    ];
+  };
+
+  CustomPainterSemantics _tileSemantics(Tile tile, BoardUnit? unit) {
+    final onPress = board.onPress;
+    return CustomPainterSemantics(
+      key: ValueKey(tile),
+      rect: geometry.rectOf(tile),
+      properties: SemanticsProperties(
+        label: [
+          '${tile.column},${tile.row} ${board.pack.terrainAt(tile).id}',
+          if (unit != null) ...[unit.name, unit.faction],
+          if (unit?.health case final health?) 'health $health',
+        ].join(', '),
+        textDirection: TextDirection.ltr,
+        button: true,
+        onTap: onPress == null ? null : () => onPress(tile),
+      ),
+    );
+  }
 
   @override
   void paint(Canvas canvas, Size size) {

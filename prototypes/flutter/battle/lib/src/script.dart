@@ -5,6 +5,13 @@ import 'tile.dart';
 
 /// A seed, a starting state and a person's commands.
 final class BattleScript {
+  const BattleScript({
+    required this.id,
+    required this.seed,
+    this.setup = const BattleSetup(),
+    this.commands = const [],
+  });
+
   BattleScript.fromJson(Json json)
     : id = json['id'] as String,
       seed = json['seed'] as int,
@@ -17,6 +24,35 @@ final class BattleScript {
   final int seed;
   final BattleSetup setup;
   final List<Command> commands;
+
+  Json toJson() => {
+    'id': id,
+    'seed': seed,
+    'setup': {
+      'turn': setup.turn,
+      'remove': [...setup.removed],
+      'units': {
+        for (final MapEntry(key: unit, value: changes) in setup.units.entries)
+          unit: {
+            'tile': ?changes.tile?.toJson(),
+            'hp': ?changes.hp,
+            'mov': ?changes.movement,
+          },
+      },
+    },
+    'actions': [
+      for (final command in commands)
+        switch (command) {
+          EndPhase() => {'do': 'end_phase'},
+          UnitCommand(:final unit, :final to, :final kind, :final target) => {
+            'unit': unit,
+            'to': to.toJson(),
+            'do': kind.name,
+            'target': ?target,
+          },
+        },
+    ],
+  };
 
   static BattleSetup _setup(Object? json) {
     if (json == null) return const BattleSetup();

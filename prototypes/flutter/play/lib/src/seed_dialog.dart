@@ -25,6 +25,9 @@ class _SeedDialog extends StatefulWidget {
 }
 
 class _SeedDialogState extends State<_SeedDialog> {
+  /// A browser rounds larger numbers, which would change the dice.
+  static const _largestSeed = 999999999999999;
+
   late final _text = TextEditingController(text: '${widget.seed}');
   String? _error;
 
@@ -45,8 +48,8 @@ class _SeedDialogState extends State<_SeedDialog> {
 
   void _finish() {
     final seed = int.tryParse(_text.text.trim());
-    if (seed == null) {
-      setState(() => _error = 'Enter a whole number');
+    if (seed == null || seed.abs() > _largestSeed) {
+      setState(() => _error = 'Enter a whole number of at most 15 digits');
     } else {
       Navigator.pop(context, seed);
     }
@@ -121,13 +124,14 @@ class _SeedDialogState extends State<_SeedDialog> {
         _ => _isFresh ? key : '$text$key',
       });
     },
-    child: Text(
-      key,
-      semanticsLabel: switch (key) {
-        'C' => 'Clear',
-        '←' => 'Delete the last digit',
-        _ => null,
-      },
-    ),
+    child: switch (key) {
+      // Roboto has no arrow, and a browser would fetch another font for it.
+      '←' => const Icon(
+        Icons.backspace_outlined,
+        semanticLabel: 'Delete the last digit',
+      ),
+      'C' => const Text('C', semanticsLabel: 'Clear'),
+      _ => Text(key),
+    },
   );
 }

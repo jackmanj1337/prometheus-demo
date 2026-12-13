@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Relative, so the built folder works at any address. -->
+  <base href="./">
+  <meta charset="UTF-8">
+  <meta name="description" content="Plays a small tactics battle, also without a connection.">
+  <meta name="theme-color" content="#111418">
+
+  <!--
+    For the iPhone home screen. Leaving out viewport-fit=cover keeps the app
+    clear of the notch and the home indicator.
+  -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Prometheus">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Prometheus player</title>
+  <style>
+    html { background: #111418; color: #e1e2e8; font: 18px system-ui, sans-serif; }
+    #loading { position: fixed; inset: 0; display: grid; place-items: center; }
+  </style>
+</head>
+<body>
+  <div id="loading"><p>Loading…</p></div>
+  <noscript>This game needs JavaScript.</noscript>
+  <script>
+    addEventListener('flutter-first-frame', () => {
+      performance.mark('first-frame');
+      document.getElementById('loading').remove();
+    });
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

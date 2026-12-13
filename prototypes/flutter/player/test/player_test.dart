@@ -273,6 +273,103 @@ void main() {
     expect(banners, containsAll(['Enemy phase', 'Your phase']));
   });
 
+  testWidgets('a battle is kept after every action and can be continued', (
+    tester,
+  ) async {
+    tester.useSize(844, 390);
+    final script = scriptNamed('FULL_win_from_start');
+    final slot = MemorySlot();
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await tester.startPlayer(saves: slot);
+    expect(tester.shows('Continue saved battle'), isFalse);
+    await hands.button('Start battle');
+    await _restart(tester, hands, script.seed);
+    expect(slot.text, isNull);
+
+    // The app is closed and opened again after every third command.
+    for (var done = 0; done < script.commands.length; done += 3) {
+      await playCommands(
+        tester,
+        script.commands.skip(done).take(3),
+        (_) => hands,
+      );
+      final log = tester.session.logText;
+      await tester.startPlayer(saves: slot);
+      await hands.button('Continue saved battle');
+      expect(tester.session.logText, log);
+    }
+    expect(find.text('Victory'), findsWidgets);
+    expect(
+      jsonDecode(tester.session.logText),
+      runScript(referencePack(), script),
+    );
+  });
+
+  testWidgets('play goes on when a battle cannot be kept or continued', (
+    tester,
+  ) async {
+    tester.useSize(844, 390);
+    final slot = MemorySlot()
+      ..text = '{"save_version": 1}'
+      ..isFull = true;
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await tester.startPlayer(saves: slot);
+    await hands.button('Continue saved battle');
+    expect(find.textContaining('cannot be continued'), findsOneWidget);
+    await hands.button('Start battle');
+    await hands.tile(at(1, 6));
+    await hands.tile(at(1, 6));
+    await hands.button('Wait');
+    expect(find.textContaining('cannot be kept'), findsOneWidget);
+    expect(tester.session.battle.events, hasLength(3));
+  });
+
+  testWidgets('screen readers can find and press tiles', (tester) async {
+    tester.useSize(1280, 800);
+    final semantics = tester.ensureSemantics();
+    await tester.startPlayer();
+    final hands = PointerHands(tester, PointerDeviceKind.mouse);
+    await hands.button('Start battle');
+    tester.semantics.tap(
+      find.semantics.byLabel('1,6 plain, Blade, player, health 20'),
+    );
+    await tester.pumpAndSettle();
+    expect(tester.session.selected!.id, 'blade');
+    semantics.dispose();
+  });
+
+  testWidgets('seeds that browsers would round are refused', (tester) async {
+    tester.useSize(1280, 800);
+    await tester.startPlayer();
+    final hands = PointerHands(tester, PointerDeviceKind.mouse);
+    await hands.button('Change seed');
+    await tester.enterText(
+      find.byKey(const ValueKey('seed')),
+      '9007199254740993',
+    );
+    await hands.button('Use seed');
+    expect(find.textContaining('at most 15 digits'), findsOneWidget);
+    await hands.button('Cancel');
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('a saved log is announced without covering a button', (
+    tester,
+  ) async {
+    tester.useSize(844, 390);
+    final folder = folderWith(['reference-battle.json']);
+    await tester.startPlayer(openPath: '$folder/reference-battle.json');
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await hands.button('Start battle');
+    await saveLog(tester, hands, '$folder/reference_battle-seed-1.json');
+    expect(find.textContaining('Saved to'), findsOneWidget);
+    await hands.button('End turn');
+    expect(find.text('End anyway'), findsOneWidget);
+    await hands.button('Keep playing');
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.textContaining('Saved to'), findsNothing);
+  });
+
   testWidgets('a window taller than wide can be played', (tester) async {
     tester.useSize(390, 844);
     await tester.startPlayer();

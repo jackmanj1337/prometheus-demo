@@ -9,6 +9,13 @@ import 'support.dart';
 BattleSession _sessionFor(BattleScript script) =>
     BattleSession(referencePack(), seed: script.seed, setup: script.setup);
 
+BattleScript _part(BattleScript script, List<Command> commands) => BattleScript(
+  id: script.id,
+  seed: script.seed,
+  setup: script.setup,
+  commands: commands,
+);
+
 void main() {
   test('every legal script gives the headless runner\'s log, twice', () {
     var played = 0;
@@ -24,6 +31,50 @@ void main() {
       played++;
     }
     expect(played, 16);
+  });
+
+  test('a battle left at any point continues to the same log', () {
+    final json = jsonObject(readMilestoneFile('reference-battle.json'));
+    for (final script in scripts()) {
+      final expected = runScript(referencePack(), script);
+      if ((expected['rejected']! as List).isNotEmpty) continue;
+      for (var left = 0; left <= script.commands.length; left++) {
+        final before = _sessionFor(script);
+        final first = script.commands.take(left).toList();
+        playScript(before, _part(script, first));
+        expect(before.commands, hasLength(left));
+        final text = SavedBattle(json, _part(script, before.commands)).text;
+
+        final saved = SavedBattle.fromText(text);
+        final after = BattleSession.resume(
+          Pack.fromJson(saved.pack),
+          saved.script,
+        );
+        expect(after.logText, before.logText);
+        expect(after.stage, isNot(Stage.watching));
+        playScript(after, _part(script, script.commands.skip(left).toList()));
+        expect(
+          jsonDecode(after.logText),
+          expected,
+          reason: '${script.id}, left after $left',
+        );
+      }
+    }
+  });
+
+  test('a damaged save is refused with a reason', () {
+    for (final text in ['', '[]', '{}', '{"save_version": 2}', '{"save_']) {
+      expect(
+        () => SavedBattle.fromText(text),
+        throwsFormatException,
+        reason: text,
+      );
+    }
+    final script = scriptNamed('R8_rejections');
+    expect(
+      () => BattleSession.resume(referencePack(), script),
+      throwsFormatException,
+    );
   });
 
   test('choosing, forecasting and going back commit nothing', () {

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,9 +8,12 @@ import 'package:prometheus_play/play.dart';
 
 /// Chooses a pack, a seed and a skin, then starts the battle.
 class StartPage extends StatefulWidget {
-  const StartPage({this.openPath, super.key});
+  const StartPage({required this.saves, this.openPath, super.key});
 
   final String? openPath;
+
+  /// Where a battle is kept for later.
+  final SaveSlot saves;
 
   @override
   State<StartPage> createState() => _StartPageState();
@@ -20,7 +22,10 @@ class StartPage extends StatefulWidget {
 class _StartPageState extends State<StartPage> {
   final _skins = SkinChoice();
   Pack? _pack;
-  String _folder = Directory.current.path;
+
+  /// What [_pack] was read from, to keep with a saved battle.
+  Json _packJson = const {};
+  String _folder = startFolder();
   int _seed = 1;
 
   /// A starting state for testing, from a file of action scripts.
@@ -28,6 +33,8 @@ class _StartPageState extends State<StartPage> {
 
   /// Why the last file was refused.
   String? _refusal;
+
+  late bool _hasSave = widget.saves.read() != null;
 
   @override
   void initState() {
@@ -44,7 +51,12 @@ class _StartPageState extends State<StartPage> {
   Future<void> _start() async {
     await _try('The skin could not be loaded', () => _skins.choose(0));
     await _openReference();
-    if (widget.openPath case final path?) await _openPack(path);
+    if (widget.openPath case final path?) {
+      await _openPack(fileNameOf(path), () {
+        _folder = folderOf(path);
+        return readPackFile(path);
+      });
+    }
   }
 
   /// Runs [change]. If it fails, says why and leaves everything as it was.
@@ -65,13 +77,17 @@ class _StartPageState extends State<StartPage> {
         _use(jsonObject(jsonDecode(text)));
       });
 
-  Future<void> _openPack(String path) =>
-      _try('${fileNameOf(path)} cannot be played', () {
-        _use(readPackFile(path));
-        _folder = folderOf(path);
-      });
+  Future<void> _openPack(String name, FutureOr<Json> Function() read) =>
+      _try('$name cannot be played', () async => _use(await read()));
 
   void _use(Json json) {
+    _pack = _playable(json);
+    _packJson = json;
+    _testSetup = null;
+  }
+
+  /// Throws a [FormatException] naming every problem that blocks play.
+  static Pack _playable(Json json) {
     final check = checkPack(json);
     if (!check.isPlayable) {
       throw FormatException(
@@ -81,88 +97,79 @@ class _StartPageState extends State<StartPage> {
     if (Battle.refusalFor(check.pack!) case final refusal?) {
       throw FormatException(refusal);
     }
-    _pack = check.pack;
-    _testSetup = null;
+    return check.pack!;
   }
 
   Future<void> _choosePack() async {
-    final path = await showFileDialog(
-      context,
-      title: 'Open a pack',
-      folder: _folder,
-    );
-    if (path != null) await _openPack(path);
+    final file = await _pick('Open a pack');
+    if (file == null) return;
+    await _openPack(file.name, () async => parsePack(await file.readText()));
+  }
+
+  /// Asks for a file. Returns null when cancelled or impossible.
+  Future<PickedFile?> _pick(String title) async {
+    PickedFile? file;
+    await _try('No file was opened', () async {
+      file = await pickJsonFile(context, title: title, folder: _folder);
+    });
+    if (file case final file?) _folder = file.folder;
+    return file;
   }
 
   Future<void> _chooseTestSetup() async {
-    final path = await showFileDialog(
-      context,
-      title: 'Open action scripts',
-      folder: _folder,
-    );
-    if (path == null) return;
-    await _try('${fileNameOf(path)} has no test setup to use', () async {
-      final scripts = [
-        for (final json in readJsonFile(path) as List<Object?>)
-          BattleScript.fromJson(jsonObject(json)),
-      ];
+    final file = await _pick('Open action scripts');
+    if (file == null) return;
+    await _try('${file.name} has no test setup to use', () async {
+      final text = await file.readText();
       if (!mounted) return;
-      final chosen = await _askWhich(scripts);
+      final chosen = await chooseTestSetup(context, text: text, pack: _pack!);
       if (chosen == null) return;
-      // Finds out now whether the setup fits this pack.
-      Battle(_pack!, seed: chosen.seed, setup: chosen.setup);
       _testSetup = chosen;
       _seed = chosen.seed;
     });
   }
-
-  Future<BattleScript?> _askWhich(List<BattleScript> scripts) =>
-      showDialog<BattleScript>(
-        context: context,
-        builder: (context) => CompactDialog(
-          title: 'Start from which script?',
-          actions: [
-            TextButton(
-              style: touchable,
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-          ],
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (index, script) in scripts.indexed)
-                  OutlinedButton(
-                    style: touchable,
-                    autofocus: index == 0,
-                    onPressed: () => Navigator.pop(context, script),
-                    child: Text(script.id),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
 
   Future<void> _chooseSeed() async {
     final seed = await showSeedDialog(context, seed: _seed, action: 'Use seed');
     if (seed != null && mounted) setState(() => _seed = seed);
   }
 
-  Future<void> _play() => Navigator.push(
-    context,
-    MaterialPageRoute<void>(
-      builder: (_) => _BattlePage(
-        pack: _pack!,
-        seed: _seed,
-        testSetup: _testSetup,
-        skins: _skins,
-        folder: _folder,
-      ),
+  Future<void> _play() => _enter(
+    BattleSession(
+      _pack!,
+      seed: _seed,
+      setup: _testSetup?.setup ?? const BattleSetup(),
     ),
+    _packJson,
+    _testSetup?.id ?? '',
   );
+
+  Future<void> _resume() async {
+    final saved = widget.saves.read();
+    if (saved == null) return;
+    await _try('The saved battle cannot be continued', () {
+      final SavedBattle(:pack, :script) = SavedBattle.fromText(saved);
+      final session = BattleSession.resume(_playable(pack), script);
+      unawaited(_enter(session, pack, script.id));
+    });
+  }
+
+  Future<void> _enter(BattleSession session, Json pack, String script) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => _BattlePage(
+          session: session,
+          pack: pack,
+          script: script,
+          saves: widget.saves,
+          skins: _skins,
+          folder: _folder,
+        ),
+      ),
+    );
+    if (mounted) setState(() => _hasSave = widget.saves.read() != null);
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -246,30 +253,49 @@ class _StartPageState extends State<StartPage> {
             ),
           ),
         const SizedBox(height: 10),
-        FilledButton.icon(
-          style: touchable,
-          autofocus: true,
-          onPressed: () => unawaited(_play()),
-          icon: const Icon(Icons.play_arrow),
-          label: const Text('Start battle'),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            FilledButton.icon(
+              style: touchable,
+              autofocus: true,
+              onPressed: () => unawaited(_play()),
+              icon: const Icon(Icons.play_arrow),
+              label: const Text('Start battle'),
+            ),
+            if (_hasSave)
+              FilledButton.icon(
+                style: touchable,
+                onPressed: () => unawaited(_resume()),
+                icon: const Icon(Icons.history),
+                label: const Text('Continue saved battle'),
+              ),
+          ],
         ),
       ],
     );
   }
 }
 
+/// Plays one battle, which it then owns, and keeps it for later after every
+/// action.
 class _BattlePage extends StatefulWidget {
   const _BattlePage({
+    required this.session,
     required this.pack,
-    required this.seed,
-    required this.testSetup,
+    required this.script,
+    required this.saves,
     required this.skins,
     required this.folder,
   });
 
-  final Pack pack;
-  final int seed;
-  final BattleScript? testSetup;
+  final BattleSession session;
+  final Json pack;
+
+  /// The test setup in use, or nothing.
+  final String script;
+  final SaveSlot saves;
   final SkinChoice skins;
   final String folder;
 
@@ -278,26 +304,55 @@ class _BattlePage extends StatefulWidget {
 }
 
 class _BattlePageState extends State<_BattlePage> {
-  late final _session = BattleSession(
-    widget.pack,
-    seed: widget.seed,
-    setup: widget.testSetup?.setup ?? const BattleSetup(),
-  );
+  late int _kept = widget.session.commands.length;
+  bool _hasWarned = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.session.addListener(_keep);
+  }
 
   @override
   void dispose() {
-    _session.dispose();
+    widget.session.dispose();
     super.dispose();
+  }
+
+  void _keep() {
+    final session = widget.session;
+    final commands = session.commands;
+    if (commands.length == _kept) return;
+    _kept = commands.length;
+    // Starting again keeps the old battle until something is decided.
+    if (commands.isEmpty) return;
+    final script = BattleScript(
+      id: widget.script,
+      seed: session.seed,
+      setup: session.setup,
+      commands: commands,
+    );
+    try {
+      widget.saves.write(SavedBattle(widget.pack, script).text);
+    } catch (_) {
+      if (_hasWarned) return;
+      _hasWarned = true;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('This battle cannot be kept for later on this device.'),
+        ),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: SafeArea(
       child: BattleView(
-        session: _session,
+        session: widget.session,
         skins: widget.skins,
         folder: widget.folder,
-        logName: widget.testSetup?.id,
+        logName: widget.script.isEmpty ? null : widget.script,
         leaveLabel: 'Leave battle',
         onLeave: () => Navigator.pop(context),
       ),

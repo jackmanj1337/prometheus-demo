@@ -2,7 +2,7 @@
 
 **Resume with:** read this file and `git status`, then run `python prototypes/flutter/check.py --dart <path to dart>`.
 
-**Next:** session 4, the browser build. Suggested starting points: `play/lib/play.dart` already swaps the controller reader by platform, so a browser one can join it. `play/lib/src/files.dart`, the file dialog and `start_page.dart` use the computer's files and need a browser version.
+**Next:** building has stopped. Session 5 is for maintenance tasks. Open points that need a person or hardware are in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Session 1: battle rules without graphics
 
@@ -267,3 +267,88 @@ The editor has three fewer tests than before because the preview's session tests
 | "Switching during a battle" | At any moment, even halfway through one unit's action | Only between actions |
 | "The turn" in U1 | Turn number, last turn and whose phase it is | The number alone |
 | How long results stay | About one second each, with a fast setting and Skip | Wait for a press after each |
+
+## Session 4: browser version, packages and acceptance
+
+| | |
+| --- | --- |
+| Start | 2026-12-13 21:41 UTC |
+| Finish | 2026-12-13 22:59 UTC, at the pull request |
+| Active time | About 80 minutes by the machine's clock, much of it waiting for browser and Linux runs |
+| Stops and restarts | None |
+| Human help | None after the brief |
+| Tool and model | Claude Code, claude-opus-5-5 |
+| Versions | Flutter 3.50.3, Dart 3.14.3, Chrome 158, Edge 159 |
+
+### What works
+
+- The player app in a browser, with its own files, controllers and saved battle. It opens without a connection after the first visit.
+- One command each to build, serve, check and measure it: `browser.py`.
+- Packages of both apps for Windows and Linux: `package.py`.
+- The editor's preview can start from a test setup, like the player app.
+- Screen readers are told what is on each tile. The browser check finds tiles the same way.
+
+[ACCEPTANCE.md](ACCEPTANCE.md) has the result and evidence for every item, and the measurements.
+
+### Evidence
+
+| Check | Windows 11 | Ubuntu 26.04 under WSL |
+| --- | --- | --- |
+| Headless runner | 18 of 18 logs match | 18 of 18 logs match |
+| Logs saved in the desktop player app | 16 of 16 match | 16 of 16 match |
+| Tests: rules, board, play, editor, player | 79, 5, 15, 51 and 40 pass | The same |
+| Tours of both real windows | 4 pass | 4 pass |
+| Rules as JavaScript, in Chrome and Edge | 18 of 18 logs match | Not run |
+| Logs saved in the browser version, in Chrome and Edge | 16 of 16 match, and 11 more full battles are identical | Built, not run |
+
+- The Chrome runs had no visible window, and the Edge run had one. Both are the installed browsers. The last run in each used the final code.
+- In those runs, no request went to another site.
+- The full battle was also played once in WebKit, posing as an iPhone, with the server stopped halfway. WebKit was a temporary download.
+- A new version was seen to replace the old one the second time the app opened, and an incomplete one did not replace a working one. That was a separate trial, not part of `browser.py check`.
+- The Linux runs used commit `3f22c8c`, a checked Flutter SDK and checked Ubuntu packages unpacked into a temporary folder. Nothing was installed, and the folder was removed. Only documents changed after that commit.
+
+### Failed attempts and defects
+
+- Found by the browser check and fixed: the message after saving a log covered **End turn** for a few seconds. It now appears over the map and lets presses through.
+- Found by the browser check and fixed: the arrow on the seed's delete key is not in the Roboto font, so the browser asked Google for another font. It is now an icon.
+- Found in WebKit and fixed: a browser without controller support logged an error for every read.
+- Found while reading the code and fixed: browsers round very large seeds, which would change the dice. Every version now refuses seeds over 15 digits.
+- The first Linux start times were about 75 ms because the timer counted a helper window of one pixel. It now waits for the real one.
+- The first Linux build could not find one Ubuntu file that was installed but not in the temporary folder.
+- The browser check itself pressed tiles while a page was still sliding in, and saved downloads to a wrong path at first. Two new editor tests had mistakes. All were corrected.
+
+### Not tested
+
+- An iPhone, Safari, a real touch screen and a real controller.
+- A person playing or editing.
+- Linux without Windows around it, and a Windows computer other than this one. The packages were started only where they were built.
+- The browser version on a real web server, in Firefox, and compiled to WebAssembly. Flutter says it could be.
+- The browser version in a browser on Linux.
+
+### Known limits
+
+- The saved battle exists in the browser version only, and there is one.
+- In the browser, a pack with `6.0` instead of `6` opens, because JavaScript does not tell them apart. The desktop apps refuse it.
+- Names in a writing system that Roboto lacks, such as Japanese, make the browser ask Google for a font. Offline they show boxes.
+- The editor has no browser version.
+- The packages are not signed, so Windows may warn before the first start.
+
+### Suggested CI changes
+
+Not made, because `.github/workflows/` is not to be changed. On each system in the existing matrix, install Flutter 3.50.3 and run `check.py`. On Linux, also run `browser.py build` and `browser.py check` with the Chrome that GitHub supplies. These have not been tried on GitHub.
+
+### Guesses
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| "Opens the reference battle" in U4 | It is included and ready on the start page | Opened from a file, which also works |
+| "Matches the expected logs" for the two scripts with illegal commands | The same rules run them in the browser without the app | The app must accept illegal commands |
+| "Keep a save" in U5, while the scope leaves saves out | One battle kept automatically in the browser version | Several saves, saves on the desktop too, or only a saved log |
+| What happens to the save when the battle ends | It stays, so that the log can still be saved | It is removed |
+| Saving a log in a browser | A download under the suggested name | A choice of name and folder |
+| "In editor preview" in A7 | Every script whose commands are legal, so the preview gained test setups | Only battles that start from the pack |
+| Which browser versions to support | Recent ones, with one drawing engine for all | The smallest download for each |
+| "Package", while the scope leaves installers out | An archive to unpack and start | An installer |
+| Whether to include Microsoft's C++ runtime | Yes, beside the app, as Microsoft allows | Ask people to install it |
+| Startup time | Until the window shows its first frame | Until a battle can be played |
+| A seed that browsers cannot hold | Refused everywhere, so that every version accepts the same seeds | Refused in browsers only |
