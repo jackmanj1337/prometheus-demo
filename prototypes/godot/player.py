@@ -24,7 +24,7 @@ def main():
         print("Godot was not found. Set GODOT or use --godot.", file=sys.stderr)
         return 2
     command = [args.godot, "--path", str(PROJECT), "--resolution", args.size, "res://player/player.tscn", "--"]
-    command += [f"--{name}={getattr(args, name)}" for name in ("seed", "start", "skin", "logs") if getattr(args, name) is not None]
+    command += [f"--{name}={getattr(args, name)}" for name in ("start", "seed", "skin", "logs") if getattr(args, name) is not None]
     command += [str(args.pack)] if args.pack else []
     return subprocess.run(command).returncode
 

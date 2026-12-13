@@ -11,7 +11,7 @@ static func is_here() -> bool:
 	return OS.has_feature("web")
 
 
-## The page's address instead of a command line: ?seed=329&start=A1_seize_wins.
+## The page's address instead of a command line: ?start=A4_turn_limit&seed=329.
 static func arguments() -> Array[String]:
 	var found: Array[String] = []
 	var query: String = JavaScriptBridge.eval("location.search.slice(1)")

@@ -2,13 +2,95 @@
 
 ## To resume
 
-1. Read this file and `git status`. Session 3 is on branch `agent/godot-session-3`.
+1. Read this file and `git status`. Session 4 is on branch `agent/godot-session-4`.
 2. Set `GODOT` to the Godot 4.6.3 console program.
 3. Run `python prototypes/godot/check.py` from the repository root. It should end with `All checks passed.`
-4. Run `python prototypes/godot/player.py` to play, or `python prototypes/godot/editor.py` to edit.
+4. For the browser version: `python prototypes/godot/build.py web`, then `serve.py` or `check_browser.py` in the same folder.
 
-**Works:** the battle rules, the headless runner, pack validation, the editor and its preview, the player app, skins, the tests and the check command.
-**Next:** review of the session 3 pull request. Then the browser build (session 4).
+**Works:** everything the acceptance list asks of this stack, apart from what needs real devices. See [ACCEPTANCE.md](ACCEPTANCE.md).
+**Next:** review of the session 4 pull request. Building has stopped. Session 5 is for maintenance tasks.
+
+**Unfinished:** tests with an iPhone, a touch screen, a controller, a Linux computer and a person. Nothing is known to be broken.
+
+## Session 4 (2026-12-13, US Pacific time)
+
+| Time | Event |
+| --- | --- |
+| 09:49 | Started. The session 3 check passed |
+| 09:53 | All five packages built at the first try |
+| 09:55 | The browser ran all 18 scripts, and every log matched |
+| 10:00 | Every check passed in Chrome, including offline |
+| 10:08 | Checks and packages passed in Linux |
+| 10:15 | Edge passed. Planted-bug check, acceptance list and README |
+| 10:27 | Edge passed again, on the final build |
+| 10:30 | Finished: pull request opened |
+
+Times between start and finish are close estimates. Active time: about 41 minutes. Stops for usage limits: none. Model: claude-opus-5-5 in Claude Code.
+Human help: the starting brief only. No corrections or decisions.
+
+### Added
+
+- The browser version, its build and its server. It can be installed, and works offline after one visit.
+- Packages of the editor and player for Windows and Linux, buildable on either.
+- An unfinished battle is kept after every action, and can be continued after closing the app. U5 needs this.
+- `check_browser.py`, which plays the built version in Chrome or Edge, and `measure.py`.
+- The player app now fits a phone held upright.
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| `check.py`, Windows 11 | Pass, in about 8 s. It took 18 s until the test files ran side by side |
+| `check.py`, Ubuntu 26.04 in WSL 2 | Pass |
+| Tests | 111 of 111 |
+| `tools/demo.py compare` | 18 of 18, from the runner and from the exported players on both systems |
+| `check_browser.py`, Chrome 158 and Edge 159 | All 11 checks pass in each |
+| A new build replacing one kept offline | Chrome fetched it in the background and used it at the next start. Checked once, not repeatable by a command |
+| Packages built on Linux | All built. The Linux player made there gives 18 of 18 |
+
+- 11 bugs were planted one at a time in the new code. The checks caught 10. The other showed that a layout rule added that day did nothing, so it was removed.
+- Sizes, startup times and memory are in [ACCEPTANCE.md](ACCEPTANCE.md).
+
+### Failed attempts and defects
+
+- The first screen was cut off on an upright phone. A test at that size did not show it properly at first, because the app's own smallest window was wider than the phone. Both were fixed.
+- Two symbols, a warning sign and circled letters, came from the computer's fonts. A browser does not lend its fonts to Godot, so they became plain text.
+- Two browser checks failed through mistakes of their own: one tapped the wrong row of a list, and one waited five seconds for every broken pack.
+- After a finished battle, leaving through the menu said it could be continued. Fixed.
+- A clone of this checkout inside Linux failed, because its Git folder has a Windows path. An archive of the commit was used instead.
+- In a private window, Chrome downloads the engine twice on the first visit. In a normal one the second request only confirms the first.
+
+### Guesses
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| "Check all 18 logs in the browser" | The browser build runs the 18 scripts itself, and also plays the 16 that are possible by hand | Only those played by hand, or only those run by itself |
+| "Real Chrome or Edge" | The installed browsers, driven by a program and without a visible window | A person using them |
+| Which "both screen sizes" a phone has | 844 by 390 page pixels, tested with one and with three device pixels for each | 844 by 390 device pixels |
+| Whether U1 covers the editor at 844 by 390 | No. It is a desktop program, at least 1024 by 640 | Yes |
+| Whether a kept battle belongs in Milestone 0 | Yes, because U5 asks for a save that survives closing. One battle only, without a list of saves | Left to the finalists |
+| What "keep a save" means | The unfinished battle | The saved log, or an edited pack |
+| A new battle while another is kept | Replaces it, and the first screen says so | Ask first, or keep both |
+| A kept battle that has ended | Forgotten. Its log must be saved from the last screen | Kept until the player leaves |
+| "Package" | A zip with one program that runs where it is unpacked. Not signed | An installer, which the specification excludes |
+| "Startup time" | Until the first frames are drawn | Until the first battle can be played |
+| "Browser download size" | What a first visit receives from a server that compresses | The size of the files |
+| What a newcomer may be asked to install | Python, Godot, its export templates, and Playwright for the browser check alone | Nothing beyond Godot |
+
+### Not tested
+
+- An iPhone, Safari, or any real touch screen or controller.
+- A person playing or editing, in any version.
+- Linux outside WSL. The Linux programs were started and drawn there, but no battle was played in a window.
+- Editing and saving in the exported editor. It was started, and its first screen looked at on Linux. The same code is tested from the project.
+- The desktop file windows, and dropping a file onto the window or page.
+- The message shown when the browser loses the graphics.
+- Macs, ARM computers, Firefox, and an address on the internet.
+
+### Left out
+
+- The editor in the browser, and adding a skin there.
+- Sound, and walking animation for units.
 
 ## Session 3 (2026-12-12 to 13, US Pacific time)
 

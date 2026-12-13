@@ -35,7 +35,7 @@ To run some of the tests, set `TESTS` to part of a file's name, such as `TESTS=c
 - The zips are in `out/packages/`. Each holds one program and its licences, and needs no installation. Windows may warn that the programs are not signed.
 - The player takes the same options as `player.py` after `--`, such as `prometheus-player -- --seed=329`.
 - `prometheus-player --headless -- --write-logs=<full path>` plays the shared scripts and writes their logs, to check a package with `tools/demo.py compare`.
-- The browser version takes `seed` and `start` from the address: `http://localhost:8060/?seed=329&start=A1_seize_wins`.
+- The browser version takes `seed` and `start` from the address: `http://localhost:8060/?start=A4_turn_limit&seed=329`. A start fills in its own seed, so put `seed` after it.
 - To put the browser version online, copy `out/web/` to any static host. It needs HTTPS to be installable and to work offline. No special headers are needed.
 
 ### Controls
