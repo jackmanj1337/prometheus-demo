@@ -10,7 +10,8 @@ const BATTLES := 40
 # The computer's chooser also plays the person's side, to reach varied endings.
 func _auto_battle(pack: Dictionary, battle_seed: int) -> Battle:
 	var battle := Battle.new(pack, battle_seed)
-	while battle.result == null:
+	# The turn limit is 8. The second condition keeps a broken one from looping for ever.
+	while battle.result == null and battle.turn < 20:
 		for unit in battle.units:
 			if battle.result == null and unit.is_alive() and unit.faction == battle.current_faction().id:
 				check(battle.act(Ai.choose(battle, unit)), "", "every chosen action is legal")

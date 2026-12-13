@@ -64,6 +64,8 @@ func test_heavy_weapon_slows_a_weak_unit() -> void:
 	var battle := battle_with({"mage": [0, 4], "captain": [0, 3]})
 	check(battle.unit_by_id("mage").battle_speed(), 5, "6 - max(0, 2 - 1)")
 	check(battle.unit_by_id("captain").battle_speed(), 7, "strength above weight gives nothing extra")
+	var lancer := battle_with({"lancer": [0, 4], "mage": [0, 3]})
+	check(summary(forecast(lancer, "lancer", "mage"))[0], ["lancer", 77, 9, 0], "a slowed unit also dodges less")
 
 
 func test_chances_clamp_and_damage_stops_at_zero() -> void:
