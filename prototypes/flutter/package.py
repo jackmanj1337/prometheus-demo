@@ -87,10 +87,12 @@ def count_x_windows():
     )
     shown = 0
     for window in children[: count.value]:
-        # XWindowAttributes is 136 bytes, with map_state at 92. 2 means visible.
+        # In XWindowAttributes, the width is at byte 8 and map_state at 92, where
+        # 2 means visible. GTK also shows a helper window of one pixel.
         attributes = ctypes.create_string_buffer(256)
         x.XGetWindowAttributes(display, ctypes.c_ulong(window), attributes)
-        shown += ctypes.c_int.from_buffer(attributes, 92).value == 2
+        width, state = (ctypes.c_int.from_buffer(attributes, at).value for at in (8, 92))
+        shown += state == 2 and width > 100
     x.XCloseDisplay(display)
     return shown
 
