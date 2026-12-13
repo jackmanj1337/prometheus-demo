@@ -3,6 +3,9 @@
   <Project Path="src/Prometheus.Runner/Prometheus.Runner.csproj" />
   <Project Path="src/Prometheus.Presentation/Prometheus.Presentation.csproj" />
   <Project Path="src/Prometheus.Editor/Prometheus.Editor.csproj" />
+  <Project Path="src/Prometheus.Player/Prometheus.Player.csproj" />
+  <Project Path="src/Prometheus.Player.Desktop/Prometheus.Player.Desktop.csproj" />
   <Project Path="tests/Prometheus.Simulation.Tests/Prometheus.Simulation.Tests.csproj" />
   <Project Path="tests/Prometheus.Editor.Tests/Prometheus.Editor.Tests.csproj" />
+  <Project Path="tests/Prometheus.Player.Tests/Prometheus.Player.Tests.csproj" />
 </Solution>

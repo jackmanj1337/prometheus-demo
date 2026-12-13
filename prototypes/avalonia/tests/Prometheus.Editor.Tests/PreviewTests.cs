@@ -19,20 +19,30 @@ public sealed class PreviewTests
     {
         screen.Type("Seed", $"{script.Seed}");
         screen.Click("Reset battle");
+        screen.SkipEvents();
         foreach (var (i, action) in script.Actions.Index())
         {
             before?.Invoke(i);
             if (action.Do == ActionKind.EndPhase)
             {
-                screen.Click("End turn");
+                screen.EndTurn();
                 continue;
             }
-            var view = screen.All<PreviewView>().Single();
-            var from = view.Session.Battle.Units.Single(u => u.Unit.Id == action.Unit).Tile;
+            var units = screen.All<PreviewView>().Single().Session.Battle.Units;
+            var from = units.Single(u => u.Unit.Id == action.Unit).Tile;
             screen.ClickTile(from.Column, from.Row);
             screen.ClickTile(action.To!.Value.Column, action.To.Value.Row);
-            screen.Click(screen.All<Button>().Single(b => b.Tag is Choice choice && choice.Action == action));
+            screen.Click(action.Do switch
+            {
+                ActionKind.Attack => $"Attack {units.Single(u => u.Unit.Id == action.Target).Unit.Name}",
+                ActionKind.Seize => "Seize",
+                _ => "Wait",
+            });
+            if (action.Do != ActionKind.Attack) continue;
+            screen.Click("Attack"); // The forecast's own button.
+            screen.SkipEvents();
         }
+        screen.SkipEvents();
         screen.NextFile = screen.Temp("log.json");
         screen.Click("Save log…");
         return File.ReadAllText(screen.NextFile);
@@ -78,7 +88,7 @@ public sealed class PreviewTests
         screen.NextFile = screen.Temp("bad-skin.json");
         File.WriteAllText(screen.NextFile, "{}");
         screen.Click("Load skin…");
-        Assert.Contains("bad-skin.json could not be used as a skin", screen.Text);
+        Assert.Contains("bad-skin could not be used as a skin", screen.Text);
         Assert.Same(skin, screen.Board.Skin);
         Assert.Equal("default", screen.Find<ComboBox>("Skin").SelectedItem);
         screen.NextFile = Screen.Shared("art", "skin-alternate.json");
@@ -107,13 +117,14 @@ public sealed class PreviewTests
     {
         using var screen = new Screen();
         screen.Click("Play");
+        screen.SkipEvents();
         var session = screen.All<PreviewView>().Single().Session;
         var before = Json.Write(session.Log);
         screen.ClickTile(0, 6);
         screen.ClickTile(0, 4);
-        Assert.Equal(new Tile(0, 4), session.Scene.Units[0].Tile);
+        Assert.Equal(new Tile(0, 4), session.Scene().Units[0].Tile);
         screen.Click("Cancel move");
-        Assert.Equal(new Tile(0, 6), session.Scene.Units[0].Tile);
+        Assert.Equal(new Tile(0, 6), session.Scene().Units[0].Tile);
         Assert.Equal(before, Json.Write(session.Log));
     }
 
@@ -123,7 +134,8 @@ public sealed class PreviewTests
         using var screen = new Screen();
         screen.Copy.Edit("Absurd", screen.Copy.Pack.ChangeUnit("lancer", u => u with { Skl = int.MaxValue }));
         screen.Click("Play");
-        screen.Click("End turn");
+        screen.SkipEvents();
+        screen.EndTurn();
         Assert.Contains("a number in the pack is too large", screen.Text);
         screen.Click("Return to editor");
         Assert.True(screen.Find<Button>("Play").IsEffectivelyEnabled);
@@ -134,6 +146,8 @@ public sealed class PreviewTests
     {
         using var screen = new Screen();
         screen.Click("Play");
+        screen.SkipEvents();
+        screen.ClickTile(7, 7); // Keep the cursor away from the unit being measured.
         var frame = screen.Window.CaptureRenderedFrame()!;
         var sprite = new Bitmap(Screen.Shared("art", "units", "knight__cyan.png"));
         var centre = screen.Board.TranslatePoint(screen.Board.CentreOf(new Tile(0, 6)), screen.Window)!.Value;

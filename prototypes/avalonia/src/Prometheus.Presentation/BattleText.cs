@@ -7,7 +7,7 @@ public sealed class BattleText(Pack pack)
 {
     private readonly Dictionary<string, string> _names = pack.Units.ToDictionary(u => u.Id, u => u.Name);
 
-    private string Name(string id) => _names.GetValueOrDefault(id, id);
+    public string Name(string id) => _names.GetValueOrDefault(id, id);
 
     public string Describe(BattleEvent happened) => happened switch
     {
@@ -34,12 +34,12 @@ public sealed class BattleText(Pack pack)
             _ => result.Reason.ToString(),
         };
 
-    public string Describe(Choice choice) => choice.Action.Do switch
+    /// <summary>A menu entry. An attack still shows its forecast before anything happens.</summary>
+    public string Name(Choice choice) => choice.Action.Do switch
     {
-        ActionKind.Attack => $"Attack {Name(choice.Action.Target!)}\n" + string.Join("\n", choice.Forecast.Select(s =>
-            $"{Name(s.Attacker)}: {s.HitChance}% hit, {s.Damage} damage, {s.CritChance}% crit")),
+        ActionKind.Attack => $"Attack {Name(choice.Action.Target!)}",
         ActionKind.Seize => "Seize",
-        _ => "Wait here",
+        _ => "Wait",
     };
 
     private string Moved(ActionCommitted e) =>

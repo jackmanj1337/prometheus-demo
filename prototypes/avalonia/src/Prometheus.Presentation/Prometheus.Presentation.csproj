@@ -4,6 +4,13 @@
     <IsAotCompatible>true</IsAotCompatible>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The frozen battle, scripts and art are built in, never edited. -->
+    <EmbeddedResource Include="../../../../milestone-0/art/**/*.json;../../../../milestone-0/art/**/*.png"
+                      LogicalName="content/art/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../../milestone-0/reference-battle.json" LogicalName="content/reference-battle.json" />
+    <EmbeddedResource Include="../../../../milestone-0/action-scripts.json" LogicalName="content/action-scripts.json" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
     <ProjectReference Include="../Prometheus.Simulation/Prometheus.Simulation.csproj" />
   </ItemGroup>

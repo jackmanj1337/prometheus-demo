@@ -118,6 +118,22 @@ internal sealed class Screen : IDisposable
         Settle();
     }
 
+    /// <summary>In the preview, stop watching and go to the next decision.</summary>
+    public void SkipEvents()
+    {
+        Settle();
+        if (All<Button>().Any(b => b.Content is TextBlock { Text: "Skip to end" })) Click("Skip to end");
+    }
+
+    /// <summary>End the turn, confirming if somebody can still act, and skip what the enemy does.</summary>
+    public void EndTurn()
+    {
+        Click("End turn");
+        Settle();
+        if (All<Button>().Any(b => b.Content is TextBlock { Text: "End turn now" })) Click("End turn now");
+        SkipEvents();
+    }
+
     public void Press(Key key, RawInputModifiers modifiers = RawInputModifiers.None)
     {
         Window.KeyPress(key, modifiers, PhysicalKey.None, null);

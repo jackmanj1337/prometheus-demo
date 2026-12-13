@@ -1,0 +1,45 @@
+<p:CommandPage xmlns="https://github.com/avaloniaui"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:p="using:Prometheus.Presentation"
+               x:Class="Prometheus.Presentation.BattleView" Background="#1B1F24">
+  <p:CommandPage.Styles>
+    <StyleInclude Source="avares://Prometheus.Presentation/PlayStyles.axaml" />
+  </p:CommandPage.Styles>
+  <DockPanel>
+    <Border x:Name="Side" DockPanel.Dock="Right" Background="#252A31" Padding="10,6">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="6" Margin="0,0,0,6">
+          <TextBlock x:Name="Status" FontWeight="Bold" />
+          <TextBlock x:Name="Goals" Classes="quiet" TextWrapping="Wrap" />
+          <Border x:Name="Card" Background="#303740" CornerRadius="4" Padding="8,4">
+            <StackPanel>
+              <TextBlock x:Name="CardTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock x:Name="CardText" Classes="quiet" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+          <TextBlock x:Name="Notice" Foreground="#FFE14A" TextWrapping="Wrap" IsVisible="False" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,6,0,0">
+          <TextBlock x:Name="Hint" Classes="quiet" TextWrapping="Wrap" />
+          <p:ButtonGrid x:Name="Footer">
+            <Button x:Name="EndButton" Content="End turn" />
+            <Button x:Name="MenuButton" Content="Menu" />
+          </p:ButtonGrid>
+        </StackPanel>
+        <Grid x:Name="Middle" RowDefinitions="Auto,*">
+          <ScrollViewer x:Name="MainScroll">
+            <StackPanel Spacing="6">
+              <TextBlock x:Name="Prompt" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <Grid x:Name="Table" />
+              <p:ButtonGrid x:Name="Actions" />
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="LogScroll" Grid.Row="1" Margin="0,8,0,0">
+            <TextBlock x:Name="LogText" Classes="quiet" TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <p:BoardView x:Name="Board" AutomationProperties.Name="Battle map" />
+  </DockPanel>
+</p:CommandPage>
