@@ -9,8 +9,8 @@
 | | |
 | --- | --- |
 | Start | 2026-12-13 06:17 UTC |
-| Finish | 2026-12-13 06:26 UTC, at the pull request |
-| Active time | About 9 minutes by the machine's clock |
+| Finish | 2026-12-13 06:25 UTC, at the pull request |
+| Active time | About 8 minutes by the machine's clock |
 | Stops and restarts | None |
 | Human help | None after the brief |
 | Tool and model | Claude Code, claude-opus-5-5 |
@@ -56,7 +56,7 @@ None of these affects the 18 expected logs, so matching them does not confirm th
 | Unclear | Assumed | Could also mean |
 | --- | --- | --- |
 | A command naming a unit that is fallen, removed or unknown | `not_your_unit` | A malformed script that stops the runner |
-| An attack with no target, or on an ally, a fallen unit or one out of range | `invalid_target` | A malformed script, when the target is missing |
+| An attack with no target, or on an ally or a fallen unit | `invalid_target` | A malformed script, when the target is missing |
 | `target` given with `wait` or `seize` | Ignored, and logged as `null` | Rejected |
 | An unknown `do`, or a setup naming an unknown unit | That script fails, the others run and the runner exits with 1 | Rejected with a code, or the whole run stops |
 | A protected unit that setup removed | Defeat at the next objective check, not at the start | Immediate defeat, or the rule is ignored |
