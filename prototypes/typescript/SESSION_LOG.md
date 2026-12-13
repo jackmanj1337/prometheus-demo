@@ -69,6 +69,6 @@ No expected log failed under these readings. Most cannot arise in the reference 
 
 Started 2026-12-12 22:25 (UTC-8). In progress.
 
-- **Works:** pack validation, the validation command, and the editing, undo and preview logic with tests.
-- **Next:** the Electron, React and PixiJS interface in `src/desktop` and `src/interface`, then interface tests.
-- **To resume:** read this log and `git status`, then run `npm ci` and `npm run check` in `prototypes/typescript`.
+- **Works:** validation, the desktop editor, the battle preview, saving, and tests for each.
+- **Next:** check screenshots and Linux, finish the README and this log, then open the pull request.
+- **To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.

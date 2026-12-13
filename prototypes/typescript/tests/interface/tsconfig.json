@@ -1,0 +1,7 @@
+{
+  // Page callbacks run in the browser, so these tests also need its types.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM"] },
+  "include": ["."],
+  "exclude": []
+}

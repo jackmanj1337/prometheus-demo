@@ -16,5 +16,5 @@
     "noEmit": true
   },
   "include": ["src", "tests", "scripts"],
-  "exclude": ["src/interface"]
+  "exclude": ["src/interface", "tests/interface"]
 }
