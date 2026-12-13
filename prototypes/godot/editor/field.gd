@@ -150,7 +150,7 @@ func _show_choice(input: OptionButton, value: String) -> void:
 	input.clear()
 	var options: Array = _spec.of if _spec.is == "choice" else Format.names(_copy.pack, _spec.to)
 	for option: String in options:
-		input.add_item(option)
+		input.add_item(TITLES.get(option, option) if _spec.is == "choice" else option)
 		input.set_item_metadata(-1, option)
 	if value not in options:
 		input.add_item("%s (missing)" % value)

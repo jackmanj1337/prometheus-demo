@@ -1,2 +1,4 @@
 .godot/
 out/
+*.uid
+_*.gd

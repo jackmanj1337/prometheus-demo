@@ -1,11 +1,12 @@
 """Run the tests, then the shared scripts twice, and compare the logs with the expected ones."""
 import argparse
+import json
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from run import PROJECT, add_godot_option, run_godot
+from run import PROJECT, add_godot_option, godot_command, run_godot
 
 ROOT = PROJECT.parent.parent
 KIT = ROOT / "milestone-0"
@@ -19,6 +20,25 @@ def contents(folder):
     return {path.name: path.read_bytes() for path in folder.iterdir()}
 
 
+def broken_packs_agree(godot):
+    """Check every sample through the command a person would use."""
+    samples = KIT / "broken-packs"
+    expected = json.loads((samples / "expected.json").read_text(encoding="utf-8"))
+    wrong = []
+    for name, answer in expected.items():
+        command = godot_command(godot, "headless/check_pack.gd", samples / name)
+        output = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=60).stdout
+        try:
+            right = json.loads(output) == answer
+        except ValueError:
+            right = False
+        if not right:
+            wrong.append(name)
+            print(f"FAIL {name}: {output}")
+    print(f"{len(expected) - len(wrong)} of {len(expected)} broken packs gave the expected problem.")
+    return not wrong
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     add_godot_option(parser)
@@ -30,6 +50,8 @@ def main():
         failed.append("shared files")
     if run_godot(args.godot, "headless/run_tests.gd"):
         failed.append("tests")
+    if not args.godot or not broken_packs_agree(args.godot):
+        failed.append("broken packs")
     with tempfile.TemporaryDirectory() as folder:
         runs = [Path(folder, "first"), Path(folder, "second")]
         for output in runs:

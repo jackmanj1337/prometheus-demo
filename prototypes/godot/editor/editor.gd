@@ -9,7 +9,7 @@ const Field := preload("res://editor/field.gd")
 const Format := preload("res://pack/format.gd")
 const Preview := preload("res://editor/preview.gd")
 const ProblemNote := preload("res://editor/problem_note.gd")
-const Skin := preload("res://view/skin.gd")
+const BattleSkin := preload("res://view/skin.gd")
 const WorkingCopy := preload("res://editor/working_copy.gd")
 
 const HINTS := {
@@ -24,7 +24,7 @@ var copy := WorkingCopy.new()
 
 ## The frozen shared files. They open as examples and are never written to.
 var _kit := ProjectSettings.globalize_path("res://").path_join("../../milestone-0").simplify_path()
-var _skin: Skin
+var _skin: BattleSkin
 var _skin_paths: Array[String] = []
 var _skin_index := 0
 var _tool := "select"
@@ -203,7 +203,7 @@ func _forget_next() -> void:
 
 
 func choose_skin(path: String) -> void:
-	var skin := Skin.new()
+	var skin := BattleSkin.new()
 	var problem := skin.open(path)
 	if problem:
 		_tell(problem)
@@ -407,7 +407,6 @@ func _show_problems() -> void:
 		%Problems.set_item_custom_fg_color(item, PROBLEM_COLOUR)
 	for message in _skin.messages(copy.pack):
 		%Problems.set_item_metadata(%Problems.add_item(message + " A placeholder is shown."), "")
-	%Problems.visible = %Problems.item_count > 0
 	%Verdict.text = "Ready to play."
 	if blockers:
 		%Verdict.text = "Play is blocked by %d problem%s. Click one to go to it." % [blockers.size(), "" if blockers.size() == 1 else "s"]

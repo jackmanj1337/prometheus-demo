@@ -10,6 +10,11 @@ var failures: Array[String] = []
 var kit := ProjectSettings.globalize_path("res://").path_join("../../milestone-0").simplify_path()
 
 
+## Runs after each test. Override it to clean up.
+func tidy() -> void:
+	pass
+
+
 func check(actual: Variant, expected: Variant, label: String) -> void:
 	if typeof(actual) != typeof(expected) or actual != expected:
 		failures.append("%s: expected %s, got %s" % [label, expected, actual])

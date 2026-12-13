@@ -6,7 +6,7 @@ const Battle := preload("res://sim/battle.gd")
 const BoardView := preload("res://view/board_view.gd")
 const JsonText := preload("res://io/json_text.gd")
 const Recorder := preload("res://sim/recorder.gd")
-const Skin := preload("res://view/skin.gd")
+const BattleSkin := preload("res://view/skin.gd")
 const Unit := preload("res://sim/unit.gd")
 
 const REACHABLE := Color(0.2, 0.5, 1.0, 0.35)
@@ -35,7 +35,7 @@ func _ready() -> void:
 	%LogDialog.file_selected.connect(save_log)
 
 
-func start(pack: Dictionary, skin: Skin) -> void:
+func start(pack: Dictionary, skin: BattleSkin) -> void:
 	_pack = pack.duplicate(true)
 	_board.skin = skin
 	_board.terrain = _pack.terrain
@@ -75,10 +75,10 @@ func _ask_where_to_save_log() -> void:
 	%LogDialog.popup_centered_ratio(0.7)
 
 
-# The whole number in the seed box, or null. Refuses numbers too large to keep.
+# The whole number in the seed box, or null. Read as a script's seed would be.
 func _seed_typed() -> Variant:
-	var text: String = %Seed.text.strip_edges()
-	return text.to_int() if str(text.to_int()) == text else null
+	var typed: Variant = JsonText.read(%Seed.text).value
+	return typed if typed is int else null
 
 
 func _act(action: Dictionary) -> void:

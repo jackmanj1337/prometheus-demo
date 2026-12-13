@@ -6,7 +6,7 @@
 ## there, on the side it lies, so that it can still be seen and picked up.
 extends Control
 
-const Skin := preload("res://view/skin.gd")
+const BattleSkin := preload("res://view/skin.gd")
 
 const OUTLINE := Color("111318")
 const PROBLEM := Color("ff2d2d")
@@ -18,7 +18,7 @@ signal pressed(tile: Vector2i)
 signal dragged(tile: Vector2i)
 signal released(tile: Vector2i)
 
-var skin: Skin
+var skin: BattleSkin
 var terrain := {}
 var grid: Array = []
 ## Each has `tile`, `sprite` and `faction`. With `hp` and `max_hp` it shows a
@@ -130,9 +130,9 @@ func _draw_badge(tile: Vector2i) -> void:
 func _draw_ring(unit: Dictionary) -> void:
 	var area := rect_of(shown_at(unit.tile))
 	var pixel := area.size.x / 16
-	draw_set_transform(area.position + area.size * Vector2(0.5, 0.82), 0, Vector2(1, 0.42))
-	draw_circle(Vector2.ZERO, pixel * 7.5, OUTLINE)
-	draw_circle(Vector2.ZERO, pixel * 6.4, _shade(unit, skin.team_colour(unit.faction)))
+	draw_set_transform(area.position + area.size * Vector2(0.5, 0.84), 0, Vector2(1, 0.46))
+	draw_circle(Vector2.ZERO, pixel * 8, OUTLINE)
+	draw_circle(Vector2.ZERO, pixel * 7.3, _shade(unit, skin.team_colour(unit.faction)))
 	draw_set_transform(Vector2.ZERO)
 
 
