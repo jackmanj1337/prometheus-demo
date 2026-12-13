@@ -1,0 +1,142 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "lancer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    4,
+    4
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    6,
+    3
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    62,
+    77
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 1,
+   "crit": false,
+   "damage": 6,
+   "hp_left": 14
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    6,
+    1
+   ],
+   "to": [
+    6,
+    4
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    97,
+    65
+   ],
+   "hit": false,
+   "crit_chance": 0,
+   "crit_roll": null,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 14
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    67,
+    44
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 23,
+   "crit": false,
+   "damage": 1,
+   "hp_left": 21
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    37,
+    83
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 39,
+   "crit": false,
+   "damage": 1,
+   "hp_left": 20
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 2,
+   "faction": "player"
+  }
+ ]
+}

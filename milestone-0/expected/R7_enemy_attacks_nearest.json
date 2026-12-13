@@ -1,0 +1,158 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 4,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "lancer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    4,
+    3
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "blade",
+   "hit_chance": 82,
+   "hit_rolls": [
+    16,
+    22
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 18,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 11
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    88,
+    79
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 55,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 14
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    5,
+    1
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    83,
+    47
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 92,
+   "crit": false,
+   "damage": 6,
+   "hp_left": 5
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    6,
+    1
+   ],
+   "to": [
+    5,
+    0
+   ],
+   "do": "attack",
+   "target": "mage"
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "mage",
+   "hit_chance": 74,
+   "hit_rolls": [
+    22,
+    8
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 80,
+   "crit": false,
+   "damage": 10,
+   "hp_left": 6
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "keep_guard",
+   "hit_chance": 97,
+   "hit_rolls": [
+    29,
+    14
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 51,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 13
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 2,
+   "faction": "player"
+  }
+ ]
+}

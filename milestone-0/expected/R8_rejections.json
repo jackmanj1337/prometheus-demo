@@ -1,0 +1,51 @@
+{
+ "rejected": [
+  {
+   "action": 0,
+   "reason": "not_your_unit"
+  },
+  {
+   "action": 1,
+   "reason": "cannot_reach"
+  },
+  {
+   "action": 2,
+   "reason": "invalid_target"
+  },
+  {
+   "action": 3,
+   "reason": "cannot_seize"
+  },
+  {
+   "action": 5,
+   "reason": "already_acted"
+  }
+ ],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    3,
+    4
+   ],
+   "to": [
+    3,
+    4
+   ],
+   "do": "wait",
+   "target": null
+  }
+ ]
+}

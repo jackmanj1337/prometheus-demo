@@ -1,0 +1,16 @@
+{
+  "seed": 7,
+  "history_start": "c4adc45459da095faeaeda003d0c337dc9ce989281da557bfa4c42aa2e7c1a99",
+  "record": "captain|0,6|0,6|wait|-",
+  "draws": [
+    99,
+    38,
+    51,
+    4,
+    46,
+    57,
+    45,
+    92
+  ],
+  "history_after": "5481cbb69055398de9b40d9d9b447ebd0b5601053cb7c72ac55d04149f1efdc7"
+}

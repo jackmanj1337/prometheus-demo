@@ -1,0 +1,21 @@
+{
+ "rejected": [
+  {
+   "action": 0,
+   "reason": "cannot_seize"
+  }
+ ],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  }
+ ]
+}

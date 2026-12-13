@@ -1,0 +1,117 @@
+{
+ "rejected": [],
+ "result": {
+  "alliance": "allies",
+  "outcome": "defeat",
+  "reason": "protect"
+ },
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "lancer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    4,
+    4
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "captain",
+   "hit_chance": 72,
+   "hit_rolls": [
+    64,
+    99
+   ],
+   "hit": false,
+   "crit_chance": 0,
+   "crit_roll": null,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 1
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    58,
+    23
+   ],
+   "hit": true,
+   "crit_chance": 2,
+   "crit_roll": 42,
+   "crit": false,
+   "damage": 7,
+   "hp_left": 11
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    4,
+    3
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "captain",
+   "hit_chance": 79,
+   "hit_rolls": [
+    59,
+    85
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 91,
+   "crit": false,
+   "damage": 5,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "captain"
+  },
+  {
+   "event": "battle_end",
+   "turn": 1,
+   "alliance": "allies",
+   "outcome": "defeat",
+   "reason": "protect"
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "mage",
+   "from": [
+    4,
+    7
+   ],
+   "to": [
+    4,
+    7
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "lancer",
+   "hit_chance": 75,
+   "hit_rolls": [
+    52,
+    35
+   ],
+   "hit": true,
+   "crit_chance": 2,
+   "crit_roll": 30,
+   "crit": false,
+   "damage": 8,
+   "hp_left": 10
+  }
+ ]
+}

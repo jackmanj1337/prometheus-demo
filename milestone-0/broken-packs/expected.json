@@ -1,0 +1,128 @@
+{
+ "missing_objective.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "missing_objective",
+    "at": "/objectives/allies/victory"
+   }
+  ]
+ },
+ "overlapping_units.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "overlapping_units",
+    "at": "/units/1/tile"
+   }
+  ]
+ },
+ "no_eligible_unit.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "no_eligible_unit",
+    "at": "/objectives/allies/victory/0"
+   }
+  ]
+ },
+ "missing_protected_unit.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "missing_protected_unit",
+    "at": "/objectives/allies/defeat/0/unit"
+   }
+  ]
+ },
+ "unit_outside_map.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "unit_outside_map",
+    "at": "/units/2/tile"
+   }
+  ]
+ },
+ "unit_on_wall.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "unit_on_wall",
+    "at": "/units/2/tile"
+   }
+  ]
+ },
+ "invalid_objective_tile.json": {
+  "opens_for_editing": true,
+  "problems": [
+   {
+    "code": "invalid_objective_tile",
+    "at": "/objectives/allies/victory/0/tile"
+   }
+  ]
+ },
+ "unknown_version.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "unknown_version",
+    "at": "/format_version"
+   }
+  ]
+ },
+ "unknown_field.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "unknown_field",
+    "at": "/units/0/armour"
+   }
+  ]
+ },
+ "missing_field.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "missing_field",
+    "at": "/units/0/hp"
+   }
+  ]
+ },
+ "wrong_type.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "wrong_type",
+    "at": "/units/0/hp"
+   }
+  ]
+ },
+ "uneven_grid.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "uneven_grid",
+    "at": "/grid/3"
+   }
+  ]
+ },
+ "duplicate_id.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "duplicate_id",
+    "at": "/units/1/id"
+   }
+  ]
+ },
+ "unknown_reference.json": {
+  "opens_for_editing": false,
+  "problems": [
+   {
+    "code": "unknown_reference",
+    "at": "/units/0/weapon"
+   }
+  ]
+ }
+}

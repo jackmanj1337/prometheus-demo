@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "name": "Default",
+  "tile_size": 16,
+  "unit_frame": {
+    "width": 32,
+    "height": 32,
+    "ground_line": 26,
+    "rows": [
+      "down",
+      "up",
+      "right",
+      "left"
+    ]
+  },
+  "terrain": {
+    "plain": "terrain/plain.png",
+    "forest": "terrain/forest.png",
+    "wall": "terrain/wall.png"
+  },
+  "objective": "terrain/fort.png",
+  "team_rings": {
+    "player": "#1e78c8",
+    "enemy": "#c83232"
+  },
+  "sprites": {
+    "captain": "units/knight__cyan.png",
+    "blade": "units/mercenary__cyan.png",
+    "mage": "units/mage__cyan.png",
+    "lancer": "units/soldier__red.png",
+    "archer": "units/archer__red.png",
+    "keep_guard": "units/knight__red.png"
+  }
+}

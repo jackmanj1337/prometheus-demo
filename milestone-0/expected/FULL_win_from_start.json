@@ -1,0 +1,871 @@
+{
+ "rejected": [],
+ "result": {
+  "alliance": "allies",
+  "outcome": "victory",
+  "reason": "seize"
+ },
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 329,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "mage",
+   "from": [
+    0,
+    7
+   ],
+   "to": [
+    2,
+    5
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    1,
+    6
+   ],
+   "to": [
+    3,
+    4
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    1,
+    25
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 87,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 14
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "blade",
+   "hit_chance": 82,
+   "hit_rolls": [
+    74,
+    98
+   ],
+   "hit": false,
+   "crit_chance": 0,
+   "crit_roll": null,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 20
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "lancer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    4,
+    4
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "blade",
+   "hit_chance": 82,
+   "hit_rolls": [
+    91,
+    93
+   ],
+   "hit": false,
+   "crit_chance": 0,
+   "crit_roll": null,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 20
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    3,
+    59
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 63,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 10
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    4,
+    3
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    60,
+    36
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 88,
+   "crit": false,
+   "damage": 6,
+   "hp_left": 14
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    6,
+    1
+   ],
+   "to": [
+    3,
+    1
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 1,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 2,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "mage",
+   "from": [
+    2,
+    5
+   ],
+   "to": [
+    2,
+    4
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "lancer",
+   "hit_chance": 90,
+   "hit_rolls": [
+    81,
+    17
+   ],
+   "hit": true,
+   "crit_chance": 2,
+   "crit_roll": 13,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 1
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    3,
+    4
+   ],
+   "to": [
+    4,
+    5
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    98,
+    56
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 52,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "lancer"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    6
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 2,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 2,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    4,
+    3
+   ],
+   "to": [
+    4,
+    4
+   ],
+   "do": "attack",
+   "target": "mage"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "mage",
+   "hit_chance": 84,
+   "hit_rolls": [
+    22,
+    67
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 93,
+   "crit": false,
+   "damage": 8,
+   "hp_left": 8
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "archer",
+   "hit_chance": 90,
+   "hit_rolls": [
+    43,
+    7
+   ],
+   "hit": true,
+   "crit_chance": 2,
+   "crit_roll": 66,
+   "crit": false,
+   "damage": 8,
+   "hp_left": 8
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    3,
+    1
+   ],
+   "to": [
+    4,
+    3
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 2,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 3,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "mage",
+   "from": [
+    2,
+    4
+   ],
+   "to": [
+    3,
+    4
+   ],
+   "do": "attack",
+   "target": "keep_guard"
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "keep_guard",
+   "hit_chance": 97,
+   "hit_rolls": [
+    93,
+    42
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 72,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 13
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    4,
+    5
+   ],
+   "to": [
+    4,
+    5
+   ],
+   "do": "attack",
+   "target": "archer"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "archer",
+   "hit_chance": 96,
+   "hit_rolls": [
+    93,
+    76
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 81,
+   "crit": false,
+   "damage": 7,
+   "hp_left": 1
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    0,
+    6
+   ],
+   "to": [
+    0,
+    2
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 3,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 3,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    3,
+    2
+   ],
+   "do": "attack",
+   "target": "mage"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "mage",
+   "hit_chance": 84,
+   "hit_rolls": [
+    68,
+    10
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 80,
+   "crit": false,
+   "damage": 8,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "mage"
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    4,
+    3
+   ],
+   "to": [
+    4,
+    4
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "blade",
+   "hit_chance": 64,
+   "hit_rolls": [
+    89,
+    38
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 79,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 5
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    45,
+    73
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 32,
+   "crit": false,
+   "damage": 1,
+   "hp_left": 12
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    92,
+    0
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 27,
+   "crit": false,
+   "damage": 1,
+   "hp_left": 11
+  },
+  {
+   "event": "phase_end",
+   "turn": 3,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 4,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    4,
+    5
+   ],
+   "to": [
+    5,
+    4
+   ],
+   "do": "attack",
+   "target": "keep_guard"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    14,
+    82
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 92,
+   "crit": false,
+   "damage": 1,
+   "hp_left": 10
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    8,
+    16
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 77,
+   "crit": false,
+   "damage": 10,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "blade"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    0,
+    2
+   ],
+   "to": [
+    3,
+    1
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 4,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 4,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    3,
+    2
+   ],
+   "to": [
+    2,
+    0
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "captain",
+   "hit_chance": 79,
+   "hit_rolls": [
+    12,
+    94
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 2,
+   "crit": false,
+   "damage": 5,
+   "hp_left": 15
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    4,
+    1
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "captain",
+   "hit_chance": 69,
+   "hit_rolls": [
+    93,
+    38
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 71,
+   "crit": false,
+   "damage": 7,
+   "hp_left": 8
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    57,
+    52
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 81,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 6
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    40,
+    39
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 50,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 2
+  },
+  {
+   "event": "phase_end",
+   "turn": 4,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 5,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    3,
+    1
+   ],
+   "to": [
+    5,
+    1
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 5,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 5,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    2,
+    0
+   ],
+   "to": [
+    4,
+    0
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "archer",
+   "defender": "captain",
+   "hit_chance": 79,
+   "hit_rolls": [
+    1,
+    73
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 23,
+   "crit": false,
+   "damage": 5,
+   "hp_left": 3
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    4,
+    1
+   ],
+   "to": [
+    5,
+    0
+   ],
+   "do": "attack",
+   "target": "captain"
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "captain",
+   "hit_chance": 69,
+   "hit_rolls": [
+    52,
+    93
+   ],
+   "hit": false,
+   "crit_chance": 0,
+   "crit_roll": null,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 3
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    93,
+    76
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 96,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "keep_guard"
+  },
+  {
+   "event": "phase_end",
+   "turn": 5,
+   "faction": "enemy"
+  },
+  {
+   "event": "phase_start",
+   "turn": 6,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    5,
+    1
+   ],
+   "to": [
+    6,
+    1
+   ],
+   "do": "seize",
+   "target": null
+  },
+  {
+   "event": "seized",
+   "unit": "captain",
+   "tile": [
+    6,
+    1
+   ]
+  },
+  {
+   "event": "battle_end",
+   "turn": 6,
+   "alliance": "allies",
+   "outcome": "victory",
+   "reason": "seize"
+  }
+ ]
+}

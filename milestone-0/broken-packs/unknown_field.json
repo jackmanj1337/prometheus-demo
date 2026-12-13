@@ -1,0 +1,269 @@
+{
+ "format_version": 1,
+ "id": "reference_battle",
+ "name": "Reference battle",
+ "pack_version": "1.0.0",
+ "status": "draft",
+ "terrain": {
+  ".": {
+   "id": "plain",
+   "cost": 1,
+   "defense": 0,
+   "dodge": 0
+  },
+  "F": {
+   "id": "forest",
+   "cost": 2,
+   "defense": 1,
+   "dodge": 15
+  },
+  "#": {
+   "id": "wall",
+   "cost": null,
+   "defense": 0,
+   "dodge": 0
+  }
+ },
+ "grid": [
+  "........",
+  ".F......",
+  "...F.#..",
+  "..##.F..",
+  ".F......",
+  "....F...",
+  "..F.....",
+  "........"
+ ],
+ "weapons": {
+  "lance": {
+   "name": "Lance",
+   "might": 5,
+   "hit": 80,
+   "crit": 0,
+   "weight": 3,
+   "range": [
+    1,
+    1
+   ],
+   "attack": "str",
+   "defense": "def"
+  },
+  "sword": {
+   "name": "Sword",
+   "might": 4,
+   "hit": 90,
+   "crit": 5,
+   "weight": 2,
+   "range": [
+    1,
+    1
+   ],
+   "attack": "str",
+   "defense": "def"
+  },
+  "tome": {
+   "name": "Tome",
+   "might": 4,
+   "hit": 85,
+   "crit": 0,
+   "weight": 2,
+   "range": [
+    1,
+    2
+   ],
+   "attack": "mag",
+   "defense": "res"
+  },
+  "bow": {
+   "name": "Bow",
+   "might": 5,
+   "hit": 85,
+   "crit": 0,
+   "weight": 2,
+   "range": [
+    2,
+    2
+   ],
+   "attack": "str",
+   "defense": "def"
+  }
+ },
+ "interactions": [
+  {
+   "weapon": "lance",
+   "against": "sword",
+   "hit": 10,
+   "damage": 2
+  },
+  {
+   "weapon": "sword",
+   "against": "lance",
+   "hit": -10,
+   "damage": -2
+  }
+ ],
+ "factions": [
+  {
+   "id": "player",
+   "alliance": "allies",
+   "controller": "person"
+  },
+  {
+   "id": "enemy",
+   "alliance": "foes",
+   "controller": "ai"
+  }
+ ],
+ "units": [
+  {
+   "id": "captain",
+   "sprite": "captain",
+   "name": "Captain",
+   "faction": "player",
+   "tile": [
+    0,
+    6
+   ],
+   "hp": 20,
+   "str": 6,
+   "mag": 0,
+   "def": 5,
+   "res": 2,
+   "skl": 6,
+   "spd": 7,
+   "luk": 5,
+   "mov": 4,
+   "weapon": "lance",
+   "can_seize": true,
+   "armour": 3
+  },
+  {
+   "id": "blade",
+   "sprite": "blade",
+   "name": "Blade",
+   "faction": "player",
+   "tile": [
+    1,
+    6
+   ],
+   "hp": 20,
+   "str": 6,
+   "mag": 0,
+   "def": 4,
+   "res": 1,
+   "skl": 7,
+   "spd": 8,
+   "luk": 3,
+   "mov": 4,
+   "weapon": "sword",
+   "can_seize": false
+  },
+  {
+   "id": "mage",
+   "sprite": "mage",
+   "name": "Mage",
+   "faction": "player",
+   "tile": [
+    0,
+    7
+   ],
+   "hp": 16,
+   "str": 1,
+   "mag": 6,
+   "def": 2,
+   "res": 5,
+   "skl": 6,
+   "spd": 6,
+   "luk": 4,
+   "mov": 4,
+   "weapon": "tome",
+   "can_seize": false
+  },
+  {
+   "id": "lancer",
+   "sprite": "lancer",
+   "name": "Lancer",
+   "faction": "enemy",
+   "tile": [
+    4,
+    4
+   ],
+   "hp": 18,
+   "str": 6,
+   "mag": 0,
+   "def": 4,
+   "res": 1,
+   "skl": 5,
+   "spd": 5,
+   "luk": 1,
+   "mov": 4,
+   "weapon": "lance",
+   "can_seize": false
+  },
+  {
+   "id": "archer",
+   "sprite": "archer",
+   "name": "Archer",
+   "faction": "enemy",
+   "tile": [
+    6,
+    3
+   ],
+   "hp": 16,
+   "str": 5,
+   "mag": 0,
+   "def": 3,
+   "res": 2,
+   "skl": 6,
+   "spd": 5,
+   "luk": 1,
+   "mov": 4,
+   "weapon": "bow",
+   "can_seize": false
+  },
+  {
+   "id": "keep_guard",
+   "sprite": "keep_guard",
+   "name": "Keep Guard",
+   "faction": "enemy",
+   "tile": [
+    6,
+    1
+   ],
+   "hp": 22,
+   "str": 7,
+   "mag": 0,
+   "def": 7,
+   "res": 1,
+   "skl": 4,
+   "spd": 2,
+   "luk": 0,
+   "mov": 3,
+   "weapon": "lance",
+   "can_seize": false
+  }
+ ],
+ "objectives": {
+  "allies": {
+   "victory": [
+    {
+     "type": "seize",
+     "tile": [
+      6,
+      1
+     ]
+    }
+   ],
+   "defeat": [
+    {
+     "type": "protect",
+     "unit": "captain"
+    },
+    {
+     "type": "turn_limit",
+     "turns": 8
+    }
+   ]
+  }
+ }
+}

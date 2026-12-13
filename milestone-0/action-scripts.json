@@ -1,0 +1,623 @@
+[
+ {
+  "id": "A1_seize_wins",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "keep_guard"
+   ],
+   "units": {
+    "captain": {
+     "tile": [
+      5,
+      1
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     6,
+     1
+    ],
+    "do": "seize"
+   }
+  ]
+ },
+ {
+  "id": "A2_standing_does_not_win",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "keep_guard"
+   ],
+   "units": {
+    "captain": {
+     "tile": [
+      5,
+      1
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     6,
+     1
+    ],
+    "do": "wait"
+   }
+  ]
+ },
+ {
+  "id": "A2_ineligible_rejected",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "keep_guard"
+   ],
+   "units": {
+    "blade": {
+     "tile": [
+      5,
+      1
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "blade",
+    "to": [
+     6,
+     1
+    ],
+    "do": "seize"
+   }
+  ]
+ },
+ {
+  "id": "A3_protected_unit_falls",
+  "seed": 1,
+  "setup": {
+   "units": {
+    "captain": {
+     "tile": [
+      3,
+      4
+     ],
+     "hp": 1
+    }
+   }
+  },
+  "actions": [
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "A4_turn_limit",
+  "seed": 1,
+  "setup": {
+   "turn": 8
+  },
+  "actions": [
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "A5_no_automatic_rout",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "archer",
+    "keep_guard"
+   ],
+   "units": {
+    "lancer": {
+     "hp": 1
+    },
+    "captain": {
+     "tile": [
+      3,
+      4
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "lancer"
+   },
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "A6_enemy_approach",
+  "seed": 1,
+  "actions": [
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "C1_follow_up",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "lancer",
+    "archer"
+   ],
+   "units": {
+    "captain": {
+     "tile": [
+      6,
+      2
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     6,
+     2
+    ],
+    "do": "attack",
+    "target": "keep_guard"
+   }
+  ]
+ },
+ {
+  "id": "C2_critical",
+  "seed": 9,
+  "setup": {
+   "remove": [
+    "lancer",
+    "archer"
+   ],
+   "units": {
+    "mage": {
+     "tile": [
+      6,
+      3
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "mage",
+    "to": [
+     6,
+     3
+    ],
+    "do": "attack",
+    "target": "keep_guard"
+   }
+  ]
+ },
+ {
+  "id": "FULL_win_from_start",
+  "seed": 329,
+  "actions": [
+   {
+    "unit": "mage",
+    "to": [
+     2,
+     5
+    ],
+    "do": "wait"
+   },
+   {
+    "unit": "blade",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "lancer"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     0,
+     6
+    ],
+    "do": "wait"
+   },
+   {
+    "do": "end_phase"
+   },
+   {
+    "unit": "mage",
+    "to": [
+     2,
+     4
+    ],
+    "do": "attack",
+    "target": "lancer"
+   },
+   {
+    "unit": "blade",
+    "to": [
+     4,
+     5
+    ],
+    "do": "attack",
+    "target": "lancer"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     0,
+     6
+    ],
+    "do": "wait"
+   },
+   {
+    "do": "end_phase"
+   },
+   {
+    "unit": "mage",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "keep_guard"
+   },
+   {
+    "unit": "blade",
+    "to": [
+     4,
+     5
+    ],
+    "do": "attack",
+    "target": "archer"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     0,
+     2
+    ],
+    "do": "wait"
+   },
+   {
+    "do": "end_phase"
+   },
+   {
+    "unit": "blade",
+    "to": [
+     5,
+     4
+    ],
+    "do": "attack",
+    "target": "keep_guard"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     1
+    ],
+    "do": "wait"
+   },
+   {
+    "do": "end_phase"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     5,
+     1
+    ],
+    "do": "wait"
+   },
+   {
+    "do": "end_phase"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     6,
+     1
+    ],
+    "do": "seize"
+   }
+  ]
+ },
+ {
+  "id": "R1_crit_boundary",
+  "seed": 71,
+  "setup": {
+   "remove": [
+    "archer",
+    "keep_guard"
+   ],
+   "units": {
+    "blade": {
+     "tile": [
+      3,
+      4
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "blade",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "lancer"
+   }
+  ]
+ },
+ {
+  "id": "R2_hit_boundary",
+  "seed": 3,
+  "setup": {
+   "remove": [
+    "archer",
+    "keep_guard"
+   ],
+   "units": {
+    "captain": {
+     "tile": [
+      3,
+      4
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "lancer"
+   }
+  ]
+ },
+ {
+  "id": "R3_counter_into_forest",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "archer",
+    "keep_guard"
+   ],
+   "units": {
+    "captain": {
+     "tile": [
+      4,
+      5
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "captain",
+    "to": [
+     4,
+     5
+    ],
+    "do": "attack",
+    "target": "lancer"
+   }
+  ]
+ },
+ {
+  "id": "R4_magic_into_forest",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "archer",
+    "keep_guard"
+   ],
+   "units": {
+    "lancer": {
+     "tile": [
+      4,
+      5
+     ]
+    },
+    "mage": {
+     "tile": [
+      4,
+      7
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "mage",
+    "to": [
+     4,
+     7
+    ],
+    "do": "attack",
+    "target": "lancer"
+   }
+  ]
+ },
+ {
+  "id": "R5_zero_damage",
+  "seed": 1,
+  "setup": {
+   "remove": [
+    "lancer",
+    "archer"
+   ],
+   "units": {
+    "keep_guard": {
+     "tile": [
+      1,
+      1
+     ]
+    },
+    "blade": {
+     "tile": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "blade",
+    "to": [
+     1,
+     2
+    ],
+    "do": "attack",
+    "target": "keep_guard"
+   }
+  ]
+ },
+ {
+  "id": "R6_enemy_waits_in_place",
+  "seed": 1,
+  "setup": {
+   "units": {
+    "lancer": {
+     "mov": 0
+    },
+    "blade": {
+     "tile": [
+      6,
+      5
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "R7_enemy_attacks_nearest",
+  "seed": 4,
+  "setup": {
+   "units": {
+    "captain": {
+     "tile": [
+      0,
+      2
+     ]
+    },
+    "blade": {
+     "tile": [
+      4,
+      2
+     ]
+    },
+    "mage": {
+     "tile": [
+      6,
+      0
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "do": "end_phase"
+   }
+  ]
+ },
+ {
+  "id": "R8_rejections",
+  "seed": 1,
+  "setup": {
+   "units": {
+    "captain": {
+     "tile": [
+      3,
+      4
+     ]
+    }
+   }
+  },
+  "actions": [
+   {
+    "unit": "lancer",
+    "to": [
+     4,
+     4
+    ],
+    "do": "wait"
+   },
+   {
+    "unit": "blade",
+    "to": [
+     7,
+     7
+    ],
+    "do": "wait"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "attack",
+    "target": "archer"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "seize"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "wait"
+   },
+   {
+    "unit": "captain",
+    "to": [
+     3,
+     4
+    ],
+    "do": "wait"
+   }
+  ]
+ }
+]

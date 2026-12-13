@@ -1,0 +1,49 @@
+{
+ "rejected": [],
+ "result": {
+  "alliance": "allies",
+  "outcome": "victory",
+  "reason": "seize"
+ },
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    5,
+    1
+   ],
+   "to": [
+    6,
+    1
+   ],
+   "do": "seize",
+   "target": null
+  },
+  {
+   "event": "seized",
+   "unit": "captain",
+   "tile": [
+    6,
+    1
+   ]
+  },
+  {
+   "event": "battle_end",
+   "turn": 1,
+   "alliance": "allies",
+   "outcome": "victory",
+   "reason": "seize"
+  }
+ ]
+}
