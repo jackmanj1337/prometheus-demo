@@ -2,6 +2,6 @@
   <ItemGroup>
     <!-- This package only sends build telemetry, so leave it out of every build. -->
     <PackageReference Include="Avalonia.BuildServices" Version="12.0.0" ExcludeAssets="all" PrivateAssets="all"
-                      Condition="$(MSBuildProjectName.Contains('Presentation')) or $(MSBuildProjectName.Contains('Editor'))" />
+                      Condition="$(MSBuildProjectName.Contains('Presentation')) or $(MSBuildProjectName.Contains('Editor')) or $(MSBuildProjectName.Contains('Player'))" />
   </ItemGroup>
 </Project>

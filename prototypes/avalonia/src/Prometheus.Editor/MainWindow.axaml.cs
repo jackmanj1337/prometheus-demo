@@ -12,11 +12,11 @@ public sealed partial class MainWindow : Window
 {
     private static readonly FilePickerFileType JsonFiles = new("JSON files") { Patterns = ["*.json"] };
 
-    private readonly List<string> _skinFiles = [.. SuppliedContent.SkinFiles()];
+    private readonly List<SkinSource> _skins = [.. SuppliedContent.Skins];
     private readonly EditorView _editor;
     private PreviewView? _preview;
     private Skin? _skin;
-    private string? _skinFile;
+    private SkinSource? _skinInUse;
     private bool _showingSkins;
     private long _seed = 1;
     private bool _mayClose;
@@ -39,12 +39,12 @@ public sealed partial class MainWindow : Window
         PlayButton.Click += (_, _) => Play();
         ReturnButton.Click += (_, _) => ReturnToEditor();
         SkinButton.Click += async (_, _) => await LoadOtherSkinAsync();
-        SkinBox.SelectionChanged += (_, _) => { if (!_showingSkins && SkinBox.SelectedIndex >= 0) UseSkin(_skinFiles[SkinBox.SelectedIndex]); };
+        SkinBox.SelectionChanged += (_, _) => { if (!_showingSkins && SkinBox.SelectedIndex >= 0) UseSkin(_skins[SkinBox.SelectedIndex]); };
         // Before the focused control, because a text box has an undo of its own.
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
 
         Copy.Changed += Refresh;
-        UseSkin(_skinFiles[0]);
+        UseSkin(_skins[0]);
     }
 
     public WorkingCopy Copy { get; }
@@ -126,20 +126,20 @@ public sealed partial class MainWindow : Window
         Refresh();
     }
 
-    private void UseSkin(string file)
+    private void UseSkin(SkinSource skin)
     {
         try
         {
-            _skin = SuppliedContent.LoadSkin(file);
-            _skinFile = file;
-            if (!_skinFiles.Contains(file)) _skinFiles.Add(file);
+            _skin = skin.Load();
+            _skinInUse = skin;
+            if (!_skins.Contains(skin)) _skins.Add(skin);
             _editor.Skin = _skin;
             if (_preview is not null) _preview.Skin = _skin;
         }
         catch (Exception problem)
         {
             // Whatever is wrong with a skin, work continues with the current one.
-            Tell($"{Path.GetFileName(file)} could not be used as a skin. {problem.Message}");
+            Tell($"{skin.Name} could not be used as a skin. {problem.Message}");
         }
         ShowSkins();
         Refresh();
@@ -147,15 +147,14 @@ public sealed partial class MainWindow : Window
 
     private async Task LoadOtherSkinAsync()
     {
-        if (await PickOpen("Load a skin") is { } file) UseSkin(file);
+        if (await PickOpen("Load a skin") is { } file) UseSkin(SkinFiles.From(file));
     }
 
     private void ShowSkins()
     {
         _showingSkins = true;
-        if (SkinBox.ItemCount != _skinFiles.Count)
-            SkinBox.ItemsSource = _skinFiles.Select(file => Path.GetFileNameWithoutExtension(file).Replace("skin-", "")).ToList();
-        SkinBox.SelectedIndex = _skinFile is null ? -1 : _skinFiles.IndexOf(_skinFile);
+        if (SkinBox.ItemCount != _skins.Count) SkinBox.ItemsSource = _skins.Select(skin => skin.Name).ToList();
+        SkinBox.SelectedIndex = _skinInUse is null ? -1 : _skins.IndexOf(_skinInUse);
         _showingSkins = false;
     }
 
@@ -204,7 +203,6 @@ public sealed partial class MainWindow : Window
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         Action? act = (command, shift, e.Key) switch
         {
-            (false, false, Key.Escape) when _preview is not null => _preview.Cancel,
             _ when _preview is not null => null,
             (true, false, Key.O) => async () => await OpenAsync(),
             (true, _, Key.S) => async () => await SaveAsync(elsewhere: shift),

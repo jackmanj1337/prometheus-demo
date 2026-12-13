@@ -39,6 +39,25 @@ public sealed class Map
         return costs;
     }
 
+    /// <summary>A cheapest route including both ends. If there is none, just the two ends.</summary>
+    public IReadOnlyList<Tile> PathTo(Tile start, Tile end, Func<Tile, bool>? blocked = null)
+    {
+        if (start == end) return [end];
+        var costs = CostsFrom(start, blocked: blocked);
+        if (!costs.ContainsKey(end)) return [start, end];
+        List<Tile> path = [end];
+        while (path[^1] != start)
+        {
+            var before = costs[path[^1]] - At(path[^1])!.Cost!.Value;
+            // Entering a tile costs the same from every side, so any neighbour reached that cheaply is on a best route.
+            var on = Neighbours(path[^1]).Where(next => costs.GetValueOrDefault(next, -1) == before && !path.Contains(next)).ToList();
+            if (on.Count == 0) return [start, end]; // Terrain that costs nothing can lead this into a dead end.
+            path.Add(on[0]);
+        }
+        path.Reverse();
+        return path;
+    }
+
     private static Tile[] Neighbours(Tile tile) =>
     [
         tile with { Row = tile.Row - 1 }, tile with { Column = tile.Column - 1 },

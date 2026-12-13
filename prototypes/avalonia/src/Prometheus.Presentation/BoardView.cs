@@ -18,14 +18,21 @@ public sealed class BoardView : Control
     public static readonly StyledProperty<Skin?> SkinProperty = AvaloniaProperty.Register<BoardView, Skin?>(nameof(Skin));
 
     /// <summary>Room for the column and row numbers, and for sprites that overlap the tile above.</summary>
-    private const double Edge = 12;
+    private const double FullEdge = 12;
+
+    /// <summary>Below this tile size, larger tiles matter more than the numbers around the map. It suits a fingertip.</summary>
+    private const double ComfortableTile = 44;
 
     private static readonly IBrush Shade = new SolidColorBrush(Color.Parse("#D0101418"));
-    private static readonly IBrush ReachableFill = new SolidColorBrush(Color.Parse("#702A7FFF"));
-    private static readonly IBrush TargetFill = new SolidColorBrush(Color.Parse("#70E02020"));
+    private static readonly IBrush ReachableFill = new SolidColorBrush(Color.Parse("#A03A7BFF"));
+    private static readonly IBrush TargetFill = new SolidColorBrush(Color.Parse("#90E02020"));
     private static readonly IPen GridLine = new Pen(new SolidColorBrush(Color.Parse("#30000000")), 0.25);
     private static readonly IPen Dark = new Pen(Brushes.Black, 0.6);
     private static readonly IPen RingEdge = new Pen(Brushes.Black, 0.4);
+
+    private static readonly IPen Trail = new Pen(new SolidColorBrush(Color.Parse("#E0FFFFFF")), 1.6, DashStyle.Dot, PenLineCap.Round);
+    private static readonly IPen CursorEdge = new Pen(Brushes.Black, 2.2, lineCap: PenLineCap.Square);
+    private static readonly IPen CursorLine = new Pen(Brushes.Yellow, 1.2, lineCap: PenLineCap.Square);
 
     private Tile? _pressed;
 
@@ -57,7 +64,7 @@ public sealed class BoardView : Control
     /// <summary>The middle of a tile in this control's coordinates.</summary>
     public Point CentreOf(Tile tile)
     {
-        var (scale, origin) = Layout();
+        var (scale, origin, _) = Layout();
         return origin + new Point((tile.Column + 0.5) * Skin!.TileSize, (tile.Row + 0.5) * Skin.TileSize) * scale;
     }
 
@@ -65,21 +72,33 @@ public sealed class BoardView : Control
     public Tile? TileAt(Point point)
     {
         if (Scene is null || Skin is null) return null;
-        var (scale, origin) = Layout();
+        var (scale, origin, _) = Layout();
         var (column, row) = ((point.X - origin.X) / scale / Skin.TileSize, (point.Y - origin.Y) / scale / Skin.TileSize);
         return column >= 0 && row >= 0 && column < Columns && row < Rows ? new Tile((int)column, (int)row) : null;
     }
 
-    /// <summary>The largest scale where one art pixel covers a whole number of screen pixels.</summary>
-    private (double Scale, Point Origin) Layout()
+    /// <summary>
+    /// The largest scale where one art pixel covers a whole number of screen pixels. If that leaves tiles too small for a
+    /// finger, half steps are allowed, which draw some art pixels wider than others.
+    /// </summary>
+    private (double Scale, Point Origin, bool Numbers) Layout()
     {
         var screen = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
-        var (width, height) = (Columns * Skin!.TileSize + 2 * Edge, Rows * Skin.TileSize + 2 * Edge);
-        var fit = Math.Min(Bounds.Width / width, Bounds.Height / height);
-        var scale = Math.Max(1, Math.Floor(fit * screen)) / screen;
-        var left = Math.Max(0, Math.Round((Bounds.Width - width * scale) / 2 * screen) / screen);
-        var top = Math.Max(0, Math.Round((Bounds.Height - height * scale) / 2 * screen) / screen);
-        return (scale, new Point(left + Edge * scale, top + Edge * scale));
+        var (width, height) = (Columns * Skin!.TileSize, Rows * Skin.TileSize);
+        double ScaleWith(double edge, int steps = 1)
+        {
+            var fit = Math.Min(Bounds.Width / (width + 2 * edge), Bounds.Height / (height + 2 * edge));
+            return Math.Max(1, Math.Floor(fit * screen * steps) / steps) / screen;
+        }
+        var scale = ScaleWith(FullEdge);
+        var numbers = scale * Skin.TileSize >= ComfortableTile;
+        if (!numbers) scale = ScaleWith(0);
+        if (scale * Skin.TileSize < ComfortableTile) scale = ScaleWith(0, steps: 2);
+        // Any spare room goes above the map, where sprites may need it, up to what the top row can use.
+        var left = Math.Max(0, Math.Floor((Bounds.Width - width * scale) / 2 * screen) / screen);
+        var spare = Math.Max(0, Bounds.Height - height * scale);
+        var top = Math.Floor((numbers ? spare / 2 : Math.Min(spare, Math.Max(spare / 2, FullEdge * scale))) * screen) / screen;
+        return (scale, new Point(left, top), numbers);
     }
 
     public override void Render(DrawingContext context)
@@ -87,7 +106,7 @@ public sealed class BoardView : Control
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size)); // Makes the empty area respond to clicks.
         if (Scene is not { } scene || Skin is not { } skin) return;
 
-        var (scale, origin) = Layout();
+        var (scale, origin, numbers) = Layout();
         using var _ = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(origin.X, origin.Y));
         double size = skin.TileSize;
         Rect Area(Tile tile) => new(tile.Column * size, tile.Row * size, size, size);
@@ -99,10 +118,10 @@ public sealed class BoardView : Control
                 DrawImage(context, skin.Terrain(scene.Pack.Terrain[scene.Pack.Grid[row][column].ToString()].Id), null, area);
                 context.DrawRectangle(GridLine, area);
             }
-        for (var column = 0; column < Columns; column++)
-            DrawText(context, $"{column}", new Point((column + 0.5) * size, -Edge / 2 - 2), 6, Brushes.LightGray);
-        for (var row = 0; row < Rows; row++)
-            DrawText(context, $"{row}", new Point(-Edge / 2, (row + 0.5) * size), 6, Brushes.LightGray);
+        for (var column = 0; numbers && column < Columns; column++)
+            DrawText(context, $"{column}", new Point((column + 0.5) * size, -FullEdge / 2 - 2), 6, Brushes.LightGray);
+        for (var row = 0; numbers && row < Rows; row++)
+            DrawText(context, $"{row}", new Point(-FullEdge / 2, (row + 0.5) * size), 6, Brushes.LightGray);
 
         bool OnMap(Tile tile) => tile.Column >= 0 && tile.Row >= 0 && tile.Column < Columns && tile.Row < Rows;
         var objectives = scene.Objectives.Where(OnMap).ToList();
@@ -113,13 +132,19 @@ public sealed class BoardView : Control
         // Under the units, so that the border and the team ring both show.
         foreach (var tile in objectives) Outline(context, Area(tile), Brushes.Gold, 1.2);
 
+        if (scene.Path.Count > 1)
+            foreach (var (from, to) in scene.Path.Zip(scene.Path.Skip(1)))
+                context.DrawLine(Trail, Area(from).Center, Area(to).Center);
+
         // Lower rows last, because a sprite may overlap the tile above it.
+        Rect Place(BoardUnit unit) => unit.At is var (column, row) ? new Rect(column * size, row * size, size, size) : Area(unit.Tile);
         var units = scene.Units.Where(u => OnMap(u.Tile)).OrderBy(u => u.Tile.Row).ToList();
-        foreach (var unit in units) DrawUnit(context, skin, unit, Area(unit.Tile));
+        foreach (var unit in units) DrawUnit(context, skin, unit, Place(unit));
 
         if (scene.Selected is { } selected && OnMap(selected)) Outline(context, Area(selected).Deflate(1), Brushes.White, 0.9);
         if (scene.Destination is { } destination) Outline(context, Area(destination).Deflate(1), Brushes.Cyan, 0.9);
-        foreach (var unit in units) DrawHealth(context, unit, Area(unit.Tile));
+        if (scene.Cursor is { } cursor && OnMap(cursor)) DrawCursor(context, Area(cursor));
+        foreach (var unit in units) DrawHealth(context, unit, Place(unit));
         foreach (var tile in scene.Problems.Where(OnMap))
         {
             var area = Area(tile);
@@ -127,6 +152,13 @@ public sealed class BoardView : Control
             var badge = new Point(area.Right - 3, area.Top + 3);
             context.DrawEllipse(Brushes.Red, Dark, badge, 3.2, 3.2);
             DrawText(context, "!", badge, 5.5, Brushes.White);
+        }
+        if (scene.Popup is { } popup) DrawPopup(context, popup, Area(popup.Tile));
+        if (scene.Banner is { } banner)
+        {
+            var band = new Rect(0, Rows * size / 2 - 9, Columns * size, 18);
+            context.FillRectangle(Shade, band);
+            DrawText(context, banner, band.Center, Math.Min(9, band.Width / banner.Length * 1.6), Brushes.White);
         }
     }
 
@@ -137,11 +169,43 @@ public sealed class BoardView : Control
 
         var frame = skin.Frame;
         var place = new Rect(area.Center.X - frame.Width / 2.0, area.Bottom - frame.GroundLine, frame.Width, frame.Height);
-        using (context.PushOpacity(unit.HasActed ? 0.5 : 1))
+        using (context.PushOpacity(unit.Fallen ? 0.3 : unit.HasActed ? 0.5 : 1))
         {
             if (skin.Sprite(unit.Sprite) is { } image) DrawImage(context, image, skin.FrontFrame, place);
             else DrawImage(context, null, null, area.Deflate(new Thickness(3, 0.5, 3, 4.5)));
         }
+    }
+
+    /// <summary>Four corners, which stay visible on top of any other outline.</summary>
+    private static void DrawCursor(DrawingContext context, Rect area)
+    {
+        foreach (var (pen, inset) in new[] { (CursorEdge, 0.9), (CursorLine, 0.9) })
+        {
+            var box = area.Deflate(inset);
+            foreach (var (x, along) in new[] { (box.Left, 4.5), (box.Right, -4.5) })
+                foreach (var (y, down) in new[] { (box.Top, 4.5), (box.Bottom, -4.5) })
+                {
+                    context.DrawLine(pen, new Point(x, y), new Point(x + along, y));
+                    context.DrawLine(pen, new Point(x, y), new Point(x, y + down));
+                }
+        }
+    }
+
+    /// <summary>Above the unit, or below it in the top row, so that its health stays readable. Kept inside the map.</summary>
+    private void DrawPopup(DrawingContext context, Popup popup, Rect area)
+    {
+        var (brush, size) = popup.Kind switch
+        {
+            PopupKind.Miss => (Brushes.White, 6.0),
+            PopupKind.Critical => (Brushes.Gold, 7.0),
+            _ => (Brushes.Salmon, popup.Text.Length > 4 ? 6.0 : 9.0),
+        };
+        var width = Shape(popup.Text, size, brush).Width + 4;
+        var middle = Math.Clamp(area.Center.X, width / 2, Math.Max(width / 2, Columns * Skin!.TileSize - width / 2));
+        var height = size * 1.3;
+        var tag = new Rect(middle - width / 2, area.Top >= height ? area.Top - height : area.Bottom, width, height);
+        context.DrawRectangle(Shade, new Pen(brush, 0.4), new RoundedRect(tag, 1.5));
+        DrawText(context, popup.Text, tag.Center, size, brush);
     }
 
     /// <summary>The number and a bar, in the top corner so that the team ring stays clear.</summary>
@@ -175,10 +239,13 @@ public sealed class BoardView : Control
 
     private static void DrawText(DrawingContext context, string text, Point centre, double size, IBrush brush)
     {
-        var shape = new FormattedText(text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-            new Typeface(FontFamily.Default, weight: FontWeight.Bold), size, brush);
+        var shape = Shape(text, size, brush);
         context.DrawText(shape, centre - new Point(shape.Width / 2, shape.Height / 2));
     }
+
+    private static FormattedText Shape(string text, double size, IBrush brush) => new(
+        text, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
+        new Typeface(FontFamily.Default, weight: FontWeight.Bold), size, brush);
 
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
