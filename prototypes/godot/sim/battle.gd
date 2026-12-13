@@ -18,6 +18,9 @@ var turn := 1
 var result: Variant = null
 ## The event list, in the form the specification's logs use.
 var events: Array[Dictionary] = []
+## Each unit's `id`, `tile` and `hp` before the first event, for showing the
+## battle from its start. A computer faction may act before anyone sees it.
+var opening: Array[Dictionary] = []
 
 var _pack: Dictionary
 var _dice: Dice
@@ -66,6 +69,7 @@ func _init(pack: Dictionary, battle_seed: int, setup := {}) -> void:
 		unit.hp = change.get("hp", unit.hp)
 		unit.mov = change.get("mov", unit.mov)
 		units.append(unit)
+		opening.append({"id": unit.id, "tile": unit.tile, "hp": unit.hp})
 
 	_log("battle_start", {"seed": battle_seed, "turn": turn})
 	_play_until_person()

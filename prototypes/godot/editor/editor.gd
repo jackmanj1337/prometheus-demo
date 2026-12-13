@@ -4,12 +4,13 @@
 ## Start it with editor.py. An optional argument names the pack to open.
 extends PanelContainer
 
+const BattleScreen := preload("res://battle/battle_screen.gd")
 const BoardView := preload("res://view/board_view.gd")
 const Field := preload("res://editor/field.gd")
 const Format := preload("res://pack/format.gd")
-const Preview := preload("res://editor/preview.gd")
 const ProblemNote := preload("res://editor/problem_note.gd")
 const BattleSkin := preload("res://view/skin.gd")
+const SharedFiles := preload("res://io/shared_files.gd")
 const WorkingCopy := preload("res://editor/working_copy.gd")
 
 const HINTS := {
@@ -23,9 +24,9 @@ const PROBLEM_COLOUR := Color("ff7a70")
 var copy := WorkingCopy.new()
 
 ## The frozen shared files. They open as examples and are never written to.
-var _kit := ProjectSettings.globalize_path("res://").path_join("../../milestone-0").simplify_path()
+var _kit := SharedFiles.folder()
 var _skin: BattleSkin
-var _skin_paths: Array[String] = []
+var _skin_paths := SharedFiles.skins()
 var _skin_index := 0
 var _tool := "select"
 # The terrain symbol the brush paints.
@@ -48,10 +49,6 @@ func _ready() -> void:
 	get_window().min_size = Vector2i(1024, 640)
 	get_tree().auto_accept_quit = false
 	_connect_controls()
-	for file: String in DirAccess.get_files_at(_kit.path_join("art")):
-		if file.begins_with("skin-") and file.ends_with(".json"):
-			# The list is alphabetical, but the default belongs first.
-			_skin_paths.insert(0 if file == "skin-default.json" else _skin_paths.size(), _kit.path_join("art").path_join(file))
 	choose_skin(_skin_paths[0])
 	copy.changed.connect(_refresh)
 	open_pack(_kit.path_join("reference-battle.json"))
@@ -84,6 +81,7 @@ func _connect_controls() -> void:
 	_board.pressed.connect(_on_pressed)
 	_board.dragged.connect(_on_dragged)
 	_board.released.connect(_on_released)
+	%Preview.leave_label = "Return to editor"
 	%Preview.closed.connect(_stop_playing)
 
 
@@ -216,7 +214,7 @@ func choose_skin(path: String) -> void:
 		_built.clear()
 	%SkinPicker.clear()
 	for known in _skin_paths:
-		%SkinPicker.add_item(known.get_file().trim_suffix(".json").trim_prefix("skin-").capitalize())
+		%SkinPicker.add_item(SharedFiles.skin_name(known))
 	%SkinPicker.add_item("Other…")
 	%SkinPicker.select(_skin_index)
 	if copy.pack:
@@ -242,7 +240,7 @@ func play() -> void:
 		return
 	%Workspace.hide()
 	%Preview.show()
-	%Preview.start(copy.pack, _skin)
+	%Preview.start(copy.pack, _skin_paths, _skin_index)
 
 
 func _stop_playing() -> void:
@@ -387,7 +385,7 @@ func _show_board() -> void:
 		_board.units.append({"tile": _drop if held else _tile_of(unit.tile), "sprite": unit.sprite, "faction": unit.faction})
 		if not held and copy.problems_at(Format.location(["units", i, "tile"])):
 			marked.append(_tile_of(unit.tile))
-	_board.objectives = Preview.objective_tiles(copy.pack)
+	_board.objectives = Format.objective_tiles(copy.pack)
 	for alliance: String in copy.pack.objectives:
 		var rules := _rules(alliance, "victory")
 		for i: int in rules.size():

@@ -133,3 +133,12 @@ static func person_alliances(pack: Dictionary) -> Array:
 static func location(path: Array) -> String:
 	return "".join(path.map(func(part: Variant) -> String:
 		return "/" + str(part).replace("~", "~0").replace("/", "~1")))
+
+
+## Every tile that some alliance must seize.
+static func objective_tiles(pack: Dictionary) -> Array[Vector2i]:
+	var tiles: Array[Vector2i] = []
+	for objectives: Dictionary in pack.objectives.values():
+		for rule: Dictionary in objectives.victory:
+			tiles.append(Vector2i(rule.tile[0], rule.tile[1]))
+	return tiles

@@ -1,5 +1,6 @@
-## Runs every tests/test_*.gd. Use check.py. Arguments limit it to files whose
-## names contain one of them.
+## Runs every tests/test_*.gd. Use check.py. The TESTS variable limits it
+## to files whose names contain one of its words. It is not an argument, because
+## the apps under test would take that as a pack to open.
 extends SceneTree
 
 const ErrorCounter := preload("res://headless/error_counter.gd")
@@ -14,6 +15,8 @@ var _waited := 0.0
 
 func _initialize() -> void:
 	root.size = Vector2i(1280, 800)
+	# Without a display Godot rests this long between frames, and tests wait for many.
+	OS.low_processor_usage_mode_sleep_usec = 1
 	_run()
 
 
@@ -33,8 +36,8 @@ func _run() -> void:
 	for file: String in DirAccess.get_files_at("res://tests"):
 		if not file.begins_with("test_") or not file.ends_with(".gd") or file == "test_case.gd":
 			continue
-		var wanted := OS.get_cmdline_user_args()
-		if wanted and not Array(wanted).any(func(part: String) -> bool: return part in file):
+		var wanted := Array(OS.get_environment("TESTS").split(" ", false))
+		if wanted and not wanted.any(func(part: String) -> bool: return part in file):
 			continue
 		var script: GDScript = load("res://tests/" + file)
 		for method: Dictionary in script.get_script_method_list():
