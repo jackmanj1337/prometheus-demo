@@ -61,6 +61,17 @@ public sealed class RunnerTests : IDisposable
     }
 
     [Fact]
+    public void Only_a_script_with_a_setup_may_use_a_pack_that_blocks_play()
+    {
+        var pack = Path.Combine(Shared.Folder, "broken-packs", "overlapping_units.json");
+        var scripts = """[{"id": "plain", "seed": 1, "actions": []}, {"id": "prepared", "seed": 1, "setup": {}, "actions": []}]""";
+        Assert.Equal(1, Run(scripts, out var errors, pack));
+        Assert.Contains("plain could not run", errors);
+        Assert.False(File.Exists(Out("plain")));
+        Assert.True(File.Exists(Out("prepared")));
+    }
+
+    [Fact]
     public void A_missing_pack_runs_nothing() =>
         Assert.Equal(1, Run("[]", out _, pack: Path.Combine(_folder, "absent.json")));
 }

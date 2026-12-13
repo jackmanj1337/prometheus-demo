@@ -7,11 +7,12 @@ public static class ScriptFiles
     /// <summary>Play every script and write one log each. Returns 0 only when all of them ran.</summary>
     public static int Run(string packFile, string scriptsFile, string folder, TextWriter output, TextWriter errors)
     {
-        Pack pack;
+        PackCheck check;
         IReadOnlyList<Script> scripts;
         try
         {
-            pack = Json.ReadPack(File.ReadAllText(packFile));
+            check = PackFile.Open(File.ReadAllText(packFile));
+            if (check.Pack is null) throw new InvalidDataException($"the pack cannot open. {Describe(check)}");
             scripts = Json.ReadScripts(File.ReadAllText(scriptsFile));
             CheckNames(scripts);
             Directory.CreateDirectory(folder);
@@ -29,7 +30,9 @@ public static class ScriptFiles
             try
             {
                 File.Delete(file); // An old log must not pass for the result of a script that failed.
-                File.WriteAllText(file, Json.Write(script.Play(pack)));
+                if (script.Setup is null && !check.CanPlay)
+                    throw new InvalidDataException($"the pack has problems that block play. {Describe(check)}");
+                File.WriteAllText(file, Json.Write(script.Play(check.Pack)));
             }
             catch (Exception problem)
             {
@@ -40,6 +43,8 @@ public static class ScriptFiles
         output.WriteLine($"{scripts.Count - failed} of {scripts.Count} scripts ran.");
         return failed == 0 ? 0 : 1;
     }
+
+    private static string Describe(PackCheck check) => string.Join(" ", check.Problems.Select(p => $"{p.At}: {p.Explain()}"));
 
     /// <summary>IDs become file names, so they must be distinct and stay inside the output folder.</summary>
     private static void CheckNames(IReadOnlyList<Script> scripts)

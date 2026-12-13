@@ -1,3 +1,5 @@
+using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
@@ -9,12 +11,31 @@ namespace Prometheus.Simulation;
 /// </summary>
 public static class Json
 {
-    public static Pack ReadPack(string json) => Read(json, JsonTypes.Default.Pack);
+    /// <summary>Read a pack that is known to be sound. <see cref="PackFile"/> explains what is wrong with others.</summary>
+    internal static Pack ReadPack(string json) => Read(json, JsonTypes.Default.Pack);
 
     public static IReadOnlyList<Script> ReadScripts(string json) =>
         Read(json, JsonTypes.Default.IReadOnlyListScript);
 
     public static string Write(BattleLog log) => JsonSerializer.Serialize(log, JsonTypes.Default.BattleLog) + "\n";
+
+    public static string Write(Pack pack)
+    {
+        // Keep names readable: the default encoder would turn accented letters and '+' into escapes.
+        var options = new JsonWriterOptions
+        {
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping, Indented = true, NewLine = "\n",
+        };
+        using var stream = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(stream, options)) JsonSerializer.Serialize(writer, pack, JsonTypes.Default.Pack);
+        return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
+    }
+
+    public static string Write(PackReport report) => JsonSerializer.Serialize(report, JsonTypes.Default.PackReport) + "\n";
+
+    /// <summary>How a type is written in a pack: its fields, entries or kinds.</summary>
+    internal static JsonTypeInfo FormatOf(Type type) =>
+        JsonTypes.Default.Options.GetTypeInfo(type);
 
     private static T Read<T>(string json, JsonTypeInfo<T> type) =>
         JsonSerializer.Deserialize(json, type) ?? throw new JsonException("The file holds only null.");
@@ -34,11 +55,12 @@ public static class Json
         typeof(TileConverter),
         typeof(SnakeCase<AttackStat>), typeof(SnakeCase<DefenseStat>), typeof(SnakeCase<Controller>),
         typeof(SnakeCase<ActionKind>), typeof(SnakeCase<RejectReason>),
-        typeof(SnakeCase<Outcome>), typeof(SnakeCase<EndReason>),
+        typeof(SnakeCase<Outcome>), typeof(SnakeCase<EndReason>), typeof(SnakeCase<ProblemCode>),
     ])]
 [JsonSerializable(typeof(Pack))]
 [JsonSerializable(typeof(IReadOnlyList<Script>))]
 [JsonSerializable(typeof(BattleLog))]
+[JsonSerializable(typeof(PackReport))]
 internal sealed partial class JsonTypes : JsonSerializerContext;
 
 internal sealed class SnakeCase<T>()
