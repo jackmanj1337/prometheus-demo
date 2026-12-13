@@ -2,13 +2,13 @@
 
 ## To resume
 
-1. Read this file and `git status`. Session 2 is on branch `agent/godot-session-2`.
+1. Read this file and `git status`. Session 3 is on branch `agent/godot-session-3`.
 2. Set `GODOT` to the Godot 4.6.3 console program.
 3. Run `python prototypes/godot/check.py` from the repository root. It should end with `All checks passed.`
-4. Run `python prototypes/godot/editor.py` to use the editor.
+4. Run `python prototypes/godot/player.py` to play, or `python prototypes/godot/editor.py` to edit.
 
-**Works:** the battle rules, the headless runner, pack validation, the editor, the battle preview, skins, the tests and the check command.
-**Next:** review of the session 2 pull request. Then the player app (session 3) and the browser build (session 4).
+**Works:** the battle rules, the headless runner, pack validation, the editor and its preview, the player app, skins, the tests and the check command.
+**Next:** review of the session 3 pull request. Then the browser build (session 4).
 
 ## Session 3 (2026-12-12 to 13, US Pacific time)
 
@@ -16,9 +16,78 @@
 | --- | --- |
 | 23:00 | Started. The session 2 check passed |
 | 23:08 | Stopped by a usage limit, with the shared pieces of the battle screen written |
-| 01:30 | Restarted |
+| 01:30 | Restarted. The player app ran at the first try. First screenshots |
+| 01:45 | 108 of 108 tests passed |
+| 01:50 | Planted-bug check, then one test corrected |
+| 01:55 | Finished: pull request opened |
 
-In progress: `battle/` (battle screen), then `player/` (player app), `player.py` and tests.
+Times between start and finish are close estimates. Active time: about 33 minutes. Stops for usage limits: one. Model: claude-opus-5-5 in Claude Code.
+Human help: the starting brief, and one message to continue. No corrections or decisions.
+
+### Results
+
+Windows 11, Godot 4.6.3:
+
+| Check | Result |
+| --- | --- |
+| `check.py` | Pass, in about 14 s. This is over the 10 s target: the interface tests take most of it |
+| Tests | 108 of 108 |
+| Broken packs, through `check_pack.py` | 14 of 14 |
+| `tools/demo.py compare` | `18 of 18 logs match.` |
+
+Player app. "By hand" means simulated events, sent through the same path as real ones:
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| A1 to A6 | Pass | Each script is played by hand from its own starting state. Other tests check the menus, the turn 8 loss, and that the Lancer is seen to walk and strike |
+| A7 | Pass | 16 of the 18 scripts played by hand give the expected log. The other two test refused moves, which the app never offers. The runner covers all 18 |
+| A8 | Pass | `FULL_win_from_start`, with a forecast and an undone move before each attack, then Save log. Run by mouse, touch and controller at both sizes, and by keyboard at 1280 by 800 |
+| L1 | Pass | The skin changes twice in the middle of that battle. The log still matches, and the missing image is named |
+| E4 | Pass | All 14 samples say what is wrong. Those that do not open leave the open pack alone. The others block play |
+| U1 | Pass, judged by the agent | Screenshots of the real window at both sizes were looked at in every state. A test also checks that all text and buttons lie inside the window, text is at least 15 pixels and buttons at least 43 |
+| U2 | Simulated only | Whole battles by mouse, touch and controller alone, and one that changes device at every step. No real touch screen or controller was used |
+
+- One test compares the menu for every unit and tile in five starting states with what the rules accept.
+- 19 bugs were planted one at a time in a copy. The player tests caught 18. The other showed that the test for sliding a finger off a tile proved nothing. It was corrected and now catches the bug.
+- The editor's preview is now the same battle screen. The plain session 2 preview was removed.
+
+### Failed attempts and defects
+
+- Two commands were too long for the shell and did not run. The files were then written one by one. The usage limit came during the first, so nothing was lost but time.
+- Pressing a button replaced that button while Godot was still handling the press. Battles played by touch then went wrong. Presses are now handled just after the event.
+- On the number pad, left on a controller jumped to the text box instead of the next number. The neighbours are now set by the program.
+- Screenshots showed health numbers hidden under the cursor, reachable tiles that looked grey, and walls marked as dangerous. All were fixed.
+- The editor tests had always failed when run alone: the filter word was read as a pack to open. The filter is now the `TESTS` variable.
+- Without a display, Godot rests 7 ms after each frame, so the tests first took 76 s. The test runner now shortens that.
+
+### Guesses
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| "Undo a move" | Taking back a move before acting, called Cancel move as in the glossary. A committed action is final | Undoing committed actions |
+| How a tester reaches the starting states in A1 to A5 | The first screen lists the shared scripts that have a `setup`. Choosing one also fills in its seed, but plays no actions | Only through the runner, or a developer option |
+| A pack with problems, played from a starting state | Still blocked in the player app, as E4 says | Allowed, because `setup` skips those checks. The runner does allow it |
+| Attackable targets before a move | Everyone the unit could attack after some legal move. After the move, only those in range from there | Only those in range from where it stands |
+| Ending the phase automatically | Never. The app suggests it once everyone has acted | Ending it when the last unit acts |
+| Ending the turn while units can still act | Asks first | Ends at once |
+| "Saves the log" | Save log writes a new file in the app's own folder and shows where. Save log as… asks for a place | Always ask |
+| Which skin returns to the first screen | The one last used in the battle | The one chosen before |
+| A8 says "by hand" and the brief says simulated input | Simulated input is the evidence here, and a person should still try it | Simulated input settles it |
+| "Read without zooming" at 844 by 390 | The window is 844 by 390 pixels, shown one to one | A phone of that size, with a notch and three times the pixels |
+| "Desktop app" | Started through Godot by `player.py`, as the specification allows development builds | An exported program |
+
+### Not tested
+
+- Real touch screens and controllers, and a person playing. Button names follow an Xbox controller. Other controllers show different letters.
+- The drop-down lists for starting state and skin by touch or controller. The default values need neither.
+- The native file windows for Open pack, Other skin and Save log as…, which a controller cannot use. Dropping a file onto the window is also untested.
+- Linux. Nothing from sessions 2 or 3 was run there.
+- High-resolution scaling, a phone held upright, and maps much larger than 8 by 8. A large map shrinks to fit, with no zoom.
+- An exported program, and any browser.
+
+### Left out
+
+- Sound, and walking animation for units. They slide.
 
 ## Session 2 (2026-12-12, US Pacific time)
 

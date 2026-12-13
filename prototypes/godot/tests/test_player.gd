@@ -528,7 +528,7 @@ func test_sliding_off_a_tile_chooses_nothing() -> void:
 	await hands.press("Play")
 	hands.device = "touch"
 	var board := part("Board")
-	for row: int in [6, 3]:
-		hands.point(board.global_position + board.rect_of(Vector2i(1, row)).get_center(), row == 6)
+	for row: int in [3, 6]:  # Let go over Blade, who must not be chosen.
+		hands.point(board.global_position + board.rect_of(Vector2i(1, row)).get_center(), row == 3)
 		await hands.settle()
 	check(screen.choice.unit, null, "nothing chosen")
