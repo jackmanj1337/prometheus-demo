@@ -11,6 +11,10 @@ TYPES = {".js": "text/javascript", ".wasm": "application/wasm", ".webmanifest": 
          ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".json": "application/json"}
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 64  # A browser asks for many files at once.
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     """Adds the right types, and sends the smaller copy of a file that build.py keeps beside it."""
     protocol_version = "HTTP/1.1"
@@ -52,7 +56,7 @@ def main():
     options = parser.parse_args()
     if not (options.folder / "index.html").is_file():
         sys.exit(f"There is nothing to serve in {options.folder}. Run build.py web first.")
-    with http.server.ThreadingHTTPServer(("127.0.0.1", options.port), lambda *a: Handler(*a, directory=options.folder)) as server:
+    with Server(("127.0.0.1", options.port), lambda *a: Handler(*a, directory=options.folder)) as server:
         print(f"Open http://localhost:{server.server_port}/ in a browser. Ctrl+C stops it.", flush=True)
         try:
             server.serve_forever()

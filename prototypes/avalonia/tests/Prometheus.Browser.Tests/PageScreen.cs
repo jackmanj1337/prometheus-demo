@@ -57,8 +57,9 @@ internal sealed class PageScreen
     /// <param name="scale">Screen pixels for each CSS pixel.</param>
     /// <param name="side">Space a notch takes on the left and right.</param>
     /// <param name="bottom">Space the home bar takes.</param>
+    /// <param name="slower">Slow the processor by this much, as a rough stand-in for a phone.</param>
     public static async Task<PageScreen> Open(
-        WebBrowser browser, Uri address, Hand hand, int width, int height, double scale = 1, int side = 0, int bottom = 0)
+        WebBrowser browser, Uri address, Hand hand, int width, int height, double scale = 1, int side = 0, int bottom = 0, double slower = 1)
     {
         var screen = new PageScreen(browser, await browser.Open(), hand);
         await screen.Send("Runtime.enable");
@@ -71,10 +72,13 @@ internal sealed class PageScreen
         if (scale != 1) await screen.Send("Page.addScriptToEvaluateOnNewDocument", new { source = "delete ResizeObserverEntry.prototype.devicePixelContentBoxSize;" });
         if (hand == Hand.Gamepad) await screen.Send("Page.addScriptToEvaluateOnNewDocument", new { source = FakePad });
         await browser.Send("Browser.setDownloadBehavior", new { behavior = "allow", downloadPath = screen._downloads });
+        if (slower != 1) await screen.Send("Emulation.setCPUThrottlingRate", new { rate = slower });
         await screen.Send("Page.navigate", new { url = address.ToString() });
         await screen.WaitFor(seen => seen.Labels.Contains("Start battle"), "the start screen", 60);
         return screen;
     }
+
+    public Task Close() => Send("Page.close");
 
     private Task<JsonNode> Send(string method, object? parameters = null) => _browser.Send(method, parameters, _session);
 
@@ -96,7 +100,8 @@ internal sealed class PageScreen
                     const now = prometheus.Look();
                     if (now === before || tries > 60) return now;
                     before = now;
-                    await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+                    // A hidden or busy page may draw no frames for a while, so never wait for one for ever.
+                    await new Promise(done => { requestAnimationFrame(() => requestAnimationFrame(done)); setTimeout(done, 250); });
                 }
             })()
             """) is { } text ? JsonSerializer.Deserialize<Seen>(text) : null;
@@ -110,7 +115,7 @@ internal sealed class PageScreen
         while ((seen = await TryLook()) is null || !wanted(seen))
         {
             if (waited.Elapsed.TotalSeconds > seconds)
-                throw new TimeoutException($"Waited for {what}.\nButtons: {string.Join(", ", seen?.Labels ?? [])}\n{seen?.Text}\n{string.Join("\n", _browser.Errors)}");
+                throw new TimeoutException($"Waited for {what}.\nPage: {await Run("document.readyState + ' ' + document.body?.innerText")}\nButtons: {string.Join(", ", seen?.Labels ?? [])}\n{seen?.Text}\n{string.Join("\n", _browser.Errors)}");
             await Task.Delay(10);
         }
         return seen;

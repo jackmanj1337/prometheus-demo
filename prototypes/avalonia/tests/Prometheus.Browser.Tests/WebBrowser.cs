@@ -62,6 +62,17 @@ internal sealed class WebBrowser : IAsyncDisposable
 
     public async Task<string> Version() => (string)(await Send("Browser.getVersion"))["product"]!;
 
+    /// <summary>Private memory of the processes that run pages, in millions of bytes.</summary>
+    public async Task<long> PageMemory()
+    {
+        var processes = (await Send("SystemInfo.getProcessInfo"))["processInfo"]!.AsArray();
+        return processes.Where(p => (string?)p!["type"] == "renderer").Sum(p =>
+        {
+            using var process = Process.GetProcessById((int)p!["id"]!);
+            return process.PrivateMemorySize64;
+        }) / 1_000_000;
+    }
+
     /// <summary>Open an empty tab and give the session that controls it.</summary>
     public async Task<string> Open()
     {

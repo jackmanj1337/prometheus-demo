@@ -143,6 +143,34 @@ public sealed class BrowserTests(Running running) : IClassFixture<Running>
         Assert.Equal(Expected(Full), await screen.SaveLog());
     }
 
+    /// <summary>Not a check. Writes how long starting takes, how much is downloaded and how much memory a battle uses.</summary>
+    [Fact]
+    public async Task Measure_starting_and_memory()
+    {
+        List<string> lines = [];
+        using var site = new Site();
+        foreach (var slower in (double[])[1, 4])
+        {
+            await using var browser = await WebBrowser.Start(Directory.CreateTempSubdirectory("prometheus-measure-").FullName);
+            foreach (var visit in (string[])["first visit", "second visit"])
+            {
+                var screen = await PageScreen.Open(browser, site.Address, Hand.Touch, 844, 390, 3, slower: slower);
+                await screen.Run("navigator.serviceWorker.ready.then(() => true)");
+                var milliseconds = (double)(await screen.Run("performance.getEntriesByName('started')[0].startTime"))!;
+                var bytes = (double)(await screen.Run("performance.getEntriesByType('resource').reduce((sum, r) => sum + r.transferSize, 0)"))!;
+                lines.Add($"Processor slowed {slower} times, {visit}: started in {milliseconds:0} ms, downloaded {bytes / 1e6:0.0} MB");
+                if (visit == "second visit")
+                {
+                    await screen.Begin(Full);
+                    await screen.EndTurn();
+                    lines.Add($"Private memory of the page during a battle: {await browser.PageMemory()} MB");
+                }
+                await screen.Close();
+            }
+        }
+        await Keep("measured", "starting", string.Join("\n", lines));
+    }
+
     /// <summary>U5 without an iPhone: play, close the browser, stop the server, open it again and finish the battle.</summary>
     [Fact]
     public async Task U5_a_battle_goes_on_offline_after_closing_the_browser()

@@ -11,6 +11,7 @@ try {
     globalThis.prometheus = (await runtime.getAssemblyExports(config.mainAssemblyName)).Prometheus.Player.Browser.Inspector;
     await runtime.runMain(config.mainAssemblyName, []);
     document.getElementById("loading").remove();
+    performance.mark("started");
 } catch (problem) {
     document.getElementById("loading").textContent = `The game could not start. ${problem}`;
     throw problem;
