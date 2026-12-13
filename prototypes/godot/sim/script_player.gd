@@ -2,6 +2,7 @@
 extends RefCounted
 
 const Battle := preload("res://sim/battle.gd")
+const Recorder := preload("res://sim/recorder.gd")
 
 
 ## Why this script cannot be played, or "" if it can.
@@ -24,16 +25,13 @@ static func problem_with(pack: Dictionary, script: Variant) -> String:
 
 ## Check problem_with() first.
 static func play(pack: Dictionary, script: Dictionary) -> Dictionary:
-	var battle := Battle.new(pack, script.seed, script.get("setup", {}))
-	var rejected := []
-	for i: int in script.actions.size():
-		var action: Dictionary = script.actions[i].duplicate()
+	var recorder := Recorder.new(Battle.new(pack, script.seed, script.get("setup", {})))
+	for entry: Dictionary in script.actions:
+		var action := entry.duplicate()
 		if action.has("to"):
 			action.to = Vector2i(action.to[0], action.to[1])
-		var reason := battle.act(action)
-		if reason:
-			rejected.append({"action": i, "reason": reason})
-	return {"rejected": rejected, "result": battle.result, "log": battle.events}
+		recorder.act(action)
+	return recorder.output()
 
 
 static func _is_tile(value: Variant) -> bool:

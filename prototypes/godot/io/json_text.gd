@@ -35,7 +35,20 @@ static func read_file(path: String) -> RefCounted:
 
 
 static func write(data: Variant) -> String:
-	return JSON.stringify(data, " ", false) + "\n"
+	return _escape_controls(JSON.stringify(data, " ", false)) + "\n"
+
+
+# Godot writes a vertical tab as \v and other control characters as they are.
+# JSON allows neither.
+static func _escape_controls(text: String) -> String:
+	var found := RegEx.create_from_string("\\\\.|[\\x01-\\x09\\x0b-\\x1f]").search_all(text)
+	found.reverse()
+	for item in found:
+		var token := item.get_string()
+		if token == "\\v" or token.length() == 1:
+			var code := 11 if token == "\\v" else token.unicode_at(0)
+			text = text.erase(item.get_start(), token.length()).insert(item.get_start(), "\\u%04x" % code)
+	return text
 
 
 func _read(text: String) -> void:
@@ -146,6 +159,10 @@ func _object() -> Dictionary:
 		var key := _string()
 		if not _take(":"):
 			_fail("expected :")
+			break
+		if fields.has(key):
+			# Keeping only one of them would lose data without saying so.
+			_fail("the field %s appears twice" % key)
 			break
 		fields[key] = _value()
 		if _take("}"):
