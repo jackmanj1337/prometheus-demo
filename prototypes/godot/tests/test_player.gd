@@ -6,6 +6,7 @@ const Choice := preload("res://battle/choice.gd")
 const Hands := preload("res://tests/hands.gd")
 const Playback := preload("res://battle/playback.gd")
 const Player := preload("res://player/player.gd")
+const Suspended := preload("res://player/suspended.gd")
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(844, 390)]
 const MISSING_IMAGE := 2
@@ -16,11 +17,21 @@ var hands: Hands
 var tree: SceneTree = Engine.get_main_loop()
 var _temporary := DirAccess.create_temp("prometheus")
 var folder := _temporary.get_current_dir()
+var _keeping := DirAccess.create_temp("prometheus")
+
+
+# Before anything else, or a test could remove a battle that a person was playing.
+func _init() -> void:
+	Suspended.path = _keeping.get_current_dir().path_join("suspended.json")
 
 
 ## Open a new player app, with its battles shown at once.
 func start(size := SIZES[0]) -> void:
 	tidy()
+	await open_app(size)
+
+
+func open_app(size := SIZES[0]) -> void:
 	tree.root.size = size
 	player = (load("res://player/player.tscn") as PackedScene).instantiate()
 	tree.root.add_child(player)
@@ -33,11 +44,17 @@ func start(size := SIZES[0]) -> void:
 
 
 func tidy() -> void:
+	close_app()
+	Suspended.forget()
+	hands = null  # It refers back to this test, which would keep both alive.
+	tree.root.size = SIZES[0]
+
+
+## As if the program had been closed. What it wrote stays.
+func close_app() -> void:
 	if player:
 		player.free()
 	player = null
-	hands = null  # It refers back to this test, which would keep both alive.
-	tree.root.size = SIZES[0]
 
 
 func node(name: String) -> Node:
@@ -407,6 +424,65 @@ func test_leaving_a_battle_is_confirmed() -> void:
 	check(screen.visible, true, "and can play again")
 
 
+# --- Continuing a battle later ---
+
+## Close the app after every action. The finished log must not show it.
+func test_closing_the_app_never_loses_the_battle() -> void:
+	await start()
+	node("SeedPicker").text = "329"
+	await hands.press("Play")
+	for entry: Dictionary in script_called("FULL_win_from_start").actions:
+		await hands.play({"actions": [entry]})
+		if battle().result == null:
+			var before: Array = battle().events.duplicate(true)
+			close_app()
+			await open_app()
+			check(screen.visible, false, "the first screen comes first")
+			await hands.press("Continue battle")
+			check(battle().events, before, "the same events")
+			check(screen.story.size() > 0, true, "and its story")
+	await hands.press("Save log")
+	check(saved_log(), read_kit("expected/FULL_win_from_start.json"), "log")
+	close_app()
+	await open_app()
+	check(node("Continue").visible, false, "a finished battle is not offered")
+
+
+func test_a_starting_state_is_kept_too() -> void:
+	await start()
+	await begin("A4_turn_limit")
+	close_app()
+	await open_app()
+	await hands.press("Continue battle")
+	check(battle().turn, 8, "turn")
+	await hands.press("Menu")
+	await hands.press("Leave battle")
+	await hands.press("Leave battle")
+	check(node("Continue").visible, true, "leaving keeps it")
+
+
+func test_a_damaged_battle_is_not_offered() -> void:
+	await start()
+	await hands.press("Play")
+	await hands.act(wait("captain", 0, 5))
+	var good: Dictionary = JsonText.read_file(Suspended.path).value
+	var bad := {
+		"cut short": JsonText.write(good).left(200),
+		"another version": JsonText.write(good.merged({"format_version": 2}, true)),
+		"no seed": JsonText.write(good.merged({"seed": null}, true)),
+		"an illegal action": JsonText.write(good.merged({"actions": good.actions + good.actions}, true)),
+		"a broken pack": JsonText.write(good.merged({"pack": {"format_version": 1}}, true)),
+		"not a pack": JsonText.write(good.merged({"pack": []}, true)),
+		"setup": JsonText.write(good.merged({"setup": {"remove": ["nobody"]}}, true)),
+	}
+	for why: String in bad:
+		FileAccess.open(Suspended.path, FileAccess.WRITE).store_string(bad[why])
+		close_app()
+		await open_app()
+		check(node("Continue").visible, false, why)
+		check(node("Play").disabled, false, why + " does not stop a new battle")
+
+
 # --- U1 ---
 
 ## In every state, at both sizes, everything fits and buttons suit a fingertip.
@@ -414,6 +490,10 @@ func test_nothing_is_cut_off() -> void:
 	for size in SIZES:
 		await start(size)
 		check_fit("first screen at %s" % size)
+		await hands.press("Play")
+		close_app()
+		await open_app(size)
+		check_fit("first screen with a battle to continue at %s" % size)
 		await hands.press("Play")
 		screen.use_skin(MISSING_IMAGE)
 		screen.refresh()

@@ -31,9 +31,15 @@ theme_override_constants/margin_bottom = 8
 
 [node name="Rows" type="VBoxContainer" parent="Setup"]
 
-[node name="Title" type="Label" parent="Setup/Rows"]
+[node name="TitleRow" type="HBoxContainer" parent="Setup/Rows"]
+
+[node name="Title" type="Label" parent="Setup/Rows/TitleRow"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
 text = "Play a battle"
+
+[node name="Offline" type="Label" parent="Setup/Rows/TitleRow"]
+unique_name_in_owner = true
 
 [node name="Columns" type="HBoxContainer" parent="Setup/Rows"]
 
@@ -80,8 +86,16 @@ unique_name_in_owner = true
 size_flags_vertical = 3
 autowrap_mode = 3
 
-[node name="Play" type="Button" parent="Setup/Rows"]
+[node name="Buttons" type="HBoxContainer" parent="Setup/Rows"]
+
+[node name="Continue" type="Button" parent="Setup/Rows/Buttons"]
 unique_name_in_owner = true
+size_flags_horizontal = 3
+text = "Continue battle"
+
+[node name="Play" type="Button" parent="Setup/Rows/Buttons"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
 text = "Play"
 
 [node name="Battle" parent="." instance=ExtResource("3")]

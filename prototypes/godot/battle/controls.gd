@@ -30,7 +30,7 @@ const HINTS := {
 	"mouse": "Click to choose. Right-click to go back.",
 	"touch": "Tap to choose. Tap away from the blue tiles to go back.",
 	"keyboard": "Arrows move. Enter choose. Esc back. E end turn. Tab next unit. M menu.",
-	"controller": "Ⓐ choose   Ⓑ back   Ⓧ end turn   LB RB units   START menu",
+	"controller": "A choose.  B back.  X end turn.  LB RB units.  START menu.",
 }
 const STICK_DEADZONE := 0.5
 

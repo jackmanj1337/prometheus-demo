@@ -1,0 +1,2 @@
+# Drives an installed Chrome or Edge. Only check_browser.py needs it.
+playwright==1.66.0

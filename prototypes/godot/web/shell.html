@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Prometheus demo</title>
+<!-- Installing: the manifest is for Chrome and Edge, the rest for iPhones. -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#16181f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prometheus">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+html, body {
+	height: 100%;
+	margin: 0;
+	overflow: hidden;
+	overscroll-behavior: none;
+	background: #16181f;
+	color: white;
+	font: 18px/1.4 system-ui, sans-serif;
+}
+/* Fixed, or an iPhone lets a finger drag the whole page. */
+body { position: fixed; inset: 0; }
+#canvas {
+	display: block;
+	outline: none;
+	touch-action: none;
+	user-select: none;
+	-webkit-user-select: none;
+	-webkit-touch-callout: none;
+}
+#status {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1em;
+	padding: 1em;
+	text-align: center;
+	background: #16181f;
+}
+#status[hidden] { display: none; }
+#status button { font: inherit; min-height: 44px; padding: 0 1.5em; }
+progress { width: min(60%, 20em); }
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="status" role="status">
+	<div id="message">Loading…</div>
+	<progress id="progress"></progress>
+	<button id="reload" hidden onclick="location.reload()">Reload</button>
+</div>
+<script src="$GODOT_URL"></script>
+<script>
+const config = $GODOT_CONFIG;
+const at = (id) => document.getElementById(id);
+
+function stop(message) {
+	at('message').textContent = message;
+	at('progress').hidden = true;
+	at('reload').hidden = false;
+	at('status').hidden = false;
+}
+
+// A phone may take the graphics back while the app is out of sight. The battle
+// is kept after every action, so starting again loses nothing.
+at('canvas').addEventListener('webglcontextlost', () => stop('The picture was lost. Reload to continue your battle.'));
+
+// Every file is kept on the device, so that the next start needs no connection.
+// This waits for the game, so that the two downloads do not compete.
+function keepForOffline() {
+	if (!('serviceWorker' in navigator)) return;
+	navigator.serviceWorker.register('service-worker.js').catch(console.warn);
+	navigator.serviceWorker.ready.then(() => { window.prometheusOffline = true; });
+	// Asks the browser not to clear the kept battle when space runs low.
+	navigator.storage?.persist?.();
+}
+
+const missing = Engine.getMissingFeatures({ threads: $GODOT_THREADS_ENABLED });
+if (missing.length) {
+	stop('This browser cannot run the game. Missing: ' + missing.join(', '));
+} else {
+	new Engine(config).startGame({
+		onProgress(current, total) {
+			if (total > 0) {
+				at('progress').max = total;
+				at('progress').value = current;
+			}
+		},
+	}).then(() => {
+		at('status').hidden = true;
+		keepForOffline();
+	}, (error) => stop('The game could not start. ' + (error.message || error)));
+}
+</script>
+</body>
+</html>
