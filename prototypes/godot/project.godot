@@ -5,6 +5,7 @@ config_version=5
 
 config/name="Prometheus demo (Godot)"
 run/main_scene="res://editor/editor.tscn"
+run/main_scene.player="res://player/player.tscn"
 config/features=PackedStringArray("4.6")
 
 [display]

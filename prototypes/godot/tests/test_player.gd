@@ -1,138 +1,5 @@
-## Plays battles in the real player app, with events from each kind of device.
-extends "res://tests/test_case.gd"
-
-const BattleScreen := preload("res://battle/battle_screen.gd")
-const Choice := preload("res://battle/choice.gd")
-const Hands := preload("res://tests/hands.gd")
-const Playback := preload("res://battle/playback.gd")
-const Player := preload("res://player/player.gd")
-
-const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(844, 390)]
-const MISSING_IMAGE := 2
-
-var player: Player
-var screen: BattleScreen
-var hands: Hands
-var tree: SceneTree = Engine.get_main_loop()
-var _temporary := DirAccess.create_temp("prometheus")
-var folder := _temporary.get_current_dir()
-
-
-## Open a new player app, with its battles shown at once.
-func start(size := SIZES[0]) -> void:
-	tidy()
-	tree.root.size = size
-	player = (load("res://player/player.tscn") as PackedScene).instantiate()
-	tree.root.add_child(player)
-	screen = player.get_node("%Battle")
-	screen.logs_folder = folder
-	screen.speed = "Instant"
-	hands = Hands.new(screen, self)
-	hands.place = player
-	await hands.settle()
-
-
-func tidy() -> void:
-	if player:
-		player.free()
-	player = null
-	hands = null  # It refers back to this test, which would keep both alive.
-	tree.root.size = SIZES[0]
-
-
-func node(name: String) -> Node:
-	return player.get_node("%" + name)
-
-
-## A part of the battle screen.
-func part(name: String) -> Node:
-	return screen.get_node("%" + name)
-
-
-func battle() -> Battle:
-	return screen.recorder.battle
-
-
-func script_called(id: String) -> Dictionary:
-	return read_kit("action-scripts.json").filter(func(s: Dictionary) -> bool: return s.id == id)[0]
-
-
-## Pick a script's starting state on the first screen, and play.
-func begin(id: String) -> void:
-	for i: int in node("StartPicker").item_count:
-		if node("StartPicker").get_item_text(i) == id.replace("_", " "):
-			node("StartPicker").select(i)
-			node("StartPicker").item_selected.emit(i)
-	node("SeedPicker").text = str(script_called(id).seed)
-	await hands.press("Play")
-
-
-## The one log in the folder, which is then removed.
-func saved_log() -> Variant:
-	var files := DirAccess.get_files_at(folder)
-	check(files.size(), 1, "logs saved")
-	var value: Variant = JsonText.read_file(folder.path_join(files[0])).value
-	DirAccess.remove_absolute(folder.path_join(files[0]))
-	return value
-
-
-## What every usable button says.
-func titles() -> Array:
-	var buttons := player.find_children("*", "Button", true, false)
-	return buttons.filter(func(b: Button) -> bool: return b.is_visible_in_tree() and not b.disabled).map(func(b: Button) -> String: return b.text)
-
-
-# --- A8 and U2 ---
-
-func win_from_start() -> void:
-	hands.hesitates = true
-	for digit: String in ["Clear", "3", "2", "9", "Play"]:
-		await hands.press(digit)
-	await hands.play(script_called("FULL_win_from_start"))
-	check(part("Message").text, "Victory for allies. The objective was seized.", "ending")
-	await hands.press("Save log")
-	check(saved_log(), read_kit("expected/FULL_win_from_start.json"), "log")
-
-
-func test_win_by_mouse() -> void:
-	for size in SIZES:
-		await start(size)
-		await win_from_start()
-
-
-func test_win_by_touch() -> void:
-	for size in SIZES:
-		await start(size)
-		hands.device = "touch"
-		await win_from_start()
-
-
-func test_win_by_controller() -> void:
-	for size in SIZES:
-		await start(size)
-		hands.device = "controller"
-		await win_from_start()
-
-
-func test_win_by_keyboard() -> void:
-	await start()
-	hands.device = "keyboard"
-	await win_from_start()
-
-
-func test_win_while_changing_device_at_every_step() -> void:
-	await start(SIZES[1])
-	hands.keeps_switching = true
-	await win_from_start()
-
-
-func test_hints_follow_the_device() -> void:
-	await start()
-	await hands.press("Play")
-	for device: String in Hands.DEVICES:
-		hands.device = device
-		await hands.choose(Vector2i(3, 6))
-		check(part("Hint").text, BattleScreen.Controls.HINTS[device], device)
+## The player app's rules, menus and layout.
+extends "res://tests/player_case.gd"
 
 
 # --- A1 to A7 ---
@@ -409,11 +276,16 @@ func test_leaving_a_battle_is_confirmed() -> void:
 
 # --- U1 ---
 
-## In every state, at both sizes, everything fits and buttons suit a fingertip.
+## In every state, at both sizes and on a phone held upright, everything fits and
+## buttons suit a fingertip.
 func test_nothing_is_cut_off() -> void:
-	for size in SIZES:
+	for size: Vector2i in SIZES + [UPRIGHT]:
 		await start(size)
 		check_fit("first screen at %s" % size)
+		await hands.press("Play")
+		close_app()
+		await open_app(size)
+		check_fit("first screen with a battle to continue at %s" % size)
 		await hands.press("Play")
 		screen.use_skin(MISSING_IMAGE)
 		screen.refresh()

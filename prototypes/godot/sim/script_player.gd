@@ -27,11 +27,16 @@ static func problem_with(pack: Dictionary, script: Variant) -> String:
 static func play(pack: Dictionary, script: Dictionary) -> Dictionary:
 	var recorder := Recorder.new(Battle.new(pack, script.seed, script.get("setup", {})))
 	for entry: Dictionary in script.actions:
-		var action := entry.duplicate()
-		if action.has("to"):
-			action.to = Vector2i(action.to[0], action.to[1])
-		recorder.act(action)
+		recorder.act(to_action(entry))
 	return recorder.output()
+
+
+## A script writes a tile as a list of two numbers. The simulation uses Vector2i.
+static func to_action(entry: Dictionary) -> Dictionary:
+	var action := entry.duplicate()
+	if action.has("to"):
+		action.to = Vector2i(action.to[0], action.to[1])
+	return action
 
 
 static func _is_tile(value: Variant) -> bool:

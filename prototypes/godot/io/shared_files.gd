@@ -2,7 +2,11 @@
 extends RefCounted
 
 
+## In the repository, the folder itself. An exported program carries a copy,
+## which build.py puts inside it.
 static func folder() -> String:
+	if OS.has_feature("template"):
+		return "res://milestone-0"
 	return ProjectSettings.globalize_path("res://").path_join("../../milestone-0").simplify_path()
 
 

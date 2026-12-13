@@ -9,6 +9,7 @@ extends Control
 const Battle := preload("res://sim/battle.gd")
 const BattleBoard := preload("res://battle/battle_board.gd")
 const BattleSkin := preload("res://view/skin.gd")
+const Browser := preload("res://io/browser.gd")
 const Choice := preload("res://battle/choice.gd")
 const Controls := preload("res://battle/controls.gd")
 const Format := preload("res://pack/format.gd")
@@ -18,6 +19,7 @@ const Narrator := preload("res://battle/narrator.gd")
 const Pages := preload("res://battle/battle_pages.gd")
 const Playback := preload("res://battle/playback.gd")
 const Recorder := preload("res://sim/recorder.gd")
+const ScriptPlayer := preload("res://sim/script_player.gd")
 const Unit := preload("res://sim/unit.gd")
 
 const REACHABLE := Color(0.05, 0.3, 1.0, 0.58)
@@ -26,6 +28,8 @@ const STRIKE_AT := Color(1.0, 0.1, 0.15, 0.45)
 const SPEEDS := {"Slow": 0.5, "Normal": 1.0, "Fast": 2.5, "Instant": INF}
 
 signal closed
+## A battle began, or an action was committed.
+signal progressed
 
 var recorder: Recorder
 var choice: Choice
@@ -36,6 +40,8 @@ var battle_seed := 1
 var logs_folder := OS.get_user_data_dir().path_join("logs")
 ## What the button that leaves the battle says.
 var leave_label := "Leave battle"
+## What leaving does to an unfinished battle.
+var leave_warning := "The battle is not kept. Save the log first if you want it."
 ## Skin files the menu steps through, and which one is in use.
 var skin_paths: Array[String] = []
 var skin_index := 0
@@ -68,8 +74,9 @@ func _ready() -> void:
 	resized.connect(_fit)
 
 
-## Start a battle. Check that the pack can be played first.
-func start(pack: Dictionary, skins: Array[String], skin := 0, with_seed := battle_seed, setup := {}) -> void:
+## Start a battle, or return to one after some `actions`, in the form that scripts
+## use. Check that the pack can be played first.
+func start(pack: Dictionary, skins: Array[String], skin := 0, with_seed := battle_seed, setup := {}, actions := []) -> void:
 	_pack = pack.duplicate(true)
 	_setup = setup.duplicate(true)
 	skin_paths = skins.duplicate()
@@ -78,11 +85,16 @@ func start(pack: Dictionary, skins: Array[String], skin := 0, with_seed := battl
 	_board.grid = _pack.grid
 	_board.objectives = Format.objective_tiles(_pack)
 	use_skin(skin)
-	restart(with_seed)
+	restart(with_seed, actions)
 	_fit()
 
 
-func restart(with_seed: int) -> void:
+## All it takes to return to this point. Give the parts to start().
+func so_far() -> Dictionary:
+	return {"pack": _pack, "setup": _setup, "seed": battle_seed, "actions": recorder.actions}
+
+
+func restart(with_seed: int, actions := []) -> void:
 	battle_seed = with_seed
 	recorder = Recorder.new(Battle.new(_pack, battle_seed, _setup))
 	choice = Choice.new(recorder.battle)
@@ -91,8 +103,14 @@ func restart(with_seed: int) -> void:
 	story.clear()
 	%Recent.clear()
 	_ending = false
+	for i in actions.size():
+		if i == actions.size() - 1:
+			# Show the last one again, as a reminder of where things were.
+			playback.advance(Playback.ALL)
+		recorder.act(ScriptPlayer.to_action(actions[i]))
 	if choice.ready_units():
 		_board.put_cursor(choice.ready_units()[0].tile)
+	progressed.emit()
 	_watch()
 
 
@@ -109,6 +127,10 @@ func save_log(path: String) -> void:
 
 ## Save into the logs folder under a new name, so that nothing is replaced.
 func save_log_quickly() -> void:
+	if Browser.is_here():
+		Browser.offer(_log_name() + ".json", JsonText.write(recorder.output()))
+		_say("Downloaded the log as %s.json" % _log_name())
+		return
 	DirAccess.make_dir_recursive_absolute(logs_folder)
 	var name_start := logs_folder.path_join(_log_name())
 	var path := name_start + ".json"
@@ -145,7 +167,7 @@ func use_skin(index: int) -> void:
 	_skin = skin
 	_board.skin = skin
 	var missing := skin.messages(_pack)
-	%Notice.text = "⚠ " + "\n⚠ ".join(missing) if missing else ""
+	%Notice.text = "\n".join(missing) if missing else ""
 	_board.queue_redraw()
 
 
@@ -292,6 +314,7 @@ func _act(action: Dictionary) -> void:
 	if action.do != "end_phase":
 		playback.skip_move_of(action.unit)
 	recorder.act(action)
+	progressed.emit()
 	choice.clear()
 	_watch()
 

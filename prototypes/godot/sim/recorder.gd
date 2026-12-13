@@ -5,8 +5,9 @@ extends RefCounted
 const Battle := preload("res://sim/battle.gd")
 
 var battle: Battle
+## Every action so far, in the form that scripts use.
+var actions: Array[Dictionary] = []
 var _rejected: Array[Dictionary] = []
-var _count := 0
 
 
 func _init(new_battle: Battle) -> void:
@@ -17,8 +18,11 @@ func _init(new_battle: Battle) -> void:
 func act(action: Dictionary) -> String:
 	var reason := battle.act(action)
 	if reason:
-		_rejected.append({"action": _count, "reason": reason})
-	_count += 1
+		_rejected.append({"action": actions.size(), "reason": reason})
+	var entry := action.duplicate()
+	if entry.has("to"):
+		entry.to = [entry.to.x, entry.to.y]
+	actions.append(entry)
 	return reason
 
 

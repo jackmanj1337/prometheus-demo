@@ -2,6 +2,7 @@
 ## restarting and leaving. They use the nodes under Overlay in battle_screen.tscn.
 extends RefCounted
 
+const Browser := preload("res://io/browser.gd")
 const Controls := preload("res://battle/controls.gd")
 const SharedFiles := preload("res://io/shared_files.gd")
 
@@ -49,7 +50,7 @@ func open(name: String) -> void:
 			_at("SeedPage").text = str(_screen.battle_seed)
 			_screen.add_button(_at("PageActions"), "Start again", _start_again)
 		"leave":
-			_at("Status").text = "The battle is not kept. Save the log first if you want it."
+			_at("Status").text = "The battle is over." if _screen.is_over() else _screen.leave_warning
 			_screen.add_button(_at("PageActions"), _screen.leave_label, _leave)
 	if page != "menu":
 		_screen.add_button(_at("PageActions"), "Back", back)
@@ -91,6 +92,8 @@ func _fill_menu() -> void:
 		"Restart…": open.bind("restart"),
 		_screen.leave_label: open.bind("leave"),
 	}
+	if Browser.is_here():
+		buttons.erase("Save log as…")  # A browser decides where downloads go.
 	for title: String in buttons:
 		_screen.add_button(_at("MenuPage"), title, buttons[title])
 
