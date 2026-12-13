@@ -22,11 +22,12 @@ public enum PlayStep
 public sealed class BattleSession
 {
     private readonly List<Rejection> _rejected = [];
+    private readonly List<BattleAction> _actions = [];
     private readonly Person _person;
     private string? _selected;
-    private int _actions;
 
-    public BattleSession(Pack pack, long seed, BattleSetup? setup = null)
+    /// <param name="played">Actions to repeat without showing them, when continuing a battle.</param>
+    public BattleSession(Pack pack, long seed, BattleSetup? setup = null, IReadOnlyList<BattleAction>? played = null)
     {
         Pack = pack;
         Seed = seed;
@@ -35,6 +36,8 @@ public sealed class BattleSession
         Battle = new Battle(pack, seed, setup);
         Replay = new BattleReplay(pack, setup, Battle);
         Replay.Next();
+        foreach (var action in played ?? []) Commit(action);
+        if (played is not null) Replay.SkipToEnd();
     }
 
     public Pack Pack { get; }
@@ -42,6 +45,9 @@ public sealed class BattleSession
     public BattleSetup? Setup { get; }
     public Battle Battle { get; }
     public BattleReplay Replay { get; }
+
+    /// <summary>Everything the person has committed, in order.</summary>
+    public IReadOnlyList<BattleAction> Actions => _actions;
 
     public UnitView? Selected => Battle.Units.FirstOrDefault(u => u.Unit.Id == _selected);
     public Tile? Destination { get; private set; }
@@ -136,8 +142,8 @@ public sealed class BattleSession
     public void Commit(BattleAction action)
     {
         Cancel();
-        if (Battle.Submit(action) is { } reason) _rejected.Add(new Rejection(_actions, reason));
-        _actions++;
+        if (Battle.Submit(action) is { } reason) _rejected.Add(new Rejection(_actions.Count, reason));
+        _actions.Add(action);
         Replay.Next();
     }
 

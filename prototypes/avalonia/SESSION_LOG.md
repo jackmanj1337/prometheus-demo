@@ -239,3 +239,14 @@ No shared file settles these. "Could also mean" is the other reading.
 | "Read without zooming" | No word smaller than 12 units, except that map health is about 12 high at 844 by 390. Pressable things are at least 44. | A stated text size |
 | Which skins the player app offers | The three supplied ones. The editor can load others. | Load any skin file |
 | What the editor preview should reuse | All of the battle screen. The editor adds the seed box and its own skin list. | Only the board or forecast |
+
+## Session 4: browser version and acceptance
+
+| | |
+| --- | --- |
+| Started | 2026-12-13 09:49 (UTC-8) |
+| Finished | Not yet |
+
+**State:** the browser player builds with `build.py web` and opens in Edge. Next: browser tests, offline play, desktop packages, ACCEPTANCE.md, README.
+
+**Resume:** read this file and `git status`, then run `python prototypes/avalonia/build.py web`.

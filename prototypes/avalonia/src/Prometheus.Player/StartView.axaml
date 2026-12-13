@@ -12,7 +12,10 @@
           <TextBlock x:Name="PackName" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" />
           <TextBlock x:Name="PackNote" Classes="quiet" FontSize="14" TextWrapping="Wrap" />
           <TextBlock x:Name="Message" Foreground="#FFB0A0" FontSize="14" TextWrapping="Wrap" IsVisible="False" />
-          <Button x:Name="StartButton" Classes="main" Content="Start battle" />
+          <p:ButtonGrid>
+            <Button x:Name="ContinueButton" IsVisible="False" />
+            <Button x:Name="StartButton" Classes="main" Content="Start battle" />
+          </p:ButtonGrid>
           <Button x:Name="OpenButton" Content="Open a pack…" />
           <Button x:Name="FromButton" />
           <Button x:Name="SkinButton" />

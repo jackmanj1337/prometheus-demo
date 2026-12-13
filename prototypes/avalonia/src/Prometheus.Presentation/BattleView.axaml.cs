@@ -33,12 +33,12 @@ public sealed partial class BattleView : CommandPage
     public BattleView() : this(SuppliedContent.ReferencePack(), 1) { } // For the XAML previewer.
 
     /// <exception cref="OverflowException">A number in the pack is too large to play.</exception>
-    public BattleView(Pack pack, long seed, BattleSetup? setup = null)
+    public BattleView(Pack pack, long seed, BattleSetup? setup = null, IReadOnlyList<BattleAction>? played = null)
     {
         _pack = pack;
         _text = new BattleText(pack);
         _person = new Person(pack);
-        Session = new BattleSession(pack, seed, setup);
+        Session = new BattleSession(pack, seed, setup, played);
         InitializeComponent();
         Goals.Text = _person.Goals;
         EndButton.Click += (_, _) => AskToEndTurn();
@@ -63,6 +63,9 @@ public sealed partial class BattleView : CommandPage
 
     /// <summary>Asks the surrounding app to save a log, already in its final form.</summary>
     public event Action<string>? SaveLog;
+
+    /// <summary>The person has just committed an action or ended a phase.</summary>
+    public event Action? Committed;
 
     /// <summary>Show a message until the next step.</summary>
     public void Tell(string message)
@@ -191,8 +194,8 @@ public sealed partial class BattleView : CommandPage
         if (!Playing || Session.Step == PlayStep.Watching) return;
         _page = Page.Battle;
         var ready = Session.Ready;
-        if (ready.Count == 0) Try(Session.EndPhase);
-        else Ask($"End your turn? {string.Join(", ", ready.Select(u => u.Unit.Name))} can still act.", "End turn now", () => Try(Session.EndPhase));
+        if (ready.Count == 0) Commit(Session.EndPhase);
+        else Ask($"End your turn? {string.Join(", ", ready.Select(u => u.Unit.Name))} can still act.", "End turn now", () => Commit(Session.EndPhase));
     }
 
     private void Ask(string question, string yes, Action act)
@@ -201,6 +204,12 @@ public sealed partial class BattleView : CommandPage
         Refresh();
         Prompt.Text = question;
         SetActions((yes, true, () => { _page = Page.Battle; act(); }), ("Keep playing", false, () => Show(Page.Battle)));
+    }
+
+    private void Commit(Action act)
+    {
+        Try(act);
+        Committed?.Invoke();
     }
 
     /// <summary>Absurd numbers in a pack can overflow the rules. That stops the battle, not the app.</summary>
@@ -288,14 +297,14 @@ public sealed partial class BattleView : CommandPage
                     .. Session.Choices.Select(choice => (_text.Name(choice), choice.Action.Do != ActionKind.Wait, (Action)(() =>
                     {
                         if (choice.Action.Do == ActionKind.Attack) { Session.AimAt(choice); Refresh(); }
-                        else Try(() => Session.Commit(choice.Action));
+                        else Commit(() => Session.Commit(choice.Action));
                     }))),
                     ("Cancel move", false, GoBack)]);
                 break;
             case PlayStep.Forecast:
                 var aim = Session.Aim!;
                 ShowForecast(aim);
-                List<(string, bool, Action)> buttons = [("Attack", true, () => Try(() => Session.Commit(aim.Action))), ("Back", false, GoBack)];
+                List<(string, bool, Action)> buttons = [("Attack", true, () => Commit(() => Session.Commit(aim.Action))), ("Back", false, GoBack)];
                 if (Session.Targets.Count > 1) buttons.Add(("Next target", false, () => { Session.AimAtNext(1); Refresh(); }));
                 SetActions([.. buttons]);
                 break;

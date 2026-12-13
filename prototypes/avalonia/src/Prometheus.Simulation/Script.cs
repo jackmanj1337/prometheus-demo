@@ -1,5 +1,11 @@
 namespace Prometheus.Simulation;
 
+/// <summary>
+/// A battle kept to continue later. Only what the person decided is kept, because the rules give the rest again.
+/// The pack goes with it, so that a battle never continues with different numbers.
+/// </summary>
+public sealed record KeptBattle(Pack Pack, long Seed, IReadOnlyList<BattleAction> Actions, BattleSetup? Setup = null);
+
 /// <summary>A prepared battle: a seed, an optional starting state and a person's actions.</summary>
 public sealed record Script(string Id, long Seed, IReadOnlyList<BattleAction> Actions, BattleSetup? Setup = null)
 {
