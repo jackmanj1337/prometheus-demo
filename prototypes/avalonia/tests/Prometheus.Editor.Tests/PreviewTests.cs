@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media.Imaging;
 using Prometheus.Presentation;
@@ -79,6 +80,10 @@ public sealed class PreviewTests
         screen.Click("Load skin…");
         Assert.Contains("bad-skin.json could not be used as a skin", screen.Text);
         Assert.Same(skin, screen.Board.Skin);
+        Assert.Equal("default", screen.Find<ComboBox>("Skin").SelectedItem);
+        screen.NextFile = Screen.Shared("art", "skin-alternate.json");
+        screen.Click("Load skin…");
+        Assert.Equal("Alternate", screen.Board.Skin!.Name);
     }
 
     [AvaloniaFact]
@@ -130,7 +135,6 @@ public sealed class PreviewTests
         using var screen = new Screen();
         screen.Click("Play");
         var frame = screen.Window.CaptureRenderedFrame()!;
-        // The Captain's lowest outline is on frame line 25, the last line above the tile's bottom edge.
         var sprite = new Bitmap(Screen.Shared("art", "units", "knight__cyan.png"));
         var centre = screen.Board.TranslatePoint(screen.Board.CentreOf(new Tile(0, 6)), screen.Window)!.Value;
         var next = screen.Board.TranslatePoint(screen.Board.CentreOf(new Tile(1, 6)), screen.Window)!.Value;
@@ -138,7 +142,7 @@ public sealed class PreviewTests
         Assert.Equal(Math.Round(scale), scale); // Whole pixels, so the art stays sharp.
 
         var matched = 0;
-        for (var y = 10; y < 19; y++) // Above the health shown at the foot of the tile.
+        for (var y = 18; y < 26; y++) // Below the health shown in the top corner.
             for (var x = 8; x < 24; x++)
                 if (Pixel(sprite, x, y) is { A: 255 } wanted)
                 {
@@ -148,6 +152,10 @@ public sealed class PreviewTests
                     matched++;
                 }
         Assert.True(matched > 30, $"Only {matched} pixels compared.");
+
+        // The team ring shows beside the sprite's feet.
+        var ring = Pixel(frame, (int)(centre.X - 6.2 * scale), (int)(centre.Y + 5.2 * scale));
+        Assert.Equal(Avalonia.Media.Color.Parse("#1e78c8"), ring);
     }
 
     private static unsafe Avalonia.Media.Color Pixel(Bitmap bitmap, int x, int y)

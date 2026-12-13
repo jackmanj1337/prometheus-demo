@@ -20,11 +20,12 @@ public sealed class BoardView : Control
     /// <summary>Room for the column and row numbers, and for sprites that overlap the tile above.</summary>
     private const double Edge = 12;
 
-    private static readonly IBrush Shade = new SolidColorBrush(Color.Parse("#B0101418"));
+    private static readonly IBrush Shade = new SolidColorBrush(Color.Parse("#D0101418"));
     private static readonly IBrush ReachableFill = new SolidColorBrush(Color.Parse("#702A7FFF"));
     private static readonly IBrush TargetFill = new SolidColorBrush(Color.Parse("#70E02020"));
     private static readonly IPen GridLine = new Pen(new SolidColorBrush(Color.Parse("#30000000")), 0.25);
     private static readonly IPen Dark = new Pen(Brushes.Black, 0.6);
+    private static readonly IPen RingEdge = new Pen(Brushes.Black, 0.4);
 
     private Tile? _pressed;
 
@@ -110,12 +111,14 @@ public sealed class BoardView : Control
         foreach (var tile in scene.Targets) context.FillRectangle(TargetFill, Area(tile));
 
         // Lower rows last, because a sprite may overlap the tile above it.
-        foreach (var unit in scene.Units.Where(u => OnMap(u.Tile)).OrderBy(u => u.Tile.Row)) DrawUnit(context, skin, unit, Area(unit.Tile));
+        var units = scene.Units.Where(u => OnMap(u.Tile)).OrderBy(u => u.Tile.Row).ToList();
+        foreach (var unit in units) DrawUnit(context, skin, unit, Area(unit.Tile));
 
         // Borders go over the units, so a unit never hides the objective or a problem.
         foreach (var tile in objectives) Outline(context, Area(tile), Brushes.Gold, 1.2);
         if (scene.Selected is { } selected && OnMap(selected)) Outline(context, Area(selected).Deflate(1), Brushes.White, 0.9);
         if (scene.Destination is { } destination) Outline(context, Area(destination).Deflate(1), Brushes.Cyan, 0.9);
+        foreach (var unit in units) DrawHealth(context, unit, Area(unit.Tile));
         foreach (var tile in scene.Problems.Where(OnMap))
         {
             var area = Area(tile);
@@ -128,24 +131,27 @@ public sealed class BoardView : Control
 
     private static void DrawUnit(DrawingContext context, Skin skin, BoardUnit unit, Rect area)
     {
-        var ring = new Point(area.Center.X, area.Bottom - 2.8);
-        context.DrawEllipse(new SolidColorBrush(skin.Ring(unit.Faction) ?? Colors.Magenta), Dark, ring, 6.8, 2.6);
+        var ring = new Point(area.Center.X, area.Bottom - 3.1);
+        context.DrawEllipse(new SolidColorBrush(skin.Ring(unit.Faction) ?? Colors.Magenta), RingEdge, ring, 7.8, 3.1);
 
         var frame = skin.Frame;
         var place = new Rect(area.Center.X - frame.Width / 2.0, area.Bottom - frame.GroundLine, frame.Width, frame.Height);
         using (context.PushOpacity(unit.HasActed ? 0.5 : 1))
         {
             if (skin.Sprite(unit.Sprite) is { } image) DrawImage(context, image, skin.FrontFrame, place);
-            else DrawImage(context, null, null, area.Deflate(new Thickness(3, 1, 3, 4)));
+            else DrawImage(context, null, null, area.Deflate(new Thickness(3, 0.5, 3, 4.5)));
         }
+    }
 
+    /// <summary>The number and a bar, in the top corner so that the team ring stays clear.</summary>
+    private static void DrawHealth(DrawingContext context, BoardUnit unit, Rect area)
+    {
+        var tag = new Rect(area.Left + 1.3, area.Top + 1.3, unit.Hp > 99 ? 8.2 : 5.8, 5.6);
+        context.FillRectangle(Shade, tag);
+        DrawText(context, $"{unit.Hp}", new Point(tag.Center.X, tag.Top + 2.2), 4, Brushes.White);
         var share = Math.Clamp(unit.Hp / (double)Math.Max(1, unit.MaxHp), 0, 1);
-        var bar = new Rect(area.Left + 1, area.Bottom - 1.6, area.Width - 2, 1.4);
-        context.FillRectangle(Brushes.Black, bar.Inflate(0.3));
+        var bar = new Rect(tag.Left + 0.4, tag.Bottom - 1.2, tag.Width - 0.8, 0.8);
         context.FillRectangle(share > 0.5 ? Brushes.LimeGreen : share > 0.25 ? Brushes.Orange : Brushes.Red, bar.WithWidth(bar.Width * share));
-        var label = new Rect(area.Left, area.Bottom - 6.4, 5.6, 4.4);
-        context.FillRectangle(Shade, label);
-        DrawText(context, $"{unit.Hp}", label.Center, 4, Brushes.White);
     }
 
     /// <summary>Draw art, or a magenta box with a question mark where it is missing.</summary>

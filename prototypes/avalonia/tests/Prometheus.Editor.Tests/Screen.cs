@@ -3,6 +3,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Prometheus.Presentation;
@@ -57,6 +58,7 @@ internal sealed class Screen : IDisposable
         Directory.Delete(_folder, recursive: true);
     }
 
+    /// <summary>Finish waiting work and draw, so that the next press lands on what is really there.</summary>
     public static void Settle()
     {
         Dispatcher.UIThread.RunJobs();
@@ -89,7 +91,7 @@ internal sealed class Screen : IDisposable
         Assert.True(new Rect(Window.ClientSize).Contains(point), $"{control} is outside the window.");
         Window.MouseDown(point, MouseButton.Left);
         Window.MouseUp(point, MouseButton.Left);
-        Settle();
+        Dispatcher.UIThread.RunJobs();
     }
 
     public void ClickTile(int column, int row) => Drag((column, row));
@@ -97,12 +99,13 @@ internal sealed class Screen : IDisposable
     /// <summary>Press on the first tile, pass straight to each of the others, and release on the last.</summary>
     public void Drag(params (int Column, int Row)[] tiles)
     {
+        Settle();
         var points = tiles.Select(t => Board.TranslatePoint(Board.CentreOf(new Tile(t.Column, t.Row)), Window)!.Value).ToList();
         Window.MouseMove(points[0]);
         Window.MouseDown(points[0], MouseButton.Left);
         foreach (var point in points[1..]) Window.MouseMove(point);
         Window.MouseUp(points[^1], MouseButton.Left);
-        Settle();
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Click into a box, select all of it and type, one character at a time.</summary>
@@ -136,6 +139,6 @@ internal sealed class Screen : IDisposable
         Assert.NotNull(frame);
         if (Environment.GetEnvironmentVariable("PROMETHEUS_SCREENSHOTS") is not { Length: > 0 } folder) return;
         Directory.CreateDirectory(folder);
-        frame.Save(Path.Combine(folder, name + ".png"));
+        frame.Save(Path.Combine(folder, name + ".png"), new PngBitmapEncoderOptions());
     }
 }

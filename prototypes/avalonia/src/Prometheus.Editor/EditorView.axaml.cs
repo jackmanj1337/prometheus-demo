@@ -268,18 +268,17 @@ public sealed partial class EditorView : UserControl
     private void ShowUnits()
     {
         var wrong = _copy.Problems.Select(UnitOf).OfType<Unit>().Select(u => u.Id).ToHashSet();
-        UnitList.Items.Clear();
-        foreach (var unit in _copy.Pack.Units)
+        // Change the items in place: the list may be in the middle of reporting a click on one of them.
+        while (UnitList.Items.Count > _copy.Pack.Units.Count) UnitList.Items.RemoveAt(UnitList.Items.Count - 1);
+        while (UnitList.Items.Count < _copy.Pack.Units.Count) UnitList.Items.Add(new ListBoxItem { Padding = new(6, 3) });
+        foreach (var (i, unit) in _copy.Pack.Units.Index())
         {
-            var item = new ListBoxItem
-            {
-                Tag = unit.Id, Padding = new(6, 3),
-                Content = $"{(wrong.Contains(unit.Id) ? "! " : "")}{unit.Name} ({unit.Faction})",
-            };
-            if (wrong.Contains(unit.Id)) item.Foreground = Brushes.Salmon;
-            UnitList.Items.Add(item);
-            if (unit.Id == _selected) UnitList.SelectedItem = item;
+            var item = (ListBoxItem)UnitList.Items[i]!;
+            item.Tag = unit.Id;
+            item.Content = $"{(wrong.Contains(unit.Id) ? "! " : "")}{unit.Name} ({unit.Faction})";
+            item.Foreground = wrong.Contains(unit.Id) ? Brushes.Salmon : Brushes.White;
         }
+        UnitList.SelectedIndex = _copy.Pack.Units.Index().Where(u => u.Item.Id == _selected).Select(u => u.Index).DefaultIfEmpty(-1).First();
     }
 
     private void ShowProblems()

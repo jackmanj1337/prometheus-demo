@@ -331,6 +331,7 @@ public sealed class EditorTests
     {
         using var screen = new Screen();
         screen.Click(screen.All<ListBoxItem>().First());
+        Assert.Equal("captain", screen.All<EditorView>().Single().SelectedUnit);
         screen.Click("Move unit on map");
         screen.Press(Key.Escape);
         screen.ClickTile(3, 5);

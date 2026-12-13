@@ -16,6 +16,8 @@ public sealed partial class MainWindow : Window
     private readonly EditorView _editor;
     private PreviewView? _preview;
     private Skin? _skin;
+    private string? _skinFile;
+    private bool _showingSkins;
     private long _seed = 1;
     private bool _mayClose;
     private TaskCompletionSource<string?>? _question;
@@ -37,13 +39,12 @@ public sealed partial class MainWindow : Window
         PlayButton.Click += (_, _) => Play();
         ReturnButton.Click += (_, _) => ReturnToEditor();
         SkinButton.Click += async (_, _) => await LoadOtherSkinAsync();
-        SkinBox.SelectionChanged += (_, _) => { if (SkinBox.SelectedIndex >= 0) UseSkin(_skinFiles[SkinBox.SelectedIndex]); };
+        SkinBox.SelectionChanged += (_, _) => { if (!_showingSkins && SkinBox.SelectedIndex >= 0) UseSkin(_skinFiles[SkinBox.SelectedIndex]); };
         // Before the focused control, because a text box has an undo of its own.
         AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
 
         Copy.Changed += Refresh;
-        ShowSkinList(0);
-        Refresh();
+        UseSkin(_skinFiles[0]);
     }
 
     public WorkingCopy Copy { get; }
@@ -130,29 +131,32 @@ public sealed partial class MainWindow : Window
         try
         {
             _skin = SuppliedContent.LoadSkin(file);
+            _skinFile = file;
+            if (!_skinFiles.Contains(file)) _skinFiles.Add(file);
+            _editor.Skin = _skin;
+            if (_preview is not null) _preview.Skin = _skin;
         }
         catch (Exception problem)
         {
             // Whatever is wrong with a skin, work continues with the current one.
             Tell($"{Path.GetFileName(file)} could not be used as a skin. {problem.Message}");
-            return;
         }
-        _editor.Skin = _skin;
-        if (_preview is not null) _preview.Skin = _skin;
+        ShowSkins();
         Refresh();
     }
 
     private async Task LoadOtherSkinAsync()
     {
-        if (await PickOpen("Load a skin") is not { } file) return;
-        if (!_skinFiles.Contains(file)) _skinFiles.Add(file);
-        ShowSkinList(_skinFiles.IndexOf(file));
+        if (await PickOpen("Load a skin") is { } file) UseSkin(file);
     }
 
-    private void ShowSkinList(int selected)
+    private void ShowSkins()
     {
-        SkinBox.ItemsSource = _skinFiles.Select(file => Path.GetFileNameWithoutExtension(file).Replace("skin-", "")).ToList();
-        SkinBox.SelectedIndex = selected;
+        _showingSkins = true;
+        if (SkinBox.ItemCount != _skinFiles.Count)
+            SkinBox.ItemsSource = _skinFiles.Select(file => Path.GetFileNameWithoutExtension(file).Replace("skin-", "")).ToList();
+        SkinBox.SelectedIndex = _skinFile is null ? -1 : _skinFiles.IndexOf(_skinFile);
+        _showingSkins = false;
     }
 
     private bool Write(string file, Action write)
