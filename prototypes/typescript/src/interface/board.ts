@@ -105,6 +105,7 @@ export class Board {
     drawMap(layers);
     drawUnits(layers);
     drawMarks(layers);
+    if (scene.showHealth) drawHealth(layers);
     this.#app.render();
   }
 }
@@ -155,12 +156,15 @@ function drawUnits({ scene, art, world, labels, t, scale }: Layers): void {
     const body = texture
       ? picture(texture, x + (t - width) / 2, y + t - ground_line, width, height)
       : picture(null, x + t * 0.2, y + t * 0.1, t * 0.6, t * 0.75);
-    if (unit.acted) body.alpha = 0.55;
+    if (unit.acted) body.tint = 0x8a8a8a;
     world.addChild(body);
     if (!texture) labels.addChild(label("?", 24, (x + t / 2) * scale, (y + t * 0.48) * scale, WHITE));
   }
-  if (!scene.showHealth) return;
-  for (const { tile, hp, maxHp } of units) {
+}
+
+/** Drawn last, so it stays readable on the objective. */
+function drawHealth({ scene, world, labels, t, scale }: Layers): void {
+  for (const { tile, hp, maxHp } of scene.units) {
     const [x, y] = [tile[0] * t, tile[1] * t];
     const share = Math.max(0, Math.min(1, hp / maxHp));
     const color = share > 0.5 ? 0x51cf66 : share > 0.25 ? GOLD : 0xff6b6b;

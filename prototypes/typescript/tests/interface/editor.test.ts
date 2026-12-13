@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { readPack } from "../../src/pack/index.ts";
@@ -167,6 +167,7 @@ test("E2: edit, launch, fight, reset and return leaves the pack the same", async
   await page.getByText("Lancer moves to 1,5 and attacks Blade").waitFor();
   await editor.clickTile([1, 6]);
   await editor.clickTile([1, 6]);
+  await editor.screenshot("play-menu");
   await page.locator(".orders button", { hasText: "Attack Lancer" }).click();
   await page.getByText("Blade attacks Lancer").waitFor();
   await button("Reset battle").click();
@@ -343,4 +344,23 @@ test("unsaved changes are never lost without asking", async (t) => {
   await editor.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.close());
   await closed;
   assert.ok(existsSync(join(editor.folder, "done.json")));
+});
+
+test("a map larger than the window scrolls and can still be edited", async (t) => {
+  const editor = await launch(t);
+  const path = join(editor.folder, "large.json");
+  const grid = Array.from({ length: 40 }, () => ".".repeat(60));
+  writeFileSync(path, JSON.stringify({ ...reference, grid }));
+  await editor.app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.setContentSize(1000, 640));
+  await editor.answerOpen(path);
+  await editor.button("Open a pack").click();
+  await editor.page.locator(".board canvas").waitFor();
+  await editor.page.locator(".board").evaluate((board) => board.scrollTo(99_999, 99_999));
+  await editor.button("Paint wall").click();
+  const start = performance.now();
+  await editor.dragTile([50, 35], [59, 39]);
+  t.diagnostic(`A five-step stroke on 2,400 tiles took ${Math.round(performance.now() - start)} ms`);
+  await editor.screenshot("large-map");
+  const { pack } = await saveAs(editor, "painted.json");
+  assert.deepEqual([pack.grid[35]![50], pack.grid[39]![59]], ["#", "#"]);
 });
