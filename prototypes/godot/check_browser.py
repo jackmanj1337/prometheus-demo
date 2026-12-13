@@ -14,6 +14,7 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from measure import memory
 from run import PROJECT
 from serve import WEB, make_server
 
@@ -204,6 +205,29 @@ class Checks:
             wrong = [name for name in logs if logs[name] != expected(name)]
             assert not wrong, wrong
 
+    def download_start_and_memory(self):
+        """A first visit, then a second one in the same profile. Prints what it measures."""
+        browser = self.browser.browser_type.launch(channel=self.channel)
+        context = browser.new_context(**DESKTOP)
+        for visit in ("first visit", "second visit"):
+            page = context.new_page()
+            received = []
+            network = context.new_cdp_session(page)
+            network.send("Network.enable")
+            network.on("Network.loadingFinished", lambda event: received.append(event["encodedDataLength"]))
+            started = time.monotonic()
+            page.goto(f"{self.address}/?report&seed=329")
+            page.wait_for_function("window.prometheusReport !== undefined", timeout=60000)
+            seconds = time.monotonic() - started
+            page.wait_for_function("window.prometheusOffline === true", timeout=60000)
+            page.wait_for_timeout(5000)
+            processes = browser.new_browser_cdp_session().send("SystemInfo.getProcessInfo")["processInfo"]
+            pages = [memory(process["id"])[1] for process in processes if process["type"] == "renderer"]
+            print(f"     {visit}: {sum(received) / 1e6:.1f} MB received, first screen after {seconds:.1f} s, "
+                  f"the page's process holds {max(pages):.0f} MB")
+            page.close()
+        browser.close()
+
     def win(self, look, device, name):
         with self.game(look, device) as game:
             game.open(self.address, f"seed={SCRIPTS[WIN]['seed']}")
@@ -350,6 +374,7 @@ class Checks:
 # The last one stops the server.
 ORDER = [
     Checks.all_18_logs_run_in_the_browser,
+    Checks.download_start_and_memory,
     Checks.win_by_mouse_at_1280_by_800,
     Checks.win_by_touch_on_a_phone_sized_screen,
     Checks.win_by_keyboard_at_844_by_390,

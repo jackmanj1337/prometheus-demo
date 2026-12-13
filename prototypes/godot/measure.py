@@ -18,13 +18,13 @@ from build import OUT, PACKAGES, PROGRAMS, size
 SYSTEM = "windows" if os.name == "nt" else "linux"
 
 
-def memory(process):
-    """Megabytes: (in physical memory, belonging to this program alone)."""
+def memory(pid):
+    """Megabytes one process holds: (in physical memory, belonging to it alone)."""
     if SYSTEM == "windows":
-        script = f"$p = Get-Process -Id {process.pid}; $p.WorkingSet64, $p.PrivateMemorySize64"
+        script = f"$p = Get-Process -Id {pid}; $p.WorkingSet64, $p.PrivateMemorySize64"
         output = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True, check=True).stdout
         return [int(number) / 1e6 for number in output.split()]
-    with open(f"/proc/{process.pid}/smaps_rollup", encoding="ascii") as file:
+    with open(f"/proc/{pid}/smaps_rollup", encoding="ascii") as file:
         found = dict(re.findall(r"(\w+):\s+(\d+) kB", file.read()))
     return [int(found["Rss"]) / 1e3, (int(found["Private_Clean"]) + int(found["Private_Dirty"])) / 1e3]
 
@@ -50,7 +50,7 @@ def main():
         process = subprocess.Popen([program], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             time.sleep(5)
-            whole, own = memory(process)
+            whole, own = memory(process.pid)
         finally:
             process.kill()
         print(f"{name} on {SYSTEM}: {size(program.parent.iterdir())} unpacked, first start {times[0]:.2f} s, "
