@@ -84,18 +84,7 @@ final class PointerHands extends Hands {
 
   @override
   Future<void> tile(Tile tile) async {
-    final finder = find.byType(Board);
-    final board = tester.widget<Board>(finder);
-    final geometry = BoardGeometry(
-      board.pack,
-      board.skin,
-      tester.getSize(finder),
-      tester.view.devicePixelRatio,
-    );
-    await tester.tapAt(
-      tester.getTopLeft(finder) + geometry.rectOf(tile).center,
-      kind: kind,
-    );
+    await tester.tapAt(tester.rectOf(tile).center, kind: kind);
     await tester.pumpAndSettle();
   }
 
@@ -231,6 +220,19 @@ extension Player on WidgetTester {
   }
 
   bool shows(String text) => find.text(text).evaluate().isNotEmpty;
+
+  /// Where a tile of the map is in the window.
+  Rect rectOf(Tile tile) {
+    final finder = find.byType(Board);
+    final board = widget<Board>(finder);
+    final geometry = BoardGeometry(
+      board.pack,
+      board.skin,
+      getSize(finder),
+      view.devicePixelRatio,
+    );
+    return geometry.rectOf(tile).shift(getTopLeft(finder));
+  }
 
   BattleSession get session =>
       widget<BattleView>(find.byType(BattleView)).session;

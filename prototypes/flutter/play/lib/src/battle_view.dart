@@ -266,10 +266,14 @@ class _BattleViewState extends State<BattleView> {
           final BoxConstraints(maxWidth: width, maxHeight: height) =
               constraints;
           if (height > width) {
+            final below = max(height - width, height * 0.42);
             return Column(
               children: [
-                SizedBox(height: min(width, height * 0.58), child: _board()),
-                Expanded(child: _panel(context, isSmall: height < 1100)),
+                Expanded(child: _board()),
+                SizedBox(
+                  height: below,
+                  child: _panel(context, below, isSmall: height < 1100),
+                ),
               ],
             );
           }
@@ -280,7 +284,7 @@ class _BattleViewState extends State<BattleView> {
               Expanded(child: _board()),
               SizedBox(
                 width: panel,
-                child: _panel(context, isSmall: isSmall),
+                child: _panel(context, height, isSmall: isSmall),
               ),
             ],
           );
@@ -313,7 +317,6 @@ class _BattleViewState extends State<BattleView> {
         child: Focus(
           focusNode: _boardFocus,
           child: Stack(
-            alignment: Alignment.center,
             children: [
               Positioned.fill(
                 child: Board(
@@ -375,13 +378,20 @@ class _BattleViewState extends State<BattleView> {
     ];
   }
 
-  Widget _panel(BuildContext context, {required bool isSmall}) {
+  Widget _panel(BuildContext context, double height, {required bool isSmall}) {
     final theme = Theme.of(context).textTheme;
     final skin = widget.skins.skin!;
     final playback = _session.playback;
     final limit = lastTurn(_pack);
     final showsLines =
         !isSmall || _stage == Stage.choosingUnit && _pointedUnit == null;
+    final choices = SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: _choices(context),
+      ),
+    );
     return FocusScope(
       node: _panelFocus,
       child: Padding(
@@ -421,17 +431,13 @@ class _BattleViewState extends State<BattleView> {
             ),
             SkinMessages(skin: skin, pack: _pack),
             SizedBox(height: isSmall ? 6 : 14),
-            Flexible(
-              flex: showsLines ? 2 : 1,
-              fit: showsLines ? FlexFit.loose : FlexFit.tight,
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: _choices(context),
-                ),
-              ),
-            ),
+            if (showsLines)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: height * 0.6),
+                child: choices,
+              )
+            else
+              Expanded(child: choices),
             if (showsLines) ...[
               const Divider(height: 16),
               Expanded(child: EventLines(_lines)),
@@ -566,26 +572,31 @@ class _BattleViewState extends State<BattleView> {
   }
 }
 
-/// Large words over the map that never take a press.
+/// Large words over the map that never take a press. Its place in a [Stack]
+/// must be positioned, or the map would shrink to fit it.
 class _Banner extends StatelessWidget {
   const _Banner(this.text);
   final String text;
 
   @override
-  Widget build(BuildContext context) => IgnorePointer(
-    child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xe6101820),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: const Color(0xffffffff), width: 2),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Color(0xffffffff),
-          fontSize: 28,
-          fontWeight: FontWeight.bold,
+  Widget build(BuildContext context) => Positioned.fill(
+    child: IgnorePointer(
+      child: Center(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xe6101820),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: const Color(0xffffffff), width: 2),
+          ),
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: Color(0xffffffff),
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ),
     ),

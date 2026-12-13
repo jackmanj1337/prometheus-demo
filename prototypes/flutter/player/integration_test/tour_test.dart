@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prometheus_battle/battle.dart';
+import 'package:prometheus_board/board.dart';
 import 'package:prometheus_play/play.dart';
 
 import '../test/support.dart';
@@ -202,6 +203,16 @@ void _expectReadable(
         DefaultTextStyle.of(element).style.fontSize ??
         0;
     expect(size, greaterThanOrEqualTo(12), reason: '$where: "${text.data}"');
+  }
+  if (find.byType(Board).evaluate().isNotEmpty) {
+    final tile = tester.rectOf(at(0, 0));
+    expect(tile.width, greaterThanOrEqualTo(40), reason: '$where: map size');
+    expect(screen.contains(tile.topLeft), isTrue, reason: '$where: map');
+    expect(
+      screen.contains(tester.rectOf(at(7, 7)).bottomRight),
+      isTrue,
+      reason: '$where: map',
+    );
   }
   if (mayScroll) return;
   for (final element in find.byType(SingleChildScrollView).evaluate()) {

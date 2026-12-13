@@ -255,6 +255,41 @@ void main() {
     expect(tester.session.selected!.id, 'blade');
   });
 
+  testWidgets('a banner over the map leaves the map as it was', (tester) async {
+    tester.useSize(844, 390);
+    await tester.startPlayer();
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await hands.button('Start battle');
+    final before = tester.rectOf(at(7, 7));
+    await hands.button('End turn');
+    await tester.tap(find.text('End anyway'));
+    await tester.pump();
+    final banners = <String>{};
+    while (tester.session.stage == Stage.watching) {
+      banners.add(tester.session.playback.banner ?? '');
+      expect(tester.rectOf(at(7, 7)), before);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(banners, containsAll(['Enemy phase', 'Your phase']));
+  });
+
+  testWidgets('a window taller than wide can be played', (tester) async {
+    tester.useSize(390, 844);
+    await tester.startPlayer();
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await hands.button('Start battle');
+    expect(tester.rectOf(at(0, 0)).width, greaterThanOrEqualTo(40));
+    await hands.tile(at(1, 6));
+    await hands.tile(at(3, 4));
+    await hands.button('Attack Lancer');
+    await hands.button('Attack');
+    expect(tester.session.battle.events, hasLength(greaterThan(3)));
+    tester.session.playback.skip();
+    await hands.endTurn();
+    await hands.skip();
+    expect(tester.session.playback.turn, 2);
+  });
+
   testWidgets('a pack that cannot be played leaves the open one', (
     tester,
   ) async {
