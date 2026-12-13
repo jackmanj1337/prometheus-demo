@@ -4,10 +4,13 @@ import 'dart:io';
 import 'package:prometheus_battle/battle.dart';
 
 /// Reads a frozen input, wherever the tests were started from.
-Object? readMilestoneFile(String name) {
+Object? readMilestoneFile(String name) =>
+    jsonDecode(File(milestonePath(name)).readAsStringSync());
+
+String milestonePath(String name) {
   for (var folder = Directory.current; ; folder = folder.parent) {
     final file = File('${folder.path}/milestone-0/$name');
-    if (file.existsSync()) return jsonDecode(file.readAsStringSync());
+    if (file.existsSync()) return file.path;
     if (folder.path == folder.parent.path) {
       throw StateError('milestone-0/$name was not found above the tests');
     }

@@ -2,7 +2,7 @@
 
 **Resume with:** read this file and `git status`, then run `python prototypes/flutter/check.py --dart <path to dart>`.
 
-**Next:** session 2. Suggested starting point: pack validation with the codes and locations in `broken-packs/`, and saving a pack without losing anything.
+**Next:** finish session 2: the shared board and skins, then the editor, the preview and their tests.
 
 ## Session 1: battle rules without graphics
 
@@ -69,3 +69,11 @@ None of these affects the 18 expected logs, so matching them does not confirm th
 | Several interactions matching one weapon pair | Their bonuses add up | The first or last one counts |
 | A pack with no person-controlled faction | Refused, because without a turn limit it might never end | Plays itself |
 | Setup health above the pack's value | Accepted as given | Limited to the pack's value |
+
+## Session 2: editor, validation, saving and preview
+
+| | |
+| --- | --- |
+| Start | 2026-12-13 20:14 UTC |
+
+In progress. Validation and `battle/bin/check_pack.dart` work.

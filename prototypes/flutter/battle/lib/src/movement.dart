@@ -6,7 +6,8 @@ import 'tile.dart';
 /// The cheapest cost to enter each tile from [start], which costs 0.
 ///
 /// Walls are never entered, nor are tiles where [blocked] is true. Tiles
-/// costing more than [limit] are left out.
+/// costing more than [limit] are left out. Terrain must not have a negative
+/// cost, which `Battle` refuses, or the cheapest route would never end.
 Map<Tile, int> movementCosts(
   Pack pack,
   Tile start, {

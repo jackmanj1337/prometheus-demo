@@ -1,8 +1,14 @@
+import 'format.dart';
 import 'tile.dart';
 
 typedef Json = Map<String, Object?>;
 
 Json jsonObject(Object? value) => (value as Map).cast<String, Object?>();
+
+/// One row of the grid as whole characters, so any symbol counts as one tile.
+List<String> gridSymbols(String row) => [
+  for (final rune in row.runes) String.fromCharCode(rune),
+];
 
 enum Stat { str, mag, def, res }
 
@@ -10,20 +16,21 @@ enum Controller { person, ai }
 
 /// The authored, unchanging content of one battle.
 ///
-/// [Pack.fromJson] only reads well-formed packs. Reporting the specified
-/// problem codes and locations belongs to pack validation, a later session.
+/// A pack can exist with problems that block play. `checkPack` finds those.
 final class Pack {
+  /// Throws a [FormatException] when the pack cannot open.
   factory Pack.fromJson(Json json) {
-    if (json['format_version'] != 1) {
-      throw const FormatException('Only format_version 1 is supported');
-    }
+    final problem = findFormatProblem(json);
+    if (problem != null) throw FormatException('$problem');
     return Pack._(json);
   }
 
   Pack._(Json json)
     : id = json['id'] as String,
       name = json['name'] as String,
-      grid = List.unmodifiable((json['grid'] as List).cast<String>()),
+      grid = List.unmodifiable([
+        for (final row in json['grid'] as List) gridSymbols(row as String),
+      ]),
       terrain = _named(json['terrain'], (_, item) => Terrain.fromJson(item)),
       weapons = _named(json['weapons'], Weapon.fromJson),
       interactions = _listed(json['interactions'], Interaction.fromJson),
@@ -36,7 +43,9 @@ final class Pack {
 
   final String id;
   final String name;
-  final List<String> grid;
+
+  /// Terrain symbols by row, then column. Every row has the same width.
+  final List<List<String>> grid;
 
   /// Keyed by grid symbol.
   final Map<String, Terrain> terrain;
@@ -48,6 +57,9 @@ final class Pack {
   /// Keyed by alliance.
   final Map<String, Objectives> objectives;
 
+  int get rows => grid.length;
+  int get columns => grid.first.length;
+
   bool contains(Tile tile) =>
       tile.row >= 0 &&
       tile.row < grid.length &&
@@ -55,6 +67,9 @@ final class Pack {
       tile.column < grid[tile.row].length;
 
   Terrain terrainAt(Tile tile) => terrain[grid[tile.row][tile.column]]!;
+
+  /// Whether [tile] is on the map and not impassable.
+  bool isOpenTile(Tile tile) => contains(tile) && terrainAt(tile).cost != null;
 
   Faction faction(String id) =>
       factions.firstWhere((faction) => faction.id == id);
