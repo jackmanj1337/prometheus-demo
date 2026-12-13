@@ -99,10 +99,11 @@ void main() {
     await tester.clickTile(3, 4);
     expect(find.text('Seize'), findsNothing);
     await tester.click('Attack Lancer');
-    await tester.click('End turn');
+    await tester.click('Attack');
+    await tester.skip();
+    await tester.endTurn();
     expect(find.text('Turn 2'), findsOneWidget);
-    await tester.type('Seed', '7');
-    await tester.click('Reset battle');
+    await tester.restart(7);
     expect(find.text('Turn 1'), findsOneWidget);
     expect(find.text('Battle starts with seed 7'), findsOneWidget);
     await tester.click('Return to editor');
@@ -123,7 +124,8 @@ void main() {
     final path = copyOf('reference-battle.json');
     await tester.startEditor(path);
     await tester.click('Play');
-    await tester.click('End turn');
+    await tester.endTurn();
+    await tester.click('Menu');
     await tester.click('Save log');
     await tester.click('Save');
     final log = File(path).parent.uri.resolve('reference_battle-seed-1.json');
@@ -269,7 +271,7 @@ void main() {
     expect(find.textContaining('does_not_exist.png'), findsOneWidget);
     await tester.click('Play');
     expect(find.textContaining('does_not_exist.png'), findsOneWidget);
-    await tester.click('End turn');
+    await tester.endTurn();
     expect(find.text('Turn 2'), findsOneWidget);
     expect(tester.isEnabled('End turn'), isTrue);
   });

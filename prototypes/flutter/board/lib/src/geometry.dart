@@ -18,9 +18,8 @@ final class BoardGeometry {
     final across = pack.columns * tile + 2 * side;
     final down = pack.rows * tile + top + bottom;
 
-    // Whole screen pixels keep pixel art even. Very large maps have to shrink.
     final fit = min(size.width / across, size.height / down) * pixelRatio;
-    final scale = (fit >= 1 ? fit.floorToDouble() : fit) / pixelRatio;
+    final scale = _scaleFor(fit, tile) / pixelRatio;
     double snap(double value) => (value * pixelRatio).round() / pixelRatio;
     return BoardGeometry._(
       pack,
@@ -34,6 +33,17 @@ final class BoardGeometry {
   }
 
   const BoardGeometry._(this._pack, this.scale, this._tile, this._origin);
+
+  /// Screen pixels for each image pixel, at most [fit].
+  ///
+  /// A whole number keeps pixel art even. When that would waste much of a
+  /// small screen, tiles still cover whole pixels but their art may not, since
+  /// readable numbers and tiles large enough to touch matter more.
+  static double _scaleFor(double fit, int tile) {
+    final even = fit.floorToDouble();
+    if (even >= fit * 0.85) return even;
+    return fit >= 1 ? (fit * tile).floorToDouble() / tile : fit;
+  }
 
   final Pack _pack;
 

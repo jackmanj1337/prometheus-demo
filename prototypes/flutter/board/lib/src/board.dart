@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -28,6 +29,15 @@ final class BoardUnit {
   final bool isSpent;
 }
 
+/// Short words over a tile, such as the result of a strike.
+final class BoardLabel {
+  const BoardLabel(this.tile, this.text, this.colour);
+
+  final Tile tile;
+  final String text;
+  final Color colour;
+}
+
 /// Shows a map, its objectives and its units, and reports which tiles are
 /// pressed. It knows nothing about editing or playing.
 class Board extends StatefulWidget {
@@ -37,6 +47,8 @@ class Board extends StatefulWidget {
     required this.units,
     this.fills = const {},
     this.outlines = const {},
+    this.labels = const [],
+    this.cursor,
     this.onPress,
     this.onDrag,
     this.onRelease,
@@ -53,6 +65,12 @@ class Board extends StatefulWidget {
 
   /// Borders drawn around tiles, below the units.
   final Map<Tile, Color> outlines;
+
+  /// Words drawn over everything else.
+  final List<BoardLabel> labels;
+
+  /// The tile a controller or keyboard points at, if one is in use.
+  final Tile? cursor;
 
   final ValueChanged<Tile>? onPress;
 
@@ -187,6 +205,10 @@ final class _BoardPainter extends CustomPainter {
     for (final unit in units) {
       if (unit.health case final health?) _health(canvas, unit.tile, health);
     }
+    if (board.cursor case final tile?) _cursor(canvas, tile);
+    for (final label in board.labels) {
+      _label(canvas, size, label);
+    }
   }
 
   void _tileImage(Canvas canvas, ui.Image? image, Tile tile) {
@@ -251,20 +273,69 @@ final class _BoardPainter extends CustomPainter {
       ..drawRect(rect, stroke(colour, _scale * 0.9));
   }
 
+  /// Four corners, which stay apart from the outlines of chosen tiles.
+  void _cursor(Canvas canvas, Tile tile) {
+    final rect = geometry.rectOf(tile).inflate(_scale / 2);
+    final arm = rect.width / 3;
+    final path = Path();
+    for (final (corner, across, down) in [
+      (rect.topLeft, arm, arm),
+      (rect.topRight, -arm, arm),
+      (rect.bottomLeft, arm, -arm),
+      (rect.bottomRight, -arm, -arm),
+    ]) {
+      path
+        ..moveTo(corner.dx + across, corner.dy)
+        ..lineTo(corner.dx, corner.dy)
+        ..lineTo(corner.dx, corner.dy + down);
+    }
+    for (final (colour, width) in [(_black, 2.4), (_white, 1.2)]) {
+      canvas.drawPath(
+        path,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.square
+          ..strokeWidth = width * _scale
+          ..color = colour,
+      );
+    }
+  }
+
+  void _label(Canvas canvas, Size size, BoardLabel label) {
+    final tile = geometry.rectOf(label.tile);
+    final above = tile.topCenter.translate(0, -4 * _scale);
+    _text(
+      canvas,
+      label.text,
+      above,
+      max(16, 7 * _scale),
+      colour: label.colour,
+      within: Offset.zero & size,
+    );
+  }
+
   void _health(Canvas canvas, Tile tile, int health) {
     final corner = geometry.rectOf(tile).topRight;
     final centre = corner.translate(-3.5 * _scale, 3 * _scale);
     _text(canvas, '$health', centre, 6 * _scale);
   }
 
-  void _text(Canvas canvas, String text, Offset centre, double size) {
+  /// Outlined text, moved as needed to stay inside [within].
+  void _text(
+    Canvas canvas,
+    String text,
+    Offset centre,
+    double size, {
+    Color colour = _white,
+    Rect? within,
+  }) {
     for (final paint in [
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeJoin = StrokeJoin.round
         ..strokeWidth = size / 4
         ..color = _black,
-      Paint()..color = _white,
+      Paint()..color = colour,
     ]) {
       final painter = TextPainter(
         text: TextSpan(
@@ -278,10 +349,16 @@ final class _BoardPainter extends CustomPainter {
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      painter.paint(
-        canvas,
-        centre - Offset(painter.width / 2, painter.height / 2),
-      );
+      var corner = centre - Offset(painter.width / 2, painter.height / 2);
+      if (within != null) {
+        final right = within.right - painter.width;
+        final bottom = within.bottom - painter.height;
+        corner = Offset(
+          corner.dx.clamp(within.left, max(within.left, right)),
+          corner.dy.clamp(within.top, max(within.top, bottom)),
+        );
+      }
+      painter.paint(canvas, corner);
       painter.dispose();
     }
   }

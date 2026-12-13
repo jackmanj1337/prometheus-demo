@@ -14,7 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BATTLE = HERE / "battle"
-APPS = [HERE / "board", HERE / "editor"]
+APPS = [HERE / "board", HERE / "play", HERE / "editor", HERE / "player"]
 MILESTONE = ROOT / "milestone-0"
 LOGS = HERE / "build" / "logs"
 

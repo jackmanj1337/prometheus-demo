@@ -92,6 +92,28 @@ extension Author on WidgetTester {
     await pumpAndSettle();
   }
 
+  /// Ends the turn in the preview and waits for the enemy without watching.
+  Future<void> endTurn() async {
+    await click('End turn');
+    if (find.text('End anyway').evaluate().isNotEmpty) {
+      await click('End anyway');
+    }
+    await skip();
+  }
+
+  /// Shows the results still to come at once.
+  Future<void> skip() async {
+    if (find.text('Skip').evaluate().isNotEmpty) await click('Skip');
+  }
+
+  /// Starts the preview's battle again.
+  Future<void> restart(int seed) async {
+    await click('Menu');
+    await click('Restart');
+    await enterText(find.byKey(const ValueKey('seed')), '$seed');
+    await click('Restart battle');
+  }
+
   Finder field(String label) => find.widgetWithText(TextField, label);
 
   Future<void> type(String label, String text) async {

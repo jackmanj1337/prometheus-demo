@@ -2,7 +2,7 @@
 
 **Resume with:** read this file and `git status`, then run `python prototypes/flutter/check.py --dart <path to dart>`.
 
-**Next:** session 3, the player app. Suggested starting point: `board/` already draws the map and `editor/lib/src/preview_session.dart` already holds selection, forecast and logging for one battle. Move the latter somewhere both apps can use.
+**Next:** finish session 3. The shared `play/` package and the player app's pages are written. The player's own tests, screenshots at both sizes, README and pull request remain.
 
 ## Session 1: battle rules without graphics
 
@@ -166,3 +166,9 @@ None of these affects the supplied broken packs or logs, so passing them does no
 | Moving a unit onto a wall or another unit | Allowed, then reported, since a working copy may be invalid | Prevented |
 | Which objective the map tool moves when there are several | The first one of the person's alliance. Others have "Pick on map". | A choice each time |
 | Seed limits | Any whole number Dart can hold, including negative ones | Positive only |
+
+## Session 3: player app
+
+| | |
+| --- | --- |
+| Start | 2026-12-13 20:41 UTC |
