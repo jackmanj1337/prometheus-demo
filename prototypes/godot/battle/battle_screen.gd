@@ -506,13 +506,14 @@ func _show_choices() -> void:
 	empty(%Actions)
 	var stage := choice.stage()
 	var small := Look.is_small(size)
+	var roomy: bool = not small and not %Layout.vertical
 	var asking := not _watching and (_ending or is_over() or stage >= Choice.Stage.ACTION)
 	%Forecast.visible = not _watching and stage == Choice.Stage.FORECAST
 	%Footer.visible = not small or not asking
 	%EndTurn.disabled = _watching or recorder.battle.result != null
 	%Menu.disabled = _watching
 	%Goal.visible = not small or not asking
-	%Notice.visible = %Notice.text != "" and not _watching and (not small or not asking and stage == Choice.Stage.UNIT)
+	%Notice.visible = %Notice.text != "" and not _watching and (roomy or not asking and stage == Choice.Stage.UNIT)
 	if _watching:
 		pass
 	elif is_over():

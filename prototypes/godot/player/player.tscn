@@ -41,7 +41,8 @@ text = "Play a battle"
 [node name="Offline" type="Label" parent="Setup/Rows/TitleRow"]
 unique_name_in_owner = true
 
-[node name="Columns" type="HBoxContainer" parent="Setup/Rows"]
+[node name="Columns" type="BoxContainer" parent="Setup/Rows"]
+unique_name_in_owner = true
 
 [node name="Choices" type="VBoxContainer" parent="Setup/Rows/Columns"]
 size_flags_horizontal = 3

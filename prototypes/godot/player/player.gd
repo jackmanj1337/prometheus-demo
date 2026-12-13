@@ -26,7 +26,7 @@ var _starts: Array[Dictionary] = [{"id": "The beginning", "setup": {}}]
 
 func _ready() -> void:
 	Controls.install()
-	get_window().min_size = Vector2i(640, 360)
+	get_window().min_size = Vector2i(360, 360)
 	get_window().files_dropped.connect(_on_files_dropped)
 	%Open.pressed.connect(_ask_for_pack)
 	%OpenDialog.file_selected.connect(open_pack)
@@ -221,6 +221,8 @@ func _show_first_screen() -> void:
 	_battle.hide()
 	%Setup.show()
 	%Continue.visible = not Suspended.read().is_empty()
+	if %Continue.visible and not %Message.text:
+		%Message.text = "Play starts a new battle in place of the one you can continue."
 	(%Continue if %Continue.visible else %Play).grab_focus()
 
 
@@ -235,6 +237,7 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 func _fit() -> void:
+	%Columns.vertical = size.y > size.x
 	var font_size := Look.font_size_for(size)
 	if theme and theme.default_font_size == font_size:
 		return

@@ -28,6 +28,7 @@ REFUSALS = {"A2_ineligible_rejected", "R8_rejections"}
 DESKTOP = {"viewport": {"width": 1280, "height": 800}}
 SMALL = {"viewport": {"width": 844, "height": 390}}
 PHONE = SMALL | {"device_scale_factor": 3, "has_touch": True, "is_mobile": True}
+UPRIGHT = PHONE | {"viewport": {"width": 390, "height": 844}}
 
 # A controller that exists only in the page. The game reads it as it would a real one.
 PRETEND_CONTROLLER = """
@@ -239,9 +240,9 @@ class Checks:
                     game.act(action, script.get("setup", {}))
                 assert game.report()["output"] == expected(name), name
 
-    def every_state_is_pictured_at_both_sizes(self):
-        for look, size in ((DESKTOP, "1280x800"), (PHONE, "844x390")):
-            with self.game(look, "touch" if look is PHONE else "mouse") as game:
+    def every_state_is_pictured(self):
+        for look, size in ((DESKTOP, "1280x800"), (PHONE, "844x390"), (UPRIGHT, "390x844")):
+            with self.game(look, "mouse" if look is DESKTOP else "touch") as game:
                 game.open(self.address, "seed=329", play=False)
                 game.picture(f"{size}-1-first-screen")
                 game.press("Play")
@@ -260,6 +261,49 @@ class Checks:
                     game.picture(f"{size}-6-menu-after-{skin.lower()}")
                     game.press("Continue")
                     game.picture(f"{size}-7-skin-after-{skin.lower()}")
+
+    def packs_are_picked_from_the_device(self):
+        with self.game() as game:
+            game.open(self.address, play=False)
+            answers = json.loads((KIT / "broken-packs" / "expected.json").read_text(encoding="utf-8"))
+            for name, answer in answers.items():
+                with game.page.expect_file_chooser() as chooser:
+                    game.press("Open pack…")
+                chooser.value.set_files(KIT / "broken-packs" / name)
+                problem = answer["problems"][0]
+                self.shows_soon(game, f"({problem['code']} at {problem['at'] or '/'})")
+            edited = json.loads((KIT / "reference-battle.json").read_text(encoding="utf-8")) | {"name": "Ünusual 戦 battle"}
+            path = OUT / "edited.json"
+            path.write_text(json.dumps(edited, ensure_ascii=False), encoding="utf-8")
+            with game.page.expect_file_chooser() as chooser:
+                game.press("Open pack…")
+            chooser.value.set_files(path)
+            self.shows_soon(game, f"{edited['name']} (edited.json)")
+            game.picture("picked-pack")
+            game.press("Play")
+
+    def drop_down_lists_and_turning_the_phone(self):
+        with self.game(PHONE, "touch") as game:
+            game.open(self.address, play=False)
+            game.press("Default")
+            game.picture("list-skins")
+            x, y = game.report()["buttons"]["Default"]
+            game.point([x, y + 90])
+            buttons = game.report()["buttons"]
+            assert "Alternate" in buttons, f"tapping the second skin gave {list(buttons)}"
+            game.press("The beginning")
+            game.picture("list-starts")
+            game.point([x, 250])
+            assert "The beginning" not in game.report()["buttons"], "tapping a starting state chose nothing"
+            game.press("Play")
+            game.page.set_viewport_size({"width": 390, "height": 844})
+            game.page.wait_for_timeout(300)
+            game.picture("upright-battle")
+            game.press("Menu")
+            game.picture("upright-menu")
+            game.press("Leave battle")
+            game.press("Leave battle")
+            game.picture("upright-first-screen")
 
     def offline_and_after_a_restart(self):
         """Play online once, close, lose the connection, open again, continue and win."""
@@ -280,10 +324,11 @@ class Checks:
                 # Godot writes to the browser's storage a moment after the file.
                 game.page.wait_for_timeout(1000)
             else:
-                self.server.shutdown()  # Nothing at all to connect to.
+                self.server.shutdown()
+                self.server.server_close()  # Nothing at all to connect to.
                 game.open(self.address, play=False)
                 game.picture("offline-first-screen")
-                assert "Ready to play offline" in self.texts_soon(game, "Ready to play offline")
+                self.shows_soon(game, "Ready to play offline")
                 game.press("Continue battle")
                 assert game.report()["output"] == before, "the battle was not kept"
                 game.set_speed()
@@ -294,12 +339,12 @@ class Checks:
             context.close()
 
     @staticmethod
-    def texts_soon(game, text):
+    def shows_soon(game, wanted):
         for _ in range(50):
-            if text in game.report()["texts"]:
-                break
+            if any(wanted in text for text in game.report()["texts"]):
+                return
             game.page.wait_for_timeout(100)
-        return game.report()["texts"]
+        raise AssertionError(f"\"{wanted}\" is not shown, only {game.report()['texts']}")
 
 
 # The last one stops the server.
@@ -310,7 +355,9 @@ ORDER = [
     Checks.win_by_keyboard_at_844_by_390,
     Checks.win_by_a_pretend_controller,
     Checks.other_scripts_by_mouse,
-    Checks.every_state_is_pictured_at_both_sizes,
+    Checks.every_state_is_pictured,
+    Checks.packs_are_picked_from_the_device,
+    Checks.drop_down_lists_and_turning_the_phone,
     Checks.offline_and_after_a_restart,
 ]
 

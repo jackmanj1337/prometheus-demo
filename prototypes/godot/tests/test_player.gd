@@ -9,6 +9,7 @@ const Player := preload("res://player/player.gd")
 const Suspended := preload("res://player/suspended.gd")
 
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(844, 390)]
+const UPRIGHT := Vector2i(390, 844)
 const MISSING_IMAGE := 2
 
 var player: Player
@@ -485,9 +486,10 @@ func test_a_damaged_battle_is_not_offered() -> void:
 
 # --- U1 ---
 
-## In every state, at both sizes, everything fits and buttons suit a fingertip.
+## In every state, at both sizes and on a phone held upright, everything fits and
+## buttons suit a fingertip.
 func test_nothing_is_cut_off() -> void:
-	for size in SIZES:
+	for size: Vector2i in SIZES + [UPRIGHT]:
 		await start(size)
 		check_fit("first screen at %s" % size)
 		await hands.press("Play")
