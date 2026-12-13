@@ -28,6 +28,26 @@ def run(title, *command, cwd=BATTLE):
         sys.exit(f"FAILED: {title} (exit code {code})")
 
 
+def run_flutter_tests(title, flutter, cwd):
+    """Require the final "All tests passed" too.
+
+    On a full disk, a test file once failed to load and Flutter still exited
+    with 0.
+    """
+    print(f"\n== {title}", flush=True)
+    command = [flutter, "test", "--no-pub"]
+    last = ""
+    with subprocess.Popen(
+        command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace",
+    ) as process:
+        for line in process.stdout:
+            print(line.encode("ascii", "replace").decode(), end="", flush=True)
+            last = line.strip() or last
+    if process.returncode or "All tests passed" not in last or " -" in last.split(": ")[0]:
+        sys.exit(f"FAILED: {title} (exit code {process.returncode}, ended with: {last})")
+
+
 def read_logs(folder):
     return {path.name: path.read_bytes() for path in folder.glob("*.json")}
 
@@ -91,7 +111,7 @@ def main():
         run(f"Packages: {name}", flutter, "pub", "get", "--enforce-lockfile", cwd=app)
         run(f"Formatting: {name}", dart, "format", "--output=none", "--set-exit-if-changed", ".", cwd=app)
         run(f"Analysis: {name}", flutter, "analyze", "--no-pub", cwd=app)
-        run(f"Tests: {name}", flutter, "test", "--no-pub", cwd=app)
+        run_flutter_tests(f"Tests: {name}", flutter, app)
 
     if not options.rules_only:
         compare_played(shared, folders[0])

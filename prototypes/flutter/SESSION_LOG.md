@@ -172,8 +172,8 @@ None of these affects the supplied broken packs or logs, so passing them does no
 | | |
 | --- | --- |
 | Start | 2026-12-13 20:41 UTC |
-| Finish | FINISH UTC, at the pull request |
-| Active time | ACTIVE by the machine's clock |
+| Finish | 2026-12-13 21:40 UTC, at the pull request |
+| Active time | About 40 minutes by the machine's clock, plus about 20 waiting for Linux checks |
 | Stops and restarts | None |
 | Human help | None after the brief |
 | Tool and model | Claude Code, claude-opus-5-5 |
@@ -193,13 +193,13 @@ Input below is simulated. No real touch screen or controller was used.
 
 | Check | Windows 11 | Ubuntu under WSL |
 | --- | --- | --- |
-| `tools/demo.py compare`, headless runner | 18 of 18 logs match | LINUX |
-| `tools/demo.py compare`, logs saved in the player app | 16 of 16 match | LINUX |
-| Rule and validation tests | 79 pass | LINUX |
-| Board and skin tests | 5 pass | LINUX |
-| Battle session and controller tests | 13 pass | LINUX |
-| Editor tests, without a window | 34 pass | LINUX |
-| Player tests, without a window | 35 pass | LINUX |
+| `tools/demo.py compare`, headless runner | 18 of 18 logs match | 18 of 18 logs match |
+| `tools/demo.py compare`, logs saved in the player app | 16 of 16 match | 16 of 16 match |
+| Rule and validation tests | 79 pass | 79 pass |
+| Board and skin tests | 5 pass | 5 pass |
+| Battle session and controller tests | 13 pass | 13 pass |
+| Editor tests, without a window | 34 pass | 34 pass |
+| Player tests, without a window | 35 pass | 35 pass |
 | Tour of the editor's real window | 2 pass | Not run |
 | Tour of the player's real window | 2 pass | Not run |
 
@@ -215,6 +215,7 @@ The editor has three fewer tests than before because the preview's session tests
 | L1 | A8 is repeated under the alternate and missing-image skins with the same log. The missing image shows a placeholder and a message. |
 | U1 | The tour stops at 25 points at each size in the real app with its real fonts. It checks that all text is inside the window and at least 12 pixels high, that nothing needed has to be scrolled to, and that tiles are at least 40 pixels wide. The pictures were then inspected, with closer attention to the small size. |
 
+- The Linux run used a fresh clone of commit `6c1ff8e` and a temporary Flutter SDK, checked against its published checksum and removed afterwards. Only the documents and `check.py` changed after it.
 - Menus were also compared with the rules for every unit on every tile it can reach on turn 1.
 - The tour sets the size inside the app at a display scale of 100%. The release build was also started and its window really resized to both sizes at 125%, but only its start page was photographed there.
 - The whole check takes about 85 seconds on Windows, over the ten-second target. `--rules-only` covers the rules alone.
@@ -226,6 +227,7 @@ The editor has three fewer tests than before because the preview's session tests
 - Found in pictures and fixed: reachable tiles looked green, sprites hid most of some team rings, and the End turn button floated in the middle of the panel. Health numbers now sit on the team's colour.
 - Found by the tour and fixed: after Wait, the Skip button flashed for a moment.
 - Some tests were wrong and were corrected: one assumed Skip was still there, one reused loaded text between tests and hung, and one did not draw a frame before pressing. The last of these was committed failing in `180fce0` and fixed in `6c1ff8e`.
+- The first Linux run filled its temporary disk. One editor test file did not load, yet Flutter exited with 0 and `check.py` reported success. Nothing was counted from that run. A second run with enough space passed, and `check.py` now also requires Flutter's "All tests passed". That change was tried on Windows only. Why Flutter exited with 0 was not found.
 - Two shell commands failed because they were too long or ran in the wrong folder. Nothing was lost.
 
 ### Not tested
