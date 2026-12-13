@@ -155,6 +155,8 @@ test("the cursor stays on the map and steps through units that can act", () => {
   assert.deepEqual(play.cursor, [0, 6]);
   assert.equal(moveCursor(play, [-1, 0]), play);
   assert.deepEqual([cycle(play, 1).cursor, cycle(play, -1).cursor], [[1, 6], [0, 7]]);
+  const away = { ...play, cursor: [7, 7] as const };
+  assert.deepEqual([cycle(away, 1).cursor, cycle(away, -1).cursor], [[0, 6], [0, 7]]);
   play = perform(play, { do: "wait", unit: "blade", to: [1, 6] });
   assert.deepEqual(cycle({ ...play, cursor: [0, 6] }, 1).cursor, [0, 7]);
 });
@@ -173,6 +175,40 @@ test("A6: the enemy phase is shown step by step, from the log", () => {
   for (const [i, [c, r]] of steps.slice(1).entries())
     assert.equal(Math.abs(c! - steps[i]![0]!) + Math.abs(r! - steps[i]![1]!), 1);
   assert.equal(play.frames.filter((f) => f.effect).length, 2, "attack and counter");
+});
+
+test("a person's own order shows its blows, not the move, and a fallen unit stays until then", () => {
+  const menu = moveTo(startFrom("C2_critical"), "mage", [6, 3]);
+  const play = confirmAttack(choose(menu, "attack"));
+  assert.deepEqual(play.frames.map((f) => f.effect?.text), ["Critical 27", "Defeated"]);
+  const guard = (p: Play) => viewOf(p).units.some((u) => u.id === "keep_guard");
+  assert.deepEqual([guard(play), guard(advance(play)), guard(skip(play))], [true, true, false]);
+  assert.equal(choose(moveTo(startFrom("C2_critical"), "mage", [6, 4]), "wait").frames.length, 0);
+});
+
+test("misses are called misses, and every unit is ready when a phase is shown", () => {
+  let play = startFrom("FULL_win_from_start");
+  const texts: string[] = [];
+  for (const action of script("FULL_win_from_start").actions) {
+    if (action.do !== "end_phase") play = perform(play, action);
+    else {
+      play = endTurn(play);
+      for (const frame of play.frames) {
+        if (frame.banner) assert.ok(frame.units.every((u) => !u.acted), frame.caption);
+        if (/ misses /.test(frame.caption)) texts.push(frame.effect!.text);
+        if (/ hits /.test(frame.caption)) assert.match(frame.effect!.text, /^(Critical )?\d+$/);
+      }
+      play = skip(play);
+    }
+  }
+  assert.ok(texts.length > 0 && texts.every((text) => text === "Miss"));
+});
+
+test("targets are marked from every reachable tile before a move, and from the new tile after", () => {
+  const moving = press(startFrom("C2_critical"), [6, 3]);
+  assert.deepEqual(viewOf(moving).targets, [[6, 1]]);
+  assert.deepEqual(viewOf(press(moving, [6, 4])).targets, []);
+  assert.deepEqual(viewOf(press(moving, [6, 2])).targets, [[6, 1]]);
 });
 
 test("what is shown always ends as the battle stands, and orders wait for it", () => {

@@ -221,7 +221,7 @@ export function viewOf(play: Play) {
     })),
     objectives: Object.values(pack.objectives).flatMap((o) => o.victory.map((r) => r.tile)),
     selected: frame ? frame.acting : (to ?? mover?.tile ?? null),
-    cursor: frame || battle.result ? null : cursor,
+    cursor: frame || to || battle.result ? null : cursor,
     aimed,
     reachable: !frame && mover ? reachableTiles(battle, mover).map((r) => r.tile) : [],
     targets: !frame && mover ? attackable(battle, mover.base.id, to).map((h) => h.tile) : [],

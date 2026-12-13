@@ -1,6 +1,6 @@
 import type { Option } from "../play/options.ts";
 import { wordFor } from "../play/words.ts";
-import { terrainAt, type BattleUnit, type Pack, type Tile } from "../simulation/index.ts";
+import { sameTile, terrainAt, type BattleUnit, type Pack, type Tile } from "../simulation/index.ts";
 import type { Art } from "./art.ts";
 
 interface TeamProps {
@@ -65,10 +65,14 @@ export function Ground({ pack, tile }: { readonly pack: Pack; readonly tile: Til
   if (!terrain) return null;
   const { id, cost, dodge, defense } = terrain;
   const bonus = dodge || defense ? ` · Dodge ${signed(dodge)} · Defence ${signed(defense)}` : "";
+  const isObjective = Object.values(pack.objectives).some((o) =>
+    o.victory.some((rule) => sameTile(rule.tile, tile)),
+  );
   return (
     <p className="ground">
       <b>{wordFor(id)}</b> at {tile.join()} · {cost === null ? "Cannot be entered" : `Cost ${cost}`}
       {bonus}
+      {isObjective && " · Objective"}
     </p>
   );
 }

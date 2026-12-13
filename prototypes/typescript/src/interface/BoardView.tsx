@@ -119,7 +119,7 @@ export function BoardView(props: Props) {
             data-testid="effect"
             style={{
               left: `clamp(60px, ${geometry.left + (effect.tile[0] + 0.5) * geometry.tile}px, calc(100% - 60px))`,
-              top: geometry.top + (effect.tile[1] + 0.3) * geometry.tile,
+              top: geometry.top + effect.tile[1] * geometry.tile,
             }}
           >
             {effect.text}

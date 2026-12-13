@@ -57,7 +57,7 @@ main.player input { user-select: text; }
 .effect.miss { background: #3b4554; }
 .effect.seize { background: #1d6b36; }
 .banner { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; padding: 14px; text-align: center; font-size: 30px; font-weight: 700; background: #14171ce6; border-block: 2px solid var(--line); pointer-events: none; animation: pop 0.2s ease-out; }
-@keyframes pop { from { scale: 0.6; opacity: 0; } }
+@keyframes pop { from { scale: 0.7; } }
 @media (prefers-reduced-motion: reduce) { .effect, .banner { animation: none; } }
 
 /* The highlight must show even when the browser thinks the mouse is in use. */
@@ -71,6 +71,7 @@ button.big { font-size: 20px; }
 .faults ul { margin: 4px 0; padding-left: 18px; }
 
 @media (max-height: 560px) {
+  .effect { font-size: 18px; padding: 0 8px; }
   .battle-main { grid-template-columns: minmax(0, 1fr) 320px; }
   .side { padding: 6px 10px; gap: 6px; }
   .side .history { display: none; }

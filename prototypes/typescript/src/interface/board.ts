@@ -189,8 +189,8 @@ function drawUnits({ scene, art, world, labels, t, scale }: Layers): void {
 }
 
 /** Drawn last, so it stays readable on the objective. */
-function drawHealth({ scene, world, labels, t, scale }: Layers): void {
-  for (const { tile, hp, maxHp } of scene.units) {
+function drawHealth({ scene, art, world, labels, t, scale }: Layers): void {
+  for (const { tile, hp, maxHp, faction } of scene.units) {
     const [x, y] = [tile[0] * t, tile[1] * t];
     const share = Math.max(0, Math.min(1, hp / maxHp));
     const color = share > 0.5 ? 0x51cf66 : share > 0.25 ? GOLD : 0xff6b6b;
@@ -201,7 +201,17 @@ function drawHealth({ scene, world, labels, t, scale }: Layers): void {
         .rect(x + 1.5, y + 0.5, (t - 3) * share, 1)
         .fill(color),
     );
-    labels.addChild(label(String(hp), 15, (x + t - 2.5) * scale, (y + t - 3) * scale, WHITE));
+    // The team's colour again, because an objective or a target mark can hide the ring.
+    const text = label(String(hp), 15, 0, 0, WHITE, 2);
+    const [width, right, bottom] = [Math.max(22, text.width + 2), (x + t) * scale, (y + t) * scale];
+    text.position.set(right - width / 2, bottom - 9);
+    labels.addChild(
+      new Graphics()
+        .roundRect(right - width, bottom - 18, width, 18, 5)
+        .fill(art.ring(faction) ?? MAGENTA)
+        .stroke({ color: WHITE, width: 1.5 }),
+      text,
+    );
   }
 }
 
@@ -262,7 +272,7 @@ function picture(
   return sprite;
 }
 
-function label(text: string, fontSize: number, x: number, y: number, fill = 0xa9b4c2): Text {
+function label(text: string, fontSize: number, x: number, y: number, fill = 0xa9b4c2, edge = 4): Text {
   return new Text({
     text,
     x,
@@ -273,7 +283,7 @@ function label(text: string, fontSize: number, x: number, y: number, fill = 0xa9
       fill,
       fontWeight: "700",
       fontFamily: "system-ui, sans-serif",
-      stroke: { color: INK, width: 4, join: "round" },
+      stroke: { color: INK, width: edge, join: "round" },
     },
   });
 }
