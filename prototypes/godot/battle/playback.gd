@@ -14,7 +14,7 @@ const SECONDS := {
 	"defeated": 1.0,
 	"seized": 1.0,
 	"phase_end": 0.0,
-	"battle_end": 0.0,
+	"battle_end": 1.8,
 }
 const SECONDS_PER_TILE := 0.13
 const ALL := INF

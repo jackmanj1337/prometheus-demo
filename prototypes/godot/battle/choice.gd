@@ -99,7 +99,7 @@ func possible_targets() -> Array[Unit]:
 	return found
 
 
-## Every tile the unit could strike after some legal move.
+## Every open tile the unit could strike after some legal move.
 func danger() -> Array[Vector2i]:
 	var found := {}
 	var furthest: int = unit.weapon.range[1]
@@ -107,7 +107,7 @@ func danger() -> Array[Vector2i]:
 		for y in range(-furthest, furthest + 1):
 			for x in range(-furthest, furthest + 1):
 				var tile := from + Vector2i(x, y)
-				if battle.board.contains(tile) and unit.reaches(Board.distance(from, tile)):
+				if battle.board.contains(tile) and battle.board.terrain_at(tile).cost != null and unit.reaches(Board.distance(from, tile)):
 					found[tile] = true
 	return Array(found.keys(), TYPE_VECTOR2I, "", null)
 
@@ -116,16 +116,12 @@ func can_seize() -> bool:
 	return stage() == Stage.ACTION and battle.can_seize_at(unit, to)
 
 
-func wait_action() -> Dictionary:
-	return {"unit": unit.id, "to": to, "do": "wait"}
-
-
-func seize_action() -> Dictionary:
-	return {"unit": unit.id, "to": to, "do": "seize"}
-
-
-func attack_action() -> Dictionary:
-	return {"unit": unit.id, "to": to, "do": "attack", "target": target.id}
+## What to commit: `deed` is "attack", "wait" or "seize".
+func action(deed: String) -> Dictionary:
+	var made := {"unit": unit.id, "to": to, "do": deed}
+	if deed == "attack":
+		made.target = target.id
+	return made
 
 
 func _unit_at(tile: Vector2i) -> Unit:

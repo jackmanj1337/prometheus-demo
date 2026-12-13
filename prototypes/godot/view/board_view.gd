@@ -114,9 +114,16 @@ func _draw() -> void:
 	for tile in problems:
 		_draw_border(tile, PROBLEM)
 		_draw_badge(tile)
+	_draw_marks()
+	# Health goes over everything, because a player always needs it.
 	for unit: Dictionary in order:
 		if unit.has("hp"):
 			_draw_health(unit)
+
+
+## For screens that add their own marks under the health numbers.
+func _draw_marks() -> void:
+	pass
 
 
 func _draw_border(tile: Vector2i, colour: Color) -> void:
@@ -169,7 +176,7 @@ func _draw_health(unit: Dictionary) -> void:
 	var part := clampf(float(unit.hp) / maxi(1, unit.max_hp), 0, 1)
 	draw_rect(bar.grow(1), OUTLINE)
 	draw_rect(Rect2(bar.position, bar.size * Vector2(part, 1)), skin.team_colour(unit.faction).lightened(0.2))
-	_draw_text(str(unit.hp), area.position + area.size * Vector2(0.2, 0.74), int(maxf(11, area.size.x * 0.28)))
+	_draw_text(str(unit.hp), area.position + area.size * Vector2(0.24, 0.72), int(maxf(16, area.size.x * 0.28)))
 
 
 func _draw_text(text: String, centre: Vector2, font_size: int, colour := Color.WHITE) -> void:

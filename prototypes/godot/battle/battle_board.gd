@@ -18,7 +18,7 @@ signal cursor_moved
 var cursor := Vector2i.ZERO
 ## Where the picked unit could be attacking.
 var targets: Array[Vector2i] = []
-## Tiles the picked unit can reach.
+## Free tiles the picked unit can reach.
 var reachable: Array[Vector2i] = []
 ## Words over a tile: `text`, `tile`, `colour` and `progress`. Empty for none.
 var words := {}
@@ -92,10 +92,7 @@ func _gui_input(event: InputEvent) -> void:
 					_step(Controls.DIRECTIONS[action])
 
 
-func _draw() -> void:
-	super()
-	if skin == null or grid.is_empty():
-		return
+func _draw_marks() -> void:
 	for tile in reachable:
 		var area := rect_of(tile)
 		draw_circle(area.get_center(), area.size.x * 0.07, REACH_DOT)
@@ -103,6 +100,10 @@ func _draw() -> void:
 		_draw_corners(tile, TARGET, 0.0)
 	if has_focus():
 		_draw_corners(cursor, CURSOR, 0.06)
+
+
+func _draw() -> void:
+	super()
 	if words:
 		_draw_words()
 	if banner:

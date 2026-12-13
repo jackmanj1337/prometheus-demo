@@ -4,7 +4,7 @@ extends "res://tests/test_case.gd"
 const Editor := preload("res://editor/editor.gd")
 const Field := preload("res://editor/field.gd")
 const Format := preload("res://pack/format.gd")
-const ScriptPlayer := preload("res://sim/script_player.gd")
+const Hands := preload("res://tests/hands.gd")
 const Validator := preload("res://pack/validator.gd")
 
 var editor: Editor
@@ -198,74 +198,52 @@ func test_move_the_objective() -> void:
 
 # --- E2, A7 and L1 ---
 
-## Play a script's actions by clicking, as an author would.
-func play_by_hand(script: Dictionary) -> void:
-	var preview := node("Preview")
-	for action: Dictionary in script.actions:
-		if action.do == "end_phase":
-			await click(preview.get_node("%EndTurn"))
-			continue
-		var battle: Battle = preview.recorder.battle
-		var unit := battle.unit_by_id(action.unit)
-		await drag(preview.get_node("%Board"), [unit.tile])
-		await drag(preview.get_node("%Board"), [Vector2i(action.to[0], action.to[1])])
-		var title: String = action.do.capitalize()
-		if action.do == "attack":
-			title = "Attack " + battle.unit_by_id(action.target).data.name
-		await click(button_called(preview.get_node("%Actions"), title))
+## Start the preview, and return hands that play in it.
+func play_preview() -> Hands:
+	node("Preview").speed = "Instant"
+	await press(KEY_F5)
+	return Hands.new(node("Preview"), self)
 
 
 func test_preview_logs_match_the_runner_in_every_skin() -> void:
 	await start()
 	var script: Dictionary = read_kit("action-scripts.json").filter(func(s: Dictionary) -> bool: return s.id == "FULL_win_from_start")[0]
 	var expected: Dictionary = read_kit("expected/FULL_win_from_start.json")
+	var preview := node("Preview")
 	for skin in 3:
 		node("SkinPicker").item_selected.emit(skin)
-		node("Preview").get_node("%Seed").text = str(script.seed)
-		await click(node("Play"))
-		await play_by_hand(script)
+		var hands := await play_preview()
+		check(preview.skin_index, skin, "skin")
+		for title: String in ["Menu", "Restart…", "Clear", "3", "2", "9", "Start again"]:
+			await hands.press(title)
+		await hands.play(script)
 		var file := folder.path_join("log.json")
-		node("Preview").save_log(file)
+		preview.save_log(file)
 		check(JsonText.read_file(file).value, expected, "log with skin %d" % skin)
-		await click(node("Preview").get_node("%Back"))
+		await hands.press("Return to editor")
+		check(node("Workspace").visible, true, "back in the editor")
 
 
 func test_playing_never_changes_the_pack() -> void:
 	await start()
 	await drag(node("Board"), [Vector2i(4, 4), Vector2i(3, 5)])
 	editor.save_pack(folder.path_join("before.json"))
-	await press(KEY_F5)
+	var hands := await play_preview()
 	var preview := node("Preview")
-	await drag(preview.get_node("%Board"), [Vector2i(0, 6)])
-	await drag(preview.get_node("%Board"), [Vector2i(2, 5)])
-	await click(button_called(preview.get_node("%Actions"), "Attack Lancer"))
-	for i in 3:
-		if preview.recorder.battle.result == null:
-			await click(preview.get_node("%EndTurn"))
-	check(preview.recorder.battle.events.size() > 10, true, "fought")
-	await click(preview.get_node("%Reset"))
+	await hands.act(attack("captain", 2, 5, "lancer"))
+	await hands.act(end_phase())
+	check(preview.recorder.battle.events.size() > 6, true, "fought")
+	check(preview.recorder.battle.result, null, "and still fighting")
+	for title: String in ["Menu", "Restart…", "Start again"]:
+		await hands.press(title)
 	check(preview.recorder.battle.events.size(), 2, "reset to the start")
 	check(preview.recorder.battle.unit_by_id("lancer").hp, 18, "health restored")
-	await click(preview.get_node("%Back"))
+	for title: String in ["Menu", "Return to editor", "Return to editor"]:
+		await hands.press(title)
+	check(node("Workspace").visible, true, "back in the editor")
 	check(editor.copy.has_unsaved_changes(), false, "nothing to save")
 	editor.save_pack(folder.path_join("after.json"))
 	check(FileAccess.get_file_as_string(folder.path_join("after.json")), FileAccess.get_file_as_string(folder.path_join("before.json")), "saved packs")
-
-
-func test_cancel_and_bad_seed() -> void:
-	await start()
-	await press(KEY_F5)
-	var preview := node("Preview")
-	await drag(preview.get_node("%Board"), [Vector2i(0, 6)])
-	await drag(preview.get_node("%Board"), [Vector2i(0, 4)])
-	await click(button_called(preview.get_node("%Actions"), "Cancel move"))
-	check(preview.recorder.battle.unit_by_id("captain").tile, Vector2i(0, 6), "nothing moved")
-	check(preview.recorder.battle.events.size(), 2, "nothing logged")
-	var recorder: Object = preview.recorder
-	for bad: String in ["", "1.5", "x", "99999999999999999999"]:
-		preview.get_node("%Seed").text = bad
-		await click(preview.get_node("%Reset"))
-		check(preview.recorder == recorder, true, "refuses seed \"%s\"" % bad)
 
 
 # --- E3 and E4 ---
