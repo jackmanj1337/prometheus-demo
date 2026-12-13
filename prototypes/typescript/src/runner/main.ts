@@ -1,6 +1,7 @@
 /** Headless runner: <pack.json> <scripts.json> <output folder> */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readPack } from "../pack/index.ts";
 import { runScript, type Pack } from "../simulation/index.ts";
 import { parseScripts } from "./scripts.ts";
 
@@ -12,11 +13,12 @@ function readJson(path: string): unknown {
   }
 }
 
-/** Full pack validation is a later session. Until then only the version is checked. */
-function readPack(path: string): Pack {
-  const pack = readJson(path) as Pack | null;
-  if (pack?.format_version !== 1) throw new Error(`${path}: unknown_version at /format_version`);
-  return pack;
+/** Scripts may start from any state, so only problems that stop a pack opening matter here. */
+function loadPack(path: string): Pack {
+  const result = readPack(readFileSync(path, "utf8"));
+  if (result.opens) return result.pack;
+  const [{ code, at }] = result.problems;
+  throw new Error(`${path}: ${code}${at && ` at ${at}`}`);
 }
 
 function main(args: string[]): number {
@@ -25,7 +27,7 @@ function main(args: string[]): number {
     console.error("Usage: <runner> <pack.json> <scripts.json> <output folder>");
     return 2;
   }
-  const pack = readPack(packPath);
+  const pack = loadPack(packPath);
   const scripts = parseScripts(readJson(scriptsPath));
   mkdirSync(folder, { recursive: true });
   let failed = 0;

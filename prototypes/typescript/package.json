@@ -10,15 +10,29 @@
   },
   "scripts": {
     "check": "node scripts/check.ts",
-    "typecheck": "tsc -p tsconfig.json && tsc -p src/simulation/tsconfig.json",
-    "test": "node --test \"tests/**/*.test.ts\"",
-    "battle": "node src/runner/main.ts"
+    "typecheck": "tsc -p . && tsc -p src/simulation && tsc -p src/pack && tsc -p src/interface && tsc -p tests/interface",
+    "test": "node --test \"tests/*.test.ts\"",
+    "battle": "node src/runner/main.ts",
+    "validate": "node src/validator/main.ts",
+    "build": "node scripts/build.ts",
+    "editor": "node scripts/build.ts && electron .",
+    "test:interface": "node scripts/build.ts && node --test \"tests/interface/*.test.ts\""
   },
   "dependencies": {
-    "@noble/hashes": "2.5.0"
+    "@noble/hashes": "2.5.0",
+    "pixi.js": "8.23.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@types/node": "26.6.12",
-    "typescript": "7.0.2"
-  }
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.7.0",
+    "playwright-core": "1.66.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.2"
+  },
+  "main": "out/app/main.mjs"
 }

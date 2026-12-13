@@ -64,3 +64,90 @@ No expected log failed under these readings. Most cannot arise in the reference 
 | 15 | Who acts first if an AI faction is listed first | Its phase plays before the first script action | The person's faction always starts |
 | 16 | A unit placed on a wall or off the map by `setup` | It can stay or step onto open ground, and gets that tile's bonuses, or none off the map | Refuse the script |
 | 17 | Seeds too large for JavaScript to hold exactly (beyond 2^53 − 1) | Refused. Rounding one would silently change the dice. Other stacks may accept them. | Keep the seed as text |
+
+## Session 2: editor, validation and saving
+
+| | |
+| --- | --- |
+| Tool and model | Claude Code, claude-opus-5-5 |
+| Started | 2026-12-12 22:25 (UTC-8) |
+| Finished | 2026-12-12 22:47 (UTC-8) |
+| Active time | About 22 minutes. No usage limit was reached, so there were no stops or restarts. |
+| Human help | None |
+
+**State:** complete. The next session is the player app. `src/play/options.ts`, `BoardView.tsx` and `board.ts` are ready to share with it.
+
+**To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.
+
+### Results
+
+| Check | Windows 11 | Linux (Ubuntu under WSL, fresh clone) |
+| --- | --- | --- |
+| `npm run check` | Passed in about 2 seconds | Passed |
+| Rule, pack and editing tests | 69 of 69 | 68 of 68, before the last test was added |
+| Expected logs | 18 of 18 | 18 of 18 |
+| Interface tests | 9 of 9 | 9 of 9 |
+
+The interface tests use real clicks and typing in the built editor.
+
+| Acceptance | Result |
+| --- | --- |
+| E1 | Passed. Each edit was undone and redone with buttons, and all of them again with the keyboard, checking the saved file each time. |
+| E2 | Passed. The files saved before launch and after return are identical. |
+| E3 | Passed, including closing the program and starting it again. |
+| E4 | Passed for all 14 files. The 7 that open were saved unchanged, then fixed in the editor, which allowed play again. |
+| A7, preview | `FULL_win_from_start` was played by clicking. Its saved log matches the headless runner's, which matches the expected one. The other 17 scripts were not clicked through, because most need a `setup` the preview does not offer. They passed in the headless runner, which uses the same simulation. |
+| L1, preview | The same battle gave the same log in all three skins. The missing image showed a placeholder and a message. |
+
+Screenshots of each state were inspected, at 1280 by 800 and, for one large map, at 1000 by 640.
+
+To test the tests, 25 bugs were planted in validation, editing and menus. The tests caught 21. One of the rest changes nothing in practice, and tests were added for the other three.
+
+### Not tested
+
+- The operating system's own file and question dialogs. The tests replace them with fixed answers.
+- Native Linux outside WSL, and macOS.
+- Touch, a gamepad and screen readers.
+- An installed or packaged copy. The editor runs from this folder only.
+- Files changed by another program while open in the editor. Saving writes over them without a warning.
+
+### Failed attempts and defects
+
+- One command that created most of the interface files was too long for Windows and did nothing. The files were written again separately.
+- Three interface tests failed at first because of mistakes in the tests.
+- Defects found in screenshots or while testing, all fixed:
+  - Messages pushed the map down, so a click could land on the wrong tile. They now float.
+  - Clear pixels in the wall and fort images showed the dark window behind. They now show white, as in the supplied preview image.
+  - Team rings were too small, and the health bar covered them.
+  - Units that had acted were see-through, and the objective border hid the health bar.
+- The runner now refuses any pack that cannot open. In session 1 it checked only the version.
+
+### Guesses
+
+None of these is settled by the supplied broken packs or the specification.
+
+| # | Unclear | Assumed | Could also mean |
+| --- | --- | --- | --- |
+| 1 | `format_version` missing, or the text `"1"` | `unknown_version`, since it is not 1 | `missing_field` or `wrong_type` |
+| 2 | Which problem is first when a file has several | The order of the table: version, fields, grid, names, then duplicate IDs. Within an object, unknown fields, then missing or wrong ones in the reference battle's order. | Order of appearance in the file |
+| 3 | Location of an undefined grid symbol | Its row, such as `/grid/4` | Row and column, such as `/grid/4/3` |
+| 4 | Location when every row is empty, or there are no rows | `/grid/0`, and `/grid` | `/grid` for both |
+| 5 | Which row is at fault when lengths differ | The first that differs from row 0 | The first that differs from the most common length |
+| 6 | A tile or range with the wrong number of entries | `wrong_type` at the list | `missing_field` or `unknown_field` |
+| 7 | A rule type that is not listed | `unknown_reference` at its `type`, and its other fields are not checked | `unknown_field` for those fields |
+| 8 | An objectives entry for an alliance no faction has | `unknown_reference` at that entry | Ignore it |
+| 9 | Whole numbers that make no sense, such as 0 or negative health | The file opens, because no code covers this. The editor will not let you type one. | `wrong_type` |
+| 10 | `6.0` in a file | Accepted and saved as `6`. JavaScript cannot tell them apart. | `wrong_type` |
+| 11 | Numbers beyond 2^53 − 1 | `wrong_type`. Accepting one would silently change it on saving. | Accept |
+| 12 | Grid symbols outside the basic character range, such as emoji | Refused, because JavaScript counts each as two characters | Accept |
+| 13 | The same key written twice in one object | The last one wins, as JavaScript reads it | Refuse the file |
+| 14 | Code and location for a file that is not JSON | `invalid_json` at an empty location | Any message |
+| 15 | A person's alliance with no objectives entry at all | `missing_objective` at `/objectives/<alliance>/victory`, though nothing is there yet | Point to `/objectives` |
+| 16 | Which alliances `no_eligible_unit` covers | Only a person's. It appears once for each seize rule, and any unit in the alliance counts, even one the AI controls. | Every alliance with a seize rule |
+| 17 | Units that share a tile off the map or on a wall | Both problems are reported | Only the first |
+| 18 | A pack with no person's faction | It opens with no problem listed, and Play shows a message instead of starting | Refuse it, or add a code |
+| 19 | Placing or dragging a unit onto another, or onto a wall | Allowed, and shown as a problem to fix | Prevent it |
+| 20 | Removing a unit that a rule protects | Allowed, and shown as a problem to fix | Prevent it, or remove the rule too |
+| 21 | Whether "edit properties" includes IDs | No. IDs are shown but fixed, so references cannot break. | Allow it and update every reference |
+| 22 | Whether an edit may be launched before it is saved | Yes. The preview plays what is on screen. | Save first |
+| 23 | What lies under clear pixels in terrain images | White, as in the supplied preview image | Plain terrain |
