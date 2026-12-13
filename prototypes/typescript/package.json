@@ -1,0 +1,24 @@
+{
+  "name": "prometheus-typescript",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript, React and PixiJS prototype of the Prometheus reference battle",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "node scripts/check.ts",
+    "typecheck": "tsc -p tsconfig.json && tsc -p src/simulation/tsconfig.json",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "battle": "node src/runner/main.ts"
+  },
+  "dependencies": {
+    "@noble/hashes": "2.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}
