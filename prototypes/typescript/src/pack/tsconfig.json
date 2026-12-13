@@ -1,0 +1,6 @@
+{
+  // No Node or browser types, for the same reason as the simulation.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": [".", "../editing", "../play", "../skin"]
+}

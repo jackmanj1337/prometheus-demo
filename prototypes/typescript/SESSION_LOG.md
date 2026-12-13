@@ -64,3 +64,11 @@ No expected log failed under these readings. Most cannot arise in the reference 
 | 15 | Who acts first if an AI faction is listed first | Its phase plays before the first script action | The person's faction always starts |
 | 16 | A unit placed on a wall or off the map by `setup` | It can stay or step onto open ground, and gets that tile's bonuses, or none off the map | Refuse the script |
 | 17 | Seeds too large for JavaScript to hold exactly (beyond 2^53 − 1) | Refused. Rounding one would silently change the dice. Other stacks may accept them. | Keep the seed as text |
+
+## Session 2: editor, validation and saving
+
+Started 2026-12-12 22:25 (UTC-8). In progress.
+
+- **Works:** pack validation, the validation command, and the editing, undo and preview logic with tests.
+- **Next:** the Electron, React and PixiJS interface in `src/desktop` and `src/interface`, then interface tests.
+- **To resume:** read this log and `git status`, then run `npm ci` and `npm run check` in `prototypes/typescript`.
