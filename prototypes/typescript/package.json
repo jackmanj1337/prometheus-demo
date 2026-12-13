@@ -17,7 +17,7 @@
     "build": "node scripts/build.ts",
     "editor": "node scripts/build.ts && electron .",
     "player": "node scripts/build.ts && electron out/app/player.mjs",
-    "test:interface": "node scripts/build.ts && node --test \"tests/interface/*.test.ts\""
+    "test:interface": "node scripts/build.ts && node --test --test-concurrency=1 \"tests/interface/*.test.ts\""
   },
   "dependencies": {
     "@noble/hashes": "2.5.0",
