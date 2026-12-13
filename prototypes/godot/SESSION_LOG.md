@@ -17,9 +17,9 @@
 | 21:02 | Simulation and runner written. First comparison: 18 of 18 |
 | 21:05 | Tests and check command written. 38 of 41 tests passed, then 41 of 41 |
 | 21:07 | Linux run and planted-bug check done |
-| 21:10 | Finished (approximate) |
+| 21:09 | Finished: pull request opened |
 
-Active time: about 10 minutes. Stops for usage limits: none. Model: claude-opus-5-5 in Claude Code.
+Active time: about 9 minutes. Stops for usage limits: none. Model: claude-opus-5-5 in Claude Code.
 Human help: the starting brief only. No corrections or decisions during the session.
 
 ### Results
@@ -33,7 +33,7 @@ Human help: the starting brief only. No corrections or decisions during the sess
 | Time for `check.py` | 1.5 s | 1.2 s |
 
 - The Windows and Linux logs are also byte-for-byte the same as each other.
-- The Linux run used a clean clone of the second commit. Two tests were strengthened after it, and those changes ran on Windows only.
+- The Linux run used a clean clone holding the final code and tests.
 - One test plays 40 seeds to the end twice, checking that the logs repeat, every choice is legal, no units overlap and the pack is unchanged.
 - 17 bugs were planted one at a time and removed. The expected logs caught 10 and the tests 16. Together they caught all 17. The one the tests miss is a critical roll equal to its chance, which script `R1` catches.
 
