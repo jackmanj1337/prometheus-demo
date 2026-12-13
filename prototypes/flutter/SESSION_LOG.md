@@ -2,7 +2,7 @@
 
 **Resume with:** read this file and `git status`, then run `python prototypes/flutter/check.py --dart <path to dart>`.
 
-**Next:** finish session 3. The shared `play/` package and the player app's pages are written. The player's own tests, screenshots at both sizes, README and pull request remain.
+**Next:** session 4, the browser build. Suggested starting points: `play/lib/play.dart` already swaps the controller reader by platform, so a browser one can join it. `play/lib/src/files.dart`, the file dialog and `start_page.dart` use the computer's files and need a browser version.
 
 ## Session 1: battle rules without graphics
 
@@ -172,3 +172,96 @@ None of these affects the supplied broken packs or logs, so passing them does no
 | | |
 | --- | --- |
 | Start | 2026-12-13 20:41 UTC |
+| Finish | FINISH UTC, at the pull request |
+| Active time | ACTIVE by the machine's clock |
+| Stops and restarts | None |
+| Human help | None after the brief |
+| Tool and model | Claude Code, claude-opus-5-5 |
+| Versions | Flutter 3.50.3, Dart 3.14.3 |
+
+### What works
+
+- The player app: open a pack, choose a seed, skin and optional test setup, play, and save the log.
+- Reachable tiles, attackable units, a forecast before every attack, undo of a move, menus that hold only legal actions, and results shown on the map and in words.
+- Enemy actions play one at a time: the unit walks its route, then each strike is shown. They can be sped up or skipped.
+- Mouse, touch, controller and keyboard, all through the same session, so they can be mixed at any time.
+- The editor's preview is now the same battle view. Its old session and page were removed.
+
+### Evidence
+
+Input below is simulated. No real touch screen or controller was used.
+
+| Check | Windows 11 | Ubuntu under WSL |
+| --- | --- | --- |
+| `tools/demo.py compare`, headless runner | 18 of 18 logs match | LINUX |
+| `tools/demo.py compare`, logs saved in the player app | 16 of 16 match | LINUX |
+| Rule and validation tests | 79 pass | LINUX |
+| Board and skin tests | 5 pass | LINUX |
+| Battle session and controller tests | 13 pass | LINUX |
+| Editor tests, without a window | 34 pass | LINUX |
+| Player tests, without a window | 35 pass | LINUX |
+| Tour of the editor's real window | 2 pass | Not run |
+| Tour of the player's real window | 2 pass | Not run |
+
+The editor has three fewer tests than before because the preview's session tests moved to `play/`.
+
+| ID | How it was checked in the player app |
+| --- | --- |
+| A1, A3 to A6 | A test chooses the script's setup on the start page, plays it with the mouse and saves the log, which matches the frozen one. |
+| A2 | The same for the Captain. With Blade on the objective, the menu holds only Wait and Undo move. |
+| A7 | 16 of the 18 scripts are played and saved this way. The other two, `A2_ineligible_rejected` and `R8_rejections`, need illegal commands, which the app never offers. Tests check that instead. |
+| A8 | `FULL_win_from_start` is played from the start page to the saved log. Before each attack the forecast is opened and the move undone. The log matches. |
+| U2, simulated | A8 is repeated by mouse alone, touch alone, controller alone and all three in turn, at both sizes. All eight logs are identical. |
+| L1 | A8 is repeated under the alternate and missing-image skins with the same log. The missing image shows a placeholder and a message. |
+| U1 | The tour stops at 25 points at each size in the real app with its real fonts. It checks that all text is inside the window and at least 12 pixels high, that nothing needed has to be scrolled to, and that tiles are at least 40 pixels wide. The pictures were then inspected, with closer attention to the small size. |
+
+- Menus were also compared with the rules for every unit on every tile it can reach on turn 1.
+- The tour sets the size inside the app at a display scale of 100%. The release build was also started and its window really resized to both sizes at 125%, but only its start page was photographed there.
+- The whole check takes about 85 seconds on Windows, over the ten-second target. `--rules-only` covers the rules alone.
+
+### Failed attempts and defects
+
+- Found in pictures and fixed: the map shrank to a tiny square behind "Enemy phase" and "Victory". The automatic checks had passed, so they now check the map's size too.
+- Found by the controller test and fixed: moving up from Start battle jumped over the seed button. Flutter prefers whatever is straight above, so the app now moves one row at a time.
+- Found in pictures and fixed: reachable tiles looked green, sprites hid most of some team rings, and the End turn button floated in the middle of the panel. Health numbers now sit on the team's colour.
+- Found by the tour and fixed: after Wait, the Skip button flashed for a moment.
+- Some tests were wrong and were corrected: one assumed Skip was still there, one reused loaded text between tests and hung, and one did not draw a frame before pressing. The last of these was committed failing in `180fce0` and fixed in `6c1ff8e`.
+- Two shell commands failed because they were too long or ran in the wrong folder. Nothing was lost.
+
+### Not tested
+
+- **Real touch screens and real controllers.** Windows was asked for controllers and answered without error, but none was used in a test. The button numbers come from documentation.
+- Controllers on Linux. Only the decoding of their events was tested.
+- Either app's window on Linux. Only the tests ran there.
+- A person playing a battle. Every run was automated.
+- Typing with an on-screen keyboard. The seed has its own digit buttons, and a log can be saved under the suggested name.
+- Maps much larger than 8 by 8. The map shrinks to fit and cannot be zoomed or moved, so tiles would become too small to touch.
+- Opening a skin file from disk through the interface, and screen readers.
+
+### Known limits
+
+- Only controllers that Windows treats as Xbox controllers work there. Flutter plugins that support more need Windows Developer Mode, a system setting.
+- Button names are not shown on screen. The README lists them.
+- At 844 by 390 the pixel art is scaled by an uneven amount, because the next whole size down makes tiles 32 pixels wide.
+- A unit moves from tile to tile without sliding and always faces forward.
+- Leaving a battle does not ask first. Nothing is saved except the log.
+
+### Guesses
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| How a tester reaches the starting states of A1 to A5 in the player app | The start page can load one script's seed and setup | Only automated tests apply setups |
+| Whether a saved log from a test setup should say so | No. It has the shared form and is named after the script. | Record the setup in the log |
+| "By hand" in A8 during an automated session | Simulated input through the real interface, with a person's run still to do | Only a person can meet it |
+| "Undo a move before each attack" | Open the forecast, go back, undo the move, then move and attack again | Undo first, then open the forecast |
+| Whether pressing a target attacks at once | It only opens the forecast. Attack must be confirmed. | A second press on the target attacks |
+| Attackable targets before a tile is chosen | Every enemy in reach after some move is red. After the move, only those in range. | Only those in range after moving |
+| Ending a turn | Only when the player says so, with a question if units can still act | End by itself when every unit has acted |
+| Choosing a tile for a unit that stays put | Press its own tile | Offer actions at once on selection |
+| 844 by 390 | Layout size at a scale of 1. A real phone has more pixels for the same layout. | Physical pixels |
+| "Read without zooming" | Text of at least 12 pixels and tiles of at least 40 | A stricter size |
+| A pack with problems that block play | The player app refuses it, lists the problems and keeps the previous pack | Open it and only block Start |
+| Whether the player app may include a pack | Yes, an exact copy of the reference battle, so it starts without a file | Always ask for a file |
+| "Switching during a battle" | At any moment, even halfway through one unit's action | Only between actions |
+| "The turn" in U1 | Turn number, last turn and whose phase it is | The number alone |
+| How long results stay | About one second each, with a fast setting and Skip | Wait for a press after each |
