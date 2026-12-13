@@ -221,31 +221,31 @@ abstract class PointerHands extends Hands {
 
   Future<void> press(Point<double> at);
 
-  Future<void> _pressMiddle(Shown shown) => press(
-    Point(
-      shown.at.left + shown.at.width / 2,
-      shown.at.top + shown.at.height / 2,
-    ),
-  );
-
-  @override
-  Future<void> tile(Tile tile) async {
-    final shown = await waitFor('tile $tile', () => app.findTile(tile));
-    await _pressMiddle(shown);
-  }
-
-  @override
-  Future<void> button(String label) async {
-    // A dialog that is still growing would make the press miss.
+  /// Presses what [find] finds once it stands still. A page or dialog that is
+  /// still arriving would make the press miss.
+  Future<void> _pressStill(String what, Future<Shown?> Function() find) async {
     Rectangle<double>? last;
-    final shown = await waitFor('"$label" to stand still', () async {
-      final found = await app.find(label);
+    final shown = await waitFor('$what to stand still', () async {
+      final found = await find();
       final isStill = found != null && found.at == last;
       last = found?.at;
       return isStill ? found : null;
     });
-    await _pressMiddle(shown);
+    await press(
+      Point(
+        shown.at.left + shown.at.width / 2,
+        shown.at.top + shown.at.height / 2,
+      ),
+    );
   }
+
+  @override
+  Future<void> tile(Tile tile) =>
+      _pressStill('tile $tile', () => app.findTile(tile));
+
+  @override
+  Future<void> button(String label) =>
+      _pressStill('"$label"', () => app.find(label));
 }
 
 final class MouseHands extends PointerHands {
