@@ -90,12 +90,23 @@ final class Battle {
   }) : units = _startingUnits(pack, setup),
        _dice = Dice(seed),
        _turn = setup.turn {
-    if (!pack.factions.any((f) => f.controller == Controller.person)) {
-      throw const FormatException('A battle needs a person-controlled faction');
-    }
+    final refusal = refusalFor(pack);
+    if (refusal != null) throw FormatException(refusal);
     _events.add(BattleStarted(seed, _turn));
     _startPhase();
     _runAiPhases();
+  }
+
+  /// Why [pack] cannot start a battle, or null. Validation has no code for
+  /// these, but starting anyway could run for ever.
+  static String? refusalFor(Pack pack) {
+    if (!pack.factions.any((f) => f.controller == Controller.person)) {
+      return 'A battle needs a person-controlled faction.';
+    }
+    if (pack.terrain.values.any((terrain) => (terrain.cost ?? 0) < 0)) {
+      return 'Terrain cannot have a negative cost.';
+    }
+    return null;
   }
 
   final Pack pack;

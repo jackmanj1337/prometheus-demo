@@ -1,0 +1,23 @@
+name: prometheus_board
+description: Draws a battle map with a skin. Shared by the editor and player app.
+publish_to: none
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  prometheus_battle:
+    path: ../battle
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/art/
+    - assets/art/terrain/
+    - assets/art/units/
