@@ -158,9 +158,76 @@ None of these is settled by the supplied broken packs or the specification.
 | --- | --- |
 | Tool and model | Claude Code, claude-opus-5-5 |
 | Started | 2026-12-12 23:02 (UTC-8) |
-| Stops and restarts | Stopped about 23:06, restarted 2026-12-13 01:30 |
+| Stopped and restarted | Stopped about 23:06, restarted 2026-12-13 01:30. Files already written were kept. |
+| Finished | 2026-12-13 01:57 (UTC-8) |
+| Active time | About 31 minutes |
 | Human help | None, apart from being told to continue |
 
-**State:** in progress. The player app runs and its interface tests pass. Next: check the screenshots, then the README, Linux and the pull request.
+**State:** complete. The next session is the browser build. The player app asks the desktop only for what `src/desktop/host.ts` lists, so a browser version needs its own copy of those calls.
 
 **To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.
+
+### Results
+
+| Check | Windows 11 | Linux (Ubuntu under WSL, three fresh clones) |
+| --- | --- | --- |
+| `npm run check` | Passed | Passed |
+| Rule, pack, editing and play tests | 86 of 86 | 86 of 86 |
+| Expected logs | 18 of 18 | 18 of 18 |
+| Interface tests | 22 of 22 | 22 of 22 |
+
+All input below was simulated. The tests start the built app and send it mouse, touch and key events. The controller is a stand-in for the browser's list of gamepads.
+
+| Acceptance | Result in the player app |
+| --- | --- |
+| A1 to A7 | Passed. All 18 scripts were played with mouse clicks, using "Start from" for their starting states. The saved logs match `expected/`. The six refused actions in `A2_ineligible_rejected` and `R8_rejections` are never offered, so `rejected` is empty in those two. |
+| A2, menu | Passed. Blade on the objective is offered only Wait. The Captain is offered Seize. |
+| A6 | Passed at normal speed, without skipping |
+| A8 | Passed with mouse, touch and controller. Before each attack the forecast was opened and the move cancelled. |
+| L1 | Passed. Both skins were chosen during a battle, with the same log. |
+| U1 | Passed at both sizes. A test looks for anything cut off, and screenshots were inspected by eye. |
+| U2 | Simulated only. Each device won the whole battle alone, and a fourth run changed device after every action. |
+
+To test the tests, 22 bugs were planted in `src/play/`. The tests caught 16. Tests were added for the other six, and all 22 are now caught.
+
+### Not tested
+
+- **A real touch screen or controller.** Feel, button layout on other controllers, and comfort are unknown.
+- A person playing `FULL_win_from_start` by hand, as A8 words it.
+- Native Linux outside WSL, and macOS.
+- Screen readers, and the system's own file windows.
+- The upright phone layout. It has styles but nobody has looked at it.
+
+### Failed attempts and defects
+
+- The first command after installing lost access to Node, so one edit was missing after the restart. It was made again.
+- One command that created most of the interface was too long for Windows and did nothing. The files were written separately.
+- At first the touch and controller tests skipped the enemy phase with the mouse. They now use only their own device.
+- Defects found in screenshots or tests, all fixed:
+  - At 844 by 390 the menu was too tall, so Leave battle was cut off.
+  - The objective hid a unit's team ring at that size. The health number now also has the team's colour.
+  - Damage labels covered the target's health, and faded in too slowly to read at once.
+  - A controller press while the app was loading highlighted the seed instead of Play. The app now appears once it has loaded.
+- On two fresh Linux clones several interface tests failed at once. Both test files were probably downloading Electron together, but this could not be reproduced separately. The files now run one at a time, and three fresh clones passed.
+
+### Known limits
+
+- A controller cannot open or save files, because the system's own window does that. It can finish a battle.
+- Leaving or restarting a battle does not ask first, and its log is lost unless saved.
+
+### Guesses
+
+| # | Unclear | Assumed | Could also mean |
+| --- | --- | --- | --- |
+| 1 | How a tester reaches the starting states of A1 to A5 in the player app | The start screen lists those in `action-scripts.json`, and can open another file | Separate packs, or the headless runner only |
+| 2 | Whether choosing one sets the seed | Yes, to the script's seed, which can then be changed | Keep the seed already typed |
+| 3 | Whether a phase ends by itself once every unit has acted | No. The player ends it, and is asked first if units can still act. | End it automatically |
+| 4 | What "undo a move" restores | The unit returns and stays selected. Nothing is recorded. | Also deselect it |
+| 5 | Whether the forecast includes follow-ups and the counter | Yes, with the order of strikes, and "No counter" when out of reach | First strike only |
+| 6 | Which targets to mark before a unit moves | Every enemy it could attack from any tile it can reach | Only those in range now |
+| 7 | Whether events may be skipped or sped up | Yes. The log is the same. | Always show them in full |
+| 8 | What to save during playback | The whole log so far, including events not shown yet | Only what has been shown |
+| 9 | What a pack that blocks play does in the player app | It opens, lists its problems, and Play is disabled | Refuse to open it |
+| 10 | "By hand" in A8 | Simulated input through the real interface, as the brief asks | Only a person counts |
+| 11 | Whether "touch alone" and "controller alone" include opening a pack and saving a log | No, only starting and finishing a battle | Every function of the app |
+| 12 | Sizes 1280 by 800 and 844 by 390 | The area inside the window, without its frame | The whole window |
