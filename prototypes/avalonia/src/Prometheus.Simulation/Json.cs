@@ -31,6 +31,11 @@ public static class Json
         return Encoding.UTF8.GetString(stream.ToArray()) + "\n";
     }
 
+    public static string Write(KeptBattle battle) => JsonSerializer.Serialize(battle, JsonTypes.Default.KeptBattle);
+
+    /// <exception cref="JsonException">The text is not a kept battle.</exception>
+    public static KeptBattle ReadKeptBattle(string json) => Read(json, JsonTypes.Default.KeptBattle);
+
     public static string Write(PackReport report) => JsonSerializer.Serialize(report, JsonTypes.Default.PackReport) + "\n";
 
     /// <summary>How a type is written in a pack: its fields, entries or kinds.</summary>
@@ -60,6 +65,7 @@ public static class Json
 [JsonSerializable(typeof(Pack))]
 [JsonSerializable(typeof(IReadOnlyList<Script>))]
 [JsonSerializable(typeof(BattleLog))]
+[JsonSerializable(typeof(KeptBattle))]
 [JsonSerializable(typeof(PackReport))]
 internal sealed partial class JsonTypes : JsonSerializerContext;
 

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Prometheus.Presentation;
@@ -26,6 +27,7 @@ public sealed class PlayerView : UserControl
         Seed = platform.Seed;
         PickPack = PickFile;
         _padClock.Tick += (_, _) => ReadPad();
+        Kept = LoadKept();
         ShowStart();
         if (platform.Pack is var (name, text)) Open(name, text);
     }
@@ -35,6 +37,9 @@ public sealed class PlayerView : UserControl
     public long Seed { get; private set; }
     /// <summary>A test start, or null for the pack's own.</summary>
     public Script? From { get; set; }
+
+    /// <summary>The battle that can be continued.</summary>
+    public KeptBattle? Kept { get; private set; }
 
     public string SkinName => SuppliedContent.Skins[_skin].Name;
     public string SkinNote => string.Join("\n", Skin.Missing(Check.Pack!));
@@ -96,14 +101,66 @@ public sealed class PlayerView : UserControl
             StartScreen?.Show("This test start needs a unit that the pack does not have.");
             return;
         }
+        Show(battle);
+    }
+
+    /// <summary>Go on from the last committed action of the kept battle.</summary>
+    public void Continue()
+    {
+        if (Kept is not { } kept) return;
+        BattleView battle;
+        try
+        {
+            battle = new BattleView(kept.Pack, kept.Seed, kept.Setup, kept.Actions);
+        }
+        catch (Exception) // Whatever is wrong with it, a new battle can still be played.
+        {
+            Kept = null;
+            StartScreen?.Show("The kept battle could not be continued.");
+            return;
+        }
+        (Check, From, Seed) = (new PackCheck(kept.Pack, []), null, kept.Seed);
+        Show(battle);
+    }
+
+    private void Show(BattleView battle)
+    {
         (battle.Skin, battle.Note) = (Skin, SkinNote);
         battle.MenuEntries =
         [
             new MenuEntry(() => $"Skin: {SkinName}", NextSkin),
             new MenuEntry(() => "New battle", () => battle.Leave("Leave this battle?", "Leave", ShowStart)),
         ];
+        battle.Committed += () => Keep(battle);
         battle.SaveLog += async log => battle.Tell(await SaveAsync(battle.Session.Seed, log));
         Switch(battle);
+    }
+
+    private KeptBattle? LoadKept()
+    {
+        try
+        {
+            return _platform.LoadBattle() is { } text ? Json.ReadKeptBattle(text) : null;
+        }
+        catch (Exception)
+        {
+            return null; // Unreadable or out of reach. A new battle can still be played.
+        }
+    }
+
+    private void Keep(BattleView battle)
+    {
+        if (_platform.KeepBattle is not { } keep) return;
+        var session = battle.Session;
+        Kept = new KeptBattle(session.Pack, session.Seed, [.. session.Actions], session.Setup);
+        try
+        {
+            keep(Json.Write(Kept));
+        }
+        catch (Exception problem)
+        {
+            battle.Tell($"This battle could not be kept for later. {problem.Message}");
+        }
     }
 
     private void ShowStart() => Switch(new StartView(this));
@@ -147,6 +204,8 @@ public sealed class PlayerView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        // Shows beside a phone's notch, where the app puts nothing.
+        if (TopLevel.GetTopLevel(this) is { } top) top.Background = new SolidColorBrush(Color.Parse("#1B1F24"));
         _padClock.Start();
     }
 

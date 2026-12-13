@@ -2,36 +2,24 @@
 
 Run `python prototypes/avalonia/check.py` from any folder. The .NET SDK comes from
 DOTNET_ROOT when that is set, and from PATH otherwise.
+
+Add --browser to also build the browser player and play every script in a real Chrome or Edge, which takes
+about four minutes more. That needs the wasm-tools workload.
 """
+import argparse
 import json
 import os
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+from build import build_web
+from dotnet_tools import HERE, find_dotnet, run
+
 ROOT = HERE.parent.parent
 KIT = ROOT / "milestone-0"
 OUT = HERE / "out" / "check"
 RUNNER = HERE / "src/Prometheus.Runner/bin/Release/net10.0/Prometheus.Runner.dll"
-
-
-def find_dotnet():
-    root = os.environ.get("DOTNET_ROOT")
-    if root:
-        path = shutil.which("dotnet", path=root)
-        if not path:
-            sys.exit(f"DOTNET_ROOT is set to {root}, but dotnet is not there.")
-        return path
-    return shutil.which("dotnet") or sys.exit("Install the .NET 10 SDK, or set DOTNET_ROOT to its folder.")
-
-
-def run(title, *command):
-    print(f"\n== {title}", flush=True)
-    code = subprocess.run([str(part) for part in command], cwd=HERE).returncode
-    if code:
-        sys.exit(f"\nFAILED: {title} (exit code {code})")
 
 
 def check_broken_packs(dotnet):
@@ -47,14 +35,14 @@ def check_broken_packs(dotnet):
     print(f"{len(expected)} broken packs give the expected code and location. The reference pack has no problems.")
 
 
-def check_app_logs(folder):
-    """Compare what the player app saved, after playing through its window, with the shared answers.
+def check_app_logs(title, folder, played=True):
+    """Compare logs with the shared answers.
 
-    The two scripts that expect a rejection are not here, because the app never offers an illegal action.
+    Two scripts expect a rejection. They cannot be played, because the app never offers an illegal action.
     """
-    print("\n== Logs saved by the player app", flush=True)
+    print(f"\n== {title}", flush=True)
     expected = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (KIT / "expected").glob("*.json")}
-    expected = {name: log for name, log in expected.items() if not log["rejected"]}
+    expected = {name: log for name, log in expected.items() if not (played and log["rejected"])}
     saved = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
     wrong = sorted(name for name in expected.keys() | saved.keys() if expected.get(name) != saved.get(name))
     if wrong:
@@ -62,14 +50,27 @@ def check_app_logs(folder):
     print(f"{len(saved)} of {len(expected)} match.")
 
 
+def check_browser(dotnet):
+    build_web(dotnet)
+    logs = OUT / "browser"
+    os.environ["PROMETHEUS_BROWSER_LOGS"] = str(logs)
+    os.environ.setdefault("PROMETHEUS_PYTHON", sys.executable)
+    run("Browser tests", dotnet, "test", "tests/Prometheus.Browser.Tests", "-c", "Release", "--nologo", "-v", "quiet")
+    check_app_logs("Logs downloaded after playing by touch in the browser", logs / "played")
+    check_app_logs("Logs from the rules in the browser", logs / "rules", played=False)
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--browser", action="store_true")
+    browser = parser.parse_args().browser
     dotnet = find_dotnet()
     demo = ROOT / "tools/demo.py"
     run("Shared files", sys.executable, demo, "setup")
     shutil.rmtree(OUT, ignore_errors=True)
     os.environ["PROMETHEUS_APP_LOGS"] = str(OUT / "app")
     run("Rule, editor and player tests", dotnet, "test", "Prometheus.slnx", "-c", "Release", "--nologo", "-v", "quiet")
-    check_app_logs(OUT / "app")
+    check_app_logs("Logs saved by the player app", OUT / "app")
 
     check_broken_packs(dotnet)
     for name in ("first", "second"):
@@ -83,6 +84,8 @@ def main():
     if changed:
         sys.exit(f"FAILED: the second run differs in {', '.join(changed)}")
     print(f"Both runs wrote the same {len(first)} files, byte for byte.")
+    if browser:
+        check_browser(dotnet)
     print("\nAll checks passed.")
 
 

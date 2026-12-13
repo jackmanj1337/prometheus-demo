@@ -18,6 +18,7 @@ public sealed partial class StartView : CommandPage
         _player = player;
         InitializeComponent();
         StartButton.Click += (_, _) => Start();
+        ContinueButton.Click += (_, _) => player.Continue();
         OpenButton.Click += async (_, _) => await player.OpenAsync();
         FromButton.Click += (_, _) => ShowStarts(true);
         SkinButton.Click += (_, _) => { player.NextSkin(); Show(); };
@@ -51,6 +52,7 @@ public sealed partial class StartView : CommandPage
             : "This pack cannot be played until these are fixed in the editor:\n"
               + string.Join("\n", check.Problems.Select(p => $"{p.At}: {p.Explain()}"));
         StartButton.IsEnabled = check.CanPlay;
+        ContinueButton.IsVisible = _player.Kept is not null;
         FromButton.Content = $"Start from: {_player.From?.Id ?? "the beginning"}";
         SkinButton.Content = $"Skin: {_player.SkinName}";
         Message.Text = string.Join("\n", new[] { message, _player.SkinNote }.Where(text => text.Length > 0));

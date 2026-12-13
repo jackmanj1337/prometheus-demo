@@ -239,3 +239,84 @@ No shared file settles these. "Could also mean" is the other reading.
 | "Read without zooming" | No word smaller than 12 units, except that map health is about 12 high at 844 by 390. Pressable things are at least 44. | A stated text size |
 | Which skins the player app offers | The three supplied ones. The editor can load others. | Load any skin file |
 | What the editor preview should reuse | All of the battle screen. The editor adds the seed box and its own skin list. | Only the board or forecast |
+
+## Session 4: browser version and acceptance
+
+| | |
+| --- | --- |
+| Started | 2026-12-13 09:49 (UTC-8) |
+| Finished | 2026-12-13 11:15 (UTC-8) |
+| Active time | About 85 minutes. No limits reached, so no stops or restarts. |
+| Human help | None after the brief |
+
+**State:** finished, and building stops here. Session 5 is for maintenance. [ACCEPTANCE.md](ACCEPTANCE.md) has every result, measurement and unfinished point.
+
+**Resume:** read this file and `git status`, then run `python prototypes/avalonia/check.py --browser` from the repository folder.
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| Rule, editor and player tests, Windows 11 | 116, 52 and 80 pass |
+| `check.py` on Linux | Passes in Ubuntu 26.04 under WSL 2, from a new clone with its own .NET SDK. This is the first time the whole check has run there. |
+| Browser tests in Edge 159 | 14 of 14, once without a visible window and once with one. The visible run also covers a real 125% display scale. |
+| Logs from the browser | 16 of 16 played by touch, and 18 of 18 from the rules in the page |
+| Offline in Edge | Half a battle, then the browser closed and the server stopped, then the rest. The log matches. |
+| Packaged Windows player | Used through its real window. Its saved log equals the expected `A6_enemy_approach`. |
+| Packaged Linux apps | Both open their windows |
+
+### Not tested
+
+- An iPhone, Safari, Firefox and Chrome. Only Edge was installed.
+- A real touch screen, a real gamepad, and a person using either app.
+- The system's file dialogs, in any version.
+- Linux outside WSL, and what its windows look like. macOS.
+- The browser page on a real web host.
+
+### Failed attempts
+
+- One shell command to create the browser tests was too long for Windows, as in every earlier session.
+- The first browser tests failed in ten of twelve cases, all because of the tests. They pressed buttons one frame before those were drawn, took the mouse arriving for a press, and used an imitation of a phone's screen scale that Edge gets wrong.
+- With a visible window, four browser tests then failed, because this display runs at 125% and the tests imitated 100%. The browser now gets a fixed real scale, and a new test uses a real 125%.
+- The first script to time the packages did not quote a path with spaces, and ran for five minutes doing nothing.
+- The first desktop packages were 119 MB and carried 105 MB of debugging files. Trimming unused code brought the zip to 35 MB.
+
+### Defects found
+
+All are fixed, except where stated.
+
+- By looking at screenshots: on a phone held upright, the start screen cut off the words on some buttons. It now uses one column there.
+- By looking at screenshots: the strips beside a phone's notch were black. They now match the app.
+- By using the real window through Windows accessibility: once the editor's preview opened, a screen reader could read nothing in the window. The battle screen took the focus while it was still being attached. It now waits. The tests without a screen cannot see this, because Windows adds a layer of its own. One of twelve packaged runs still failed, while the computer was busy, and the cause is not known.
+- In the tests: the offline test failed once with a timeout and then passed eight times. The likely reason is waiting for a frame that a hidden page never draws. That wait now has a limit, and it has not failed since.
+
+### Suggested CI changes
+
+Not made, as the brief asks.
+
+- On Windows and Ubuntu, install the .NET 10 SDK and run `python prototypes/avalonia/check.py`.
+- On one of them, also run `dotnet workload install wasm-tools` and then `check.py --browser`. GitHub's runners already have Chrome.
+- If that is too slow for every push, run only `dotnet test tests/Prometheus.Simulation.Tests -c Release` there, and the rest on pull requests.
+
+### Side effects outside the repository
+
+The .NET SDK for Linux was unpacked into the ignored `out/` folder. On its first run it made a development certificate in the Ubuntu account, as it always does. Nothing was installed or trusted system-wide.
+
+### Guesses
+
+No shared file settles these. "Could also mean" is the other reading.
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| "Matches the expected logs" in U4, when two scripts need illegal actions | 16 are played through the page. All 18 are also run by the rules inside the page, without its menus. | Only logs saved through the interface count, or the app needs a script mode |
+| "Real Chrome or Edge" | The installed Edge, controlled by a program, both with a visible window and without one | A browser used by a person |
+| What "keep a save" in U5 means | The current battle, kept after every committed action and continued by repeating those actions | Saving on request, several saves, or only finished logs |
+| What happens to an unfinished move when the app closes | It is forgotten, since it was never committed | Keep the selection too |
+| When a kept battle is replaced | At the first action of the next battle, not when that battle starts | Ask first, or keep both |
+| Whether the desktop player keeps battles as well | No. Only U5 asks for it, and only on a phone. | The same in every version |
+| Which pack a continued battle uses | The one it began with, kept beside it | The pack that is open now |
+| How to save a log on an iPhone's home screen | The share sheet, because there is no list of downloads | A download, or showing the text to copy |
+| "Package" for Windows and Linux | One self-contained file for each app, in one archive. No installer, since the specification excludes those. | An installer, or a package that needs .NET |
+| Startup time | Until the window exists, or until the page's start screen is ready | Until the first press is answered |
+| Browser download size | Every file the page keeps, compressed with Brotli | Only what the first screen needs, or the size without compression |
+| Pass or untested, for things checked only with simulated input | U2 is untested, because its row says to record missing hardware that way. A8 passes, with a note. | Both pass, or both are untested |

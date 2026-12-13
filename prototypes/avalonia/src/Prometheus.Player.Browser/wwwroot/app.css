@@ -1,0 +1,26 @@
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #1B1F24;
+    color: white;
+    font: 18px system-ui, sans-serif;
+    /* A game needs none of the page gestures: scrolling, zooming, pull to refresh or the long-press menu. */
+    overscroll-behavior: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Fills the screen. The app itself stays clear of the notch and the home bar. */
+#app {
+    position: fixed;
+    inset: 0;
+}
+
+#loading {
+    position: fixed;
+    inset: 40% 1rem auto;
+    text-align: center;
+}
