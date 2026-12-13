@@ -57,6 +57,19 @@ final class FakePads implements PadSource {
   void dispose() {}
 }
 
+/// Keeps a battle for as long as the test runs.
+final class MemorySlot implements SaveSlot {
+  String? text;
+  bool isFull = false;
+
+  @override
+  String? read() => text;
+
+  @override
+  void write(String text) =>
+      isFull ? throw StateError('no room') : this.text = text;
+}
+
 /// One way for a person to use the app. Tests mix them freely.
 sealed class Hands {
   const Hands(this.tester);
@@ -197,12 +210,17 @@ extension Player on WidgetTester {
     addTearDown(view.reset);
   }
 
-  Future<void> startPlayer({String? openPath, PadSource? pads}) async {
+  Future<void> startPlayer({
+    String? openPath,
+    PadSource? pads,
+    SaveSlot? saves,
+  }) async {
     await pumpWidget(
       PlayerApp(
         key: UniqueKey(),
         openPath: openPath,
         pads: pads ?? const NoPads(),
+        saves: saves ?? const NoSaveSlot(),
       ),
     );
     await waitForImages();

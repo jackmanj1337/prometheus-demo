@@ -4,13 +4,21 @@ import 'package:prometheus_play/play.dart';
 import 'start_page.dart';
 
 class PlayerApp extends StatelessWidget {
-  const PlayerApp({this.openPath, this.pads = const NoPads(), super.key});
+  const PlayerApp({
+    this.openPath,
+    this.pads = const NoPads(),
+    this.saves = const NoSaveSlot(),
+    super.key,
+  });
 
   /// A pack to open at the start.
   final String? openPath;
 
   /// Where controller input comes from.
   final PadSource pads;
+
+  /// Where a battle is kept for later.
+  final SaveSlot saves;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
@@ -29,7 +37,7 @@ class PlayerApp extends StatelessWidget {
       ),
     ),
     builder: (_, child) => ControlScope(pads: pads, child: child!),
-    home: StartPage(openPath: openPath),
+    home: StartPage(openPath: openPath, saves: saves),
   );
 }
 

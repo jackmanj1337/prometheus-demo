@@ -11,8 +11,16 @@ export 'src/files.dart';
 export 'src/pad.dart';
 export 'src/pad_source_none.dart'
     if (dart.library.ffi) 'src/pad_source_native.dart'
+    if (dart.library.js_interop) 'src/pad_source_web.dart'
     show openPads;
+export 'src/platform_files.dart';
+export 'src/platform_files_native.dart'
+    if (dart.library.js_interop) 'src/platform_files_web.dart';
 export 'src/playback.dart';
+export 'src/save_slot.dart';
+export 'src/save_slot_none.dart'
+    if (dart.library.js_interop) 'src/save_slot_web.dart'
+    show openSaveSlot;
 export 'src/seed_dialog.dart';
 export 'src/skin_choice.dart';
 export 'src/skin_controls.dart';

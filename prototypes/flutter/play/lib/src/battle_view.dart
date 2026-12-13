@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
@@ -11,8 +10,8 @@ import 'battle_menu.dart';
 import 'battle_session.dart';
 import 'compact_dialog.dart';
 import 'controls.dart';
-import 'file_dialog.dart';
-import 'files.dart';
+import 'platform_files_native.dart'
+    if (dart.library.js_interop) 'platform_files_web.dart';
 import 'playback.dart';
 import 'seed_dialog.dart';
 import 'skin_choice.dart';
@@ -223,20 +222,14 @@ class _BattleViewState extends State<BattleView> {
 
   Future<void> _saveLog() async {
     final name = widget.logName ?? '${_pack.id}-seed-${_session.seed}';
-    final path = await showFileDialog(
+    final message = await saveJsonFile(
       context,
       title: 'Save battle log',
       folder: widget.folder,
-      saveAs: '$name.json',
+      name: '$name.json',
+      text: _session.logText,
     );
-    if (path == null || !mounted) return;
-    String message;
-    try {
-      writeFileSafely(path, _session.logText);
-      message = 'Log saved to $path';
-    } on FileSystemException catch (error) {
-      message = 'The log was not saved: ${error.message}';
-    }
+    if (message == null || !mounted) return;
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(message)));
@@ -367,6 +360,7 @@ class _BattleViewState extends State<BattleView> {
             unit.tile == cue &&
                 (unit == playback.actor || unit == playback.target))
           BoardUnit(
+            name: unit.definition.name,
             sprite: unit.definition.sprite,
             faction: unit.definition.faction,
             tile: unit.unit == _session.selected

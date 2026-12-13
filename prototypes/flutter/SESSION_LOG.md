@@ -267,3 +267,13 @@ The editor has three fewer tests than before because the preview's session tests
 | "Switching during a battle" | At any moment, even halfway through one unit's action | Only between actions |
 | "The turn" in U1 | Turn number, last turn and whose phase it is | The number alone |
 | How long results stay | About one second each, with a fast setting and Skip | Wait for a press after each |
+
+## Session 4: browser version, packages and acceptance
+
+| | |
+| --- | --- |
+| Start | 2026-12-13 21:41 UTC |
+| Stops and restarts | None so far |
+| Versions | Flutter 3.50.3, Dart 3.14.3 |
+
+Work in progress. Built so far: `browser.py build` and `serve`, browser files, gamepads, a saved battle and offline loading. Next: `browser.py check` in a real browser, packages, measurements, `ACCEPTANCE.md`, README, dependency list.

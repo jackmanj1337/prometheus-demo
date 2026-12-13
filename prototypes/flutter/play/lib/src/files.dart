@@ -5,19 +5,23 @@ import 'dart:typed_data';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_board/board.dart';
 
-/// Reads the pack file at [path], which may still have problems that block
-/// play. Throws a [FormatException] or a [FileSystemException] when it cannot
-/// open. [reasonFor] gives the message to show.
-Json readPackFile(String path) {
-  final json = readJsonFile(path);
+/// Reads the pack file at [path], as [parsePack] does. Also throws a
+/// [FileSystemException] when the file cannot be read.
+Json readPackFile(String path) => parsePack(File(path).readAsStringSync());
+
+/// Reads a pack that may still have problems that block play. Throws a
+/// [FormatException] when it cannot open. [reasonFor] gives the message to
+/// show.
+Json parsePack(String text) {
+  final json = parseJson(text);
   final problem = findFormatProblem(json);
   if (problem != null) throw FormatException('$problem');
   return jsonObject(json);
 }
 
-Object? readJsonFile(String path) {
+Object? parseJson(String text) {
   try {
-    return jsonDecode(File(path).readAsStringSync());
+    return jsonDecode(text);
   } on FormatException catch (error) {
     throw FormatException('This file is not valid JSON: ${error.message}');
   }
