@@ -353,6 +353,23 @@ void main() {
     expect(find.text('1'), findsOneWidget);
   });
 
+  testWidgets('a saved log is announced without covering a button', (
+    tester,
+  ) async {
+    tester.useSize(844, 390);
+    final folder = folderWith(['reference-battle.json']);
+    await tester.startPlayer(openPath: '$folder/reference-battle.json');
+    final hands = PointerHands(tester, PointerDeviceKind.touch);
+    await hands.button('Start battle');
+    await saveLog(tester, hands, '$folder/reference_battle-seed-1.json');
+    expect(find.textContaining('Saved to'), findsOneWidget);
+    await hands.button('End turn');
+    expect(find.text('End anyway'), findsOneWidget);
+    await hands.button('Keep playing');
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.textContaining('Saved to'), findsNothing);
+  });
+
   testWidgets('a window taller than wide can be played', (tester) async {
     tester.useSize(390, 844);
     await tester.startPlayer();

@@ -124,13 +124,14 @@ class _SeedDialogState extends State<_SeedDialog> {
         _ => _isFresh ? key : '$text$key',
       });
     },
-    child: Text(
-      key,
-      semanticsLabel: switch (key) {
-        'C' => 'Clear',
-        '←' => 'Delete the last digit',
-        _ => null,
-      },
-    ),
+    child: switch (key) {
+      // Roboto has no arrow, and a browser would fetch another font for it.
+      '←' => const Icon(
+        Icons.backspace_outlined,
+        semanticLabel: 'Delete the last digit',
+      ),
+      'C' => const Text('C', semanticsLabel: 'Clear'),
+      _ => Text(key),
+    },
   );
 }

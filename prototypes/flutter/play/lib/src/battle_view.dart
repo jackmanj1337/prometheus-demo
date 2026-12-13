@@ -67,6 +67,10 @@ class _BattleViewState extends State<BattleView> {
   final _panelFocus = FocusScopeNode(debugLabel: 'panel');
   late Stage _stage = _session.stage;
 
+  /// Says for a moment what became of a saved log.
+  String? _notice;
+  Timer? _noticeTimer;
+
   /// The tile a controller points at, starting at the first ready unit.
   late Tile _cursor = _session.ready.firstOrNull?.tile ?? (column: 0, row: 0);
   bool _showsCursor = false;
@@ -87,6 +91,7 @@ class _BattleViewState extends State<BattleView> {
   @override
   void dispose() {
     _session.removeListener(_onSession);
+    _noticeTimer?.cancel();
     _boardFocus.dispose();
     _panelFocus.dispose();
     super.dispose();
@@ -230,9 +235,11 @@ class _BattleViewState extends State<BattleView> {
       text: _session.logText,
     );
     if (message == null || !mounted) return;
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    _noticeTimer?.cancel();
+    setState(() => _notice = message);
+    _noticeTimer = Timer(const Duration(seconds: 4), () {
+      setState(() => _notice = null);
+    });
   }
 
   List<String> get _lines => [
@@ -343,6 +350,8 @@ class _BattleViewState extends State<BattleView> {
               if (playback.banner case final banner?) _Banner(banner),
               if (_stage == Stage.over)
                 _Banner(resultTitle(session.battle.result!)),
+              if (_notice case final notice?)
+                _Banner(notice, at: Alignment.topCenter, size: 16),
             ],
           ),
         ),
@@ -569,13 +578,16 @@ class _BattleViewState extends State<BattleView> {
 /// Large words over the map that never take a press. Its place in a [Stack]
 /// must be positioned, or the map would shrink to fit it.
 class _Banner extends StatelessWidget {
-  const _Banner(this.text);
+  const _Banner(this.text, {this.at = Alignment.center, this.size = 28});
   final String text;
+  final Alignment at;
+  final double size;
 
   @override
   Widget build(BuildContext context) => Positioned.fill(
     child: IgnorePointer(
-      child: Center(
+      child: Align(
+        alignment: at,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
           decoration: BoxDecoration(
@@ -585,9 +597,9 @@ class _Banner extends StatelessWidget {
           ),
           child: Text(
             text,
-            style: const TextStyle(
-              color: Color(0xffffffff),
-              fontSize: 28,
+            style: TextStyle(
+              color: const Color(0xffffffff),
+              fontSize: size,
               fontWeight: FontWeight.bold,
             ),
           ),

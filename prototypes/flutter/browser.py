@@ -3,11 +3,12 @@
 Usage:
   python prototypes/flutter/browser.py build [--dart PATH]
   python prototypes/flutter/browser.py serve [--port 8080] [--network]
-  python prototypes/flutter/browser.py check [--dart PATH] [--browser PATH]
+  python prototypes/flutter/browser.py check [--dart PATH] [--browser PATH] [--show]
 
 Dart is found as in check.py, with Flutter beside it. --browser, or the BROWSER
-variable, names Chrome or Edge when it is not in a usual place. --network lets
-other devices on your network connect. Standard library only.
+variable, names Chrome or Edge when it is not in a usual place. --show opens its
+window. --network lets other devices on your network connect. Standard library
+only.
 """
 import argparse
 import functools
@@ -19,13 +20,15 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 from pathlib import Path
 
-from check import HERE, MILESTONE, ROOT, find_tools
+from check import HERE, MILESTONE, ROOT, find_tools, read_logs, run
 
 PLAYER = HERE / "player"
 SITE = PLAYER / "build" / "web"
+CHECKED = PLAYER / "build" / "browser-check"
 # Other drawing engines, debugging files and Flutter's retired service worker.
 UNUSED = [
     ".last_build_id", "flutter.js", "flutter.js.map", "flutter_service_worker.js",
@@ -107,6 +110,60 @@ def serve(port, network):
             pass
 
 
+def find_browser(chosen):
+    usual = [
+        "google-chrome", "google-chrome-stable", "chromium", "microsoft-edge",
+        *(
+            Path(os.environ[folder]) / program
+            for folder in ("ProgramFiles", "ProgramFiles(x86)", "LocalAppData") if folder in os.environ
+            for program in ("Google/Chrome/Application/chrome.exe", "Microsoft/Edge/Application/msedge.exe")
+        ),
+    ]
+    for candidate in [chosen] if chosen else usual:
+        if found := shutil.which(str(candidate)):
+            return found
+    sys.exit("Chrome or Edge was not found. Pass --browser PATH.")
+
+
+def check(dart, browser, is_shown):
+    """Play in a real browser, then again with the server stopped."""
+    dart, flutter = find_tools(dart)
+    browser = find_browser(browser)
+    shutil.rmtree(CHECKED, ignore_errors=True)
+    CHECKED.mkdir(parents=True)
+    run("Packages", flutter, "pub", "get", "--enforce-lockfile", cwd=PLAYER)
+    run("Rules for the browser", dart, "compile", "js", "-O2", "-o", CHECKED / "rules.js", "tool/logs_in_browser.dart", cwd=PLAYER)
+
+    server = open_server()
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    address = f"http://localhost:{server.server_port}/"
+    # Browsers can hold on to a file or two for a moment after they close.
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as profile:
+        for phase in ("online", "offline"):
+            if phase == "offline":
+                server.shutdown()
+                server.server_close()
+            run(
+                f"In the browser, {phase}", dart, "run", "tool/browser_check.dart", phase, address,
+                browser, profile, CHECKED, MILESTONE, "shown" if is_shown else "hidden", cwd=PLAYER,
+            )
+
+    shared = ROOT / "tools" / "demo.py"
+    run("Logs from the rules in the browser", sys.executable, shared, "compare", CHECKED / "rules", cwd=ROOT)
+    played = read_logs(CHECKED / "app")
+    battles = [played.pop(name) for name in list(played) if name.startswith("FULL-")]
+    if len(battles) != 11 or any(battle != played["FULL_win_from_start.json"] for battle in battles):
+        sys.exit("FAILED: the full battle differs between kinds of input, sizes, skins or offline")
+    # The app cannot give the illegal commands that two scripts need.
+    merged = CHECKED / "merged"
+    shutil.copytree(CHECKED / "rules", merged)
+    for name, log in played.items():
+        (merged / name).write_bytes(log)
+    run("Logs saved by the app in the browser", sys.executable, shared, "compare", merged, cwd=ROOT)
+    print(f"{len(played)} of these came from the app, and {len(battles)} more full battles were identical.")
+    print(f"Pictures: {CHECKED / 'pictures'}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -119,11 +176,14 @@ def main():
             command.add_argument("--dart", default=os.environ.get("DART") or "dart")
         if name == "check":
             command.add_argument("--browser", default=os.environ.get("BROWSER"))
+            command.add_argument("--show", action="store_true")
     options = parser.parse_args()
     if options.command == "build":
         build(options.dart)
     elif options.command == "serve":
         serve(options.port, options.network)
+    else:
+        check(options.dart, options.browser, options.show)
 
 
 if __name__ == "__main__":
