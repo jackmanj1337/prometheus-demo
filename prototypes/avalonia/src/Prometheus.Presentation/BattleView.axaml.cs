@@ -500,7 +500,8 @@ public sealed partial class BattleView : CommandPage
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        Focus();
+        // Not yet: a focus change halfway through attaching leaves Windows screen readers with a broken window.
+        Dispatcher.UIThread.Post(() => { if (!IsKeyboardFocusWithin) Focus(); }, DispatcherPriority.Loaded);
         Refresh();
     }
 

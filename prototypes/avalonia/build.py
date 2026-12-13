@@ -8,10 +8,13 @@ import argparse
 import hashlib
 import json
 import shutil
+import tarfile
+import zipfile
 
 from dotnet_tools import HERE, find_dotnet, run
 
 OUT = HERE / "out"
+ROOT = HERE.parent.parent
 
 
 def build_web(dotnet):
@@ -39,18 +42,40 @@ def build_web(dotnet):
 
 
 def build_desktop(dotnet, system):
-    """One file for each app that needs no .NET installed, with the licences beside it, in one archive."""
-    folder = OUT / system / f"prometheus-{system}-x64"
+    """One file for each app, which needs no .NET installed, with the licences beside them, in one archive."""
+    name = f"prometheus-{system}-x64"
+    folder = OUT / system / name
     shutil.rmtree(OUT / system, ignore_errors=True)
     runtime = {"windows": "win-x64", "linux": "linux-x64"}[system]
     for project in ("Prometheus.Editor", "Prometheus.Player.Desktop"):
         run(f"{project} for {system}", dotnet, "publish", f"src/{project}", "-c", "Release", "-r", runtime,
-            "--self-contained", "-p:PublishSingleFile=true", "-p:IncludeNativeLibrariesForSelfExtract=true",
-            "-p:DebugType=none", "-o", folder, "--nologo", "-v", "quiet")
-    archive = shutil.make_archive(str(folder), "zip" if system == "windows" else "gztar", folder.parent, folder.name)
+            "--self-contained", "-p:PublishSingleFile=true", "-p:PublishTrimmed=true", "-p:EnableCompressionInSingleFile=true",
+            "-p:IncludeNativeLibrariesForSelfExtract=true", "-p:DebugType=none", "-o", folder, "--nologo", "-v", "quiet")
+    for symbols in folder.glob("*.pdb"):  # SkiaSharp and HarfBuzzSharp bring theirs along.
+        symbols.unlink()
+    shutil.copy(ROOT / "LICENSE", folder / "LICENSE.txt")
+    shutil.copy(HERE / "DEPENDENCIES.md", folder)
+    shutil.copy(ROOT / "milestone-0/art/SOURCES.md", folder / "ART.md")
+
+    files = sorted(folder.iterdir())
+    if system == "windows":
+        archive = OUT / system / f"{name}.zip"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as out:
+            for file in files:
+                out.write(file, f"{name}/{file.name}")
+    else:
+        archive = OUT / system / f"{name}.tar.gz"
+
+        def permissions(entry):  # Windows does not record which files are programs.
+            entry.mode = 0o644 if entry.name.endswith((".md", ".txt")) else 0o755
+            entry.uid = entry.gid = 0
+            entry.uname = entry.gname = ""
+            return entry
+        with tarfile.open(archive, "w:gz") as out:
+            out.add(folder, name, filter=permissions)
     print()
-    for file in [*sorted(folder.iterdir()), folder.parent / archive]:
-        print(f"{file.stat().st_size / 1e6:7.1f} MB  {file}")
+    for file in [*files, archive]:
+        print(f"{file.stat().st_size / 1e6:7.1f} MB  {file.relative_to(HERE).as_posix()}")
 
 
 def main():
