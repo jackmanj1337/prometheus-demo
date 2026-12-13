@@ -129,9 +129,10 @@ if (existsSync(web)) {
   const sent = files.reduce((sum, f) => sum + (f.endsWith(".png") ? statSync(f).size : gzipSync(readFileSync(f)).length), 0);
   const total = files.reduce((sum, f) => sum + statSync(f).size, 0);
   console.log(`browser player\n  download: ${MB(sent)} compressed, ${MB(total)} as stored, in ${files.length} files`);
+  const programs = [process.env["ProgramFiles"], process.env["ProgramFiles(x86)"]].filter((p) => p !== undefined);
   const places: Record<string, string[]> = {
-    chrome: ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome"],
-    msedge: ["C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "/usr/bin/microsoft-edge"],
+    chrome: [...programs.map((p) => join(p, "Google/Chrome/Application/chrome.exe")), "/usr/bin/google-chrome"],
+    msedge: [...programs.map((p) => join(p, "Microsoft/Edge/Application/msedge.exe")), "/usr/bin/microsoft-edge"],
   };
   const program = (places[values.browser] ?? [values.browser]).find((path) => existsSync(path));
   if (program) {
