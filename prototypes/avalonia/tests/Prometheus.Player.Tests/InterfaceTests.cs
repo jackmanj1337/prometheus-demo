@@ -96,6 +96,7 @@ public sealed class InterfaceTests
     {
         using var screen = new Screen(Hand.Touch, 390, 844);
         screen.Capture("start");
+        screen.NothingIsCutOff();
         screen.Begin(1);
         screen.Capture("pick-unit");
         screen.NothingIsCutOff();

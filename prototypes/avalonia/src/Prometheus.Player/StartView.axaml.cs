@@ -53,7 +53,6 @@ public sealed partial class StartView : CommandPage
               + string.Join("\n", check.Problems.Select(p => $"{p.At}: {p.Explain()}"));
         StartButton.IsEnabled = check.CanPlay;
         ContinueButton.IsVisible = _player.Kept is not null;
-        if (_player.Kept is { } kept) ContinueButton.Content = $"Continue seed {kept.Seed}";
         FromButton.Content = $"Start from: {_player.From?.Id ?? "the beginning"}";
         SkinButton.Content = $"Skin: {_player.SkinName}";
         Message.Text = string.Join("\n", new[] { message, _player.SkinNote }.Where(text => text.Length > 0));

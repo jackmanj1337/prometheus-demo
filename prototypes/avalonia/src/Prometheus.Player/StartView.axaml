@@ -7,20 +7,20 @@
   </p:CommandPage.Styles>
   <Panel>
     <ScrollViewer x:Name="MainPage">
-      <p:ButtonGrid x:Name="Columns" MaxWidth="900" VerticalAlignment="Center" Margin="16,10">
-        <StackPanel Spacing="8" Margin="0,0,10,0" VerticalAlignment="Center">
+      <p:ButtonGrid x:Name="Columns" SingleBelow="500" MaxWidth="900" VerticalAlignment="Center" Margin="16,10">
+        <StackPanel Spacing="8" Margin="5,0" VerticalAlignment="Center">
           <TextBlock x:Name="PackName" FontSize="24" FontWeight="Bold" TextWrapping="Wrap" />
           <TextBlock x:Name="PackNote" Classes="quiet" FontSize="14" TextWrapping="Wrap" />
           <TextBlock x:Name="Message" Foreground="#FFB0A0" FontSize="14" TextWrapping="Wrap" IsVisible="False" />
           <p:ButtonGrid>
-            <Button x:Name="ContinueButton" IsVisible="False" />
+            <Button x:Name="ContinueButton" Content="Continue battle" />
             <Button x:Name="StartButton" Classes="main" Content="Start battle" />
           </p:ButtonGrid>
           <Button x:Name="OpenButton" Content="Open a pack…" />
           <Button x:Name="FromButton" />
           <Button x:Name="SkinButton" />
         </StackPanel>
-        <StackPanel Spacing="8" Margin="10,0,0,0" VerticalAlignment="Center">
+        <StackPanel Spacing="8" Margin="5,0" VerticalAlignment="Center">
           <TextBlock Text="Seed: any whole number" FontSize="14" Classes="quiet" />
           <TextBox x:Name="SeedBox" AutomationProperties.Name="Seed" MinHeight="44" FontSize="20" VerticalContentAlignment="Center" />
           <UniformGrid x:Name="Keys" Columns="3" ColumnSpacing="6" RowSpacing="6" />

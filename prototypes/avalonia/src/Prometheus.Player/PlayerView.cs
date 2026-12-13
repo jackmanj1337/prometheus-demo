@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Prometheus.Presentation;
@@ -112,7 +113,7 @@ public sealed class PlayerView : UserControl
         {
             battle = new BattleView(kept.Pack, kept.Seed, kept.Setup, kept.Actions);
         }
-        catch (Exception problem) when (problem is OverflowException or ArgumentException)
+        catch (Exception) // Whatever is wrong with it, a new battle can still be played.
         {
             Kept = null;
             StartScreen?.Show("The kept battle could not be continued.");
@@ -203,6 +204,8 @@ public sealed class PlayerView : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        // Shows beside a phone's notch, where the app puts nothing.
+        if (TopLevel.GetTopLevel(this) is { } top) top.Background = new SolidColorBrush(Color.Parse("#1B1F24"));
         _padClock.Start();
     }
 

@@ -163,7 +163,7 @@ public sealed class BrowserTests(Running running) : IClassFixture<Running>
         var offline = await PageScreen.Open(again, address, Hand.Touch, 844, 390, 3);
         await offline.Capture("844-continue");
         await offline.NothingIsCutOff();
-        await offline.Click($"Continue seed {Full.Seed}");
+        await offline.Click("Continue battle");
         await offline.Play(Full, half);
         Assert.Contains("VICTORY", (await offline.Look()).Text);
         Assert.Equal(Expected(Full), await offline.SaveLog());

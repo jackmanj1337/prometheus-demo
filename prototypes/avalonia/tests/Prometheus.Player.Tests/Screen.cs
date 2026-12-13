@@ -21,6 +21,14 @@ public static class TestApp
 
 public enum Hand { Mouse, Touch, Gamepad, Keyboard }
 
+/// <summary>Where a battle is kept for later, as a browser would. It outlives a screen.</summary>
+internal sealed class Kept
+{
+    public string? Text { get; set; }
+    public bool Full { get; init; }
+    public void Keep(string text) => Text = Full ? throw new IOException("There is no room.") : text;
+}
+
 /// <summary>
 /// Uses the real window with simulated input from one device at a time, finding controls by what they say. Only the
 /// device in <see cref="Hand"/> is ever used, so a battle finished here was finished with that device alone.
@@ -40,7 +48,7 @@ internal sealed class Screen : IDisposable
     private PadButtons _held;
     private long _padReads;
 
-    public Screen(Hand hand = Hand.Mouse, int width = 1280, int height = 800, (string, string)? pack = null)
+    public Screen(Hand hand = Hand.Mouse, int width = 1280, int height = 800, (string, string)? pack = null, Kept? kept = null)
     {
         Hand = hand;
         Player = new PlayerView(new Platform
@@ -53,6 +61,8 @@ internal sealed class Screen : IDisposable
                 return SavedAs;
             },
             Pack = pack,
+            LoadBattle = () => kept?.Text,
+            KeepBattle = kept is null ? null : kept.Keep,
         });
         Window = new Window { Width = width, Height = height, Content = Player };
         Window.Show();
