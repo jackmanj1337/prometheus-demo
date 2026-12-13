@@ -2,12 +2,99 @@
 
 ## To resume
 
-1. Read this file and `git status`. Session 1 is on branch `agent/godot-session-1`.
+1. Read this file and `git status`. Session 2 is on branch `agent/godot-session-2`.
 2. Set `GODOT` to the Godot 4.6.3 console program.
 3. Run `python prototypes/godot/check.py` from the repository root. It should end with `All checks passed.`
+4. Run `python prototypes/godot/editor.py` to use the editor.
 
-**Works:** the battle rules, the headless runner, the tests and the check command.
-**Next:** review of the session 1 pull request. Then pack validation, the player app and the editor, in the order the owner sets.
+**Works:** the battle rules, the headless runner, pack validation, the editor, the battle preview, skins, the tests and the check command.
+**Next:** review of the session 2 pull request. Then the player app (session 3) and the browser build (session 4).
+
+## Session 2 (2026-12-12, US Pacific time)
+
+| Time | Event |
+| --- | --- |
+| 22:17 | Started. The session 1 check passed |
+| 22:20 | Validation and its command written. A stray shell command then hung for two minutes |
+| 22:30 | Editor and preview running. First screenshots |
+| 22:34 | Interface tests written. 78 of 79 tests passed, then 79 of 79 |
+| 22:37 | Planted-bug check, then two more tests |
+| 22:41 | Finished: pull request opened |
+
+Times between start and finish are close estimates. Active time: about 22 minutes, excluding the two-minute hang. Stops for usage limits: none. Model: claude-opus-5-5 in Claude Code.
+Human help: the starting brief, and two requests for a progress note. No corrections or decisions.
+
+### Results
+
+Windows 11, Godot 4.6.3:
+
+| Check | Result |
+| --- | --- |
+| `check.py` | Pass, in about 9 s, here and in a fresh clone |
+| Tests | 81 of 81 |
+| Broken packs, through `check_pack.py` | 14 of 14 |
+| `tools/demo.py compare` | `18 of 18 logs match.` |
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| E1 | Pass | Tests paint, place, move, edit text, a number and a tick box, and move the objective. They use mouse and keyboard events, then undo and redo each |
+| E2 | Pass | A test edits, saves, fights, resets, returns and saves again. The two files are identical |
+| E3 | Pass | A test saves, closes the editor, opens a new one and reopens the file |
+| E4 | Pass | All 14 samples in the editor. The seven that open show the problem beside its field, save, and block play |
+| A7, preview only | Pass | `FULL_win_from_start`, played by clicking, gives the expected log |
+| L1, preview only | Pass | The same battle gives the same log in all three skins |
+
+- The interface tests run without a visible window. Separately, about ten screenshots were taken of the real window at 1280 by 800 and looked at: the editor, problems, objectives, rules, a refused file, and the battle in all three skins.
+- 14 bugs were planted one at a time in a clone. The tests caught 11. Two new tests cover two of the others: problems after Undo, and an enemy who can seize. Both bugs were planted again and caught. The third, a lost rejection list, is covered by script `R8` rather than by the tests.
+
+### Failed attempts and defects
+
+- A stray `cat` in a shell command waited for input until it was stopped. Nothing was wrong with Godot.
+- A download and test run in Linux was refused by the tool's permission check, so it was not done.
+- `Skin` clashes with a Godot class, so the editor did not load at first.
+- Screenshots showed team rings hidden behind the sprites, a map that changed size when a problem appeared, and a tick box that was almost invisible. All three were fixed.
+- Godot writes some control characters as invalid JSON. `io/json_text.gd` now corrects them.
+- The session 1 movement search would have frozen on a very large terrain cost. It now skips unused costs.
+- A JSON object with the same field twice silently lost one. Such a file is now refused as invalid.
+- Commit `5dd490d` has the same title as the one before it, but holds the first version of the editor.
+
+### Guesses
+
+Nobody could be asked, so each of these is a reading the owner may want to confirm. Only the sample packs are certain.
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| A pack without `format_version` | `unknown_version`, because it is not 1 | `missing_field` |
+| `format_version` written `1.0` or `"1"` | `unknown_version` | `wrong_type` |
+| Which problem is "first" when several stop a pack opening | Version, then fields, grid, names and duplicate IDs | File order |
+| The location of an undefined grid symbol | The row, such as `/grid/2` | The row and column |
+| Which row is uneven | The first that differs from row 0 | The odd one out |
+| An unknown `type` in a rule, or a defeat rule among victory rules | `unknown_reference` at the `type` | `wrong_type` or `unknown_field` |
+| An objectives entry for an alliance no faction has | `unknown_reference` at that entry | Allowed and ignored |
+| A tile or range with the wrong number of values | `wrong_type` at the whole tile or range | A location inside it |
+| The person's alliance has no entry in `objectives` at all | Opens, with `missing_objective` at the `victory` list it should have | `missing_field`, and does not open |
+| `no_eligible_unit` for alliances without a person | Not checked | Checked for every alliance with a seize rule |
+| Two units on one tile outside the map | Both `unit_outside_map` and `overlapping_units` | Only `unit_outside_map` |
+| Limits on numbers, such as 0 HP or a negative cost | Any whole number opens. The editor only offers sensible ones. A negative cost counts as 0 in movement | Refused as `wrong_type` |
+| No faction is controlled by a person | Opens with no code, but the editor blocks play and says why | A code the specification lacks |
+| A script without a `setup`, run on a pack that blocks play | Refused. With a `setup`, it runs | Every script runs, or none |
+| "Place units" | Add a new unit that copies an existing one | Only position the units already there |
+| Renaming a protected unit's ID | The rule follows the new ID | The rule breaks, as `missing_protected_unit` |
+| An edit that would make the pack impossible to open, such as a duplicate ID | Refused with a message | Allowed, and shown as a problem |
+| Saving over the shared files | Refused, because they are frozen | Allowed |
+
+### Not tested
+
+- Linux. The session 1 code was tested there, but nothing from this session was.
+- The native file windows for Open, Save, Skin and Save log. Tests give the editor a file name directly.
+- A person using a real mouse and keyboard. Events were simulated.
+- Window sizes other than 1280 by 800, high-resolution scaling, touch and controllers.
+- An exported program. The editor runs through Godot and finds the art in `milestone-0/art`.
+
+### Left out
+
+- Changing the map's size, and adding weapons, terrain types, factions or interactions. Weapon and terrain values can be edited, but interactions cannot.
+- Changing skin during a preview. Return to the editor to change it.
 
 ## Session 1 (2026-12-12, US Pacific time)
 

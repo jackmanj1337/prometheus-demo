@@ -131,6 +131,12 @@ func test_only_the_persons_alliance_needs_an_objective() -> void:
 			[true], "computer alliance")
 
 
+func test_an_enemy_who_can_seize_does_not_count() -> void:
+	check(problems_after(func(p: Dictionary) -> void:
+		p.units[0].can_seize = false
+		p.units[5].can_seize = true), [true, "no_eligible_unit /objectives/allies/victory/0"], "other alliance")
+
+
 func test_checking_changes_nothing() -> void:
 	var pack := reference_pack()
 	Validator.check(pack)

@@ -51,6 +51,16 @@ func test_each_edit_undoes_and_redoes() -> void:
 	check_edit("place", ["units"], units + [placed], func(c: WorkingCopy) -> String: return c.add_unit(Vector2i(3, 3), 1))
 
 
+func test_undo_and_redo_update_the_problems() -> void:
+	var copy := opened()
+	copy.move_unit(0, Vector2i(2, 3))
+	check(copy.problems, [{"code": "unit_on_wall", "at": "/units/0/tile"}], "on a wall")
+	copy.undo()
+	check(copy.problems, [], "undone")
+	copy.redo()
+	check(copy.problems.size(), 1, "redone")
+
+
 func test_a_stroke_is_one_step() -> void:
 	var copy := opened()
 	for x in 3:
