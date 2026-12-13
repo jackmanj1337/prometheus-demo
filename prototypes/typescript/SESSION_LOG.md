@@ -231,3 +231,17 @@ To test the tests, 22 bugs were planted in `src/play/`. The tests caught 16. Tes
 | 10 | "By hand" in A8 | Simulated input through the real interface, as the brief asks | Only a person counts |
 | 11 | Whether "touch alone" and "controller alone" include opening a pack and saving a log | No, only starting and finishing a battle | Every function of the app |
 | 12 | Sizes 1280 by 800 and 844 by 390 | The area inside the window, without its frame | The whole window |
+
+## Session 4: browser version, packages and acceptance
+
+| | |
+| --- | --- |
+| Tool and model | Claude Code, claude-opus-5-5 |
+| Started | 2026-12-13 09:49 (UTC-8) |
+| Human help | None |
+
+**State:** in progress. The earlier checks and 22 interface tests passed before any change.
+
+**Next:** browser build, offline use, packages, then `ACCEPTANCE.md`.
+
+**To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.

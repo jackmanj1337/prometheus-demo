@@ -1,10 +1,16 @@
 /* The battle screen, and the player app's start screen. */
-main.player { user-select: none; }
+main.player {
+  user-select: none;
+  /* Clear of a phone's camera, rounded corners and home bar. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
 main.player input { user-select: text; }
 .battle { position: relative; flex: 1; min-height: 0; }
 .battle-main { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 380px; }
 /* Large enough for a finger. */
-:is(.battle, .player) :is(button, select, input) { min-height: 44px; font-size: 15px; }
+:is(.battle, .player) :is(button, select, input) { min-height: 44px; font-size: 15px; touch-action: manipulation; }
+/* An iPhone zooms in on a field with smaller text, and does not zoom back out. */
+.player :is(select, input) { font-size: 16px; }
 .board-area { position: relative; min-width: 0; min-height: 0; display: grid; }
 .board.play canvas { touch-action: pan-x pan-y; }
 

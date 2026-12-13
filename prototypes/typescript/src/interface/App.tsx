@@ -3,7 +3,7 @@ import { wordFor } from "../play/words.ts";
 import { messageFor, playProblems, type Problem } from "../pack/index.ts";
 import type { Pack } from "../simulation/index.ts";
 import { parseSeed } from "./appStore.ts";
-import { ArtWarning, NoticeBox, SeedField, SkinPicker } from "./common.tsx";
+import { ArtWarning, NoticeBox, SeedField, SkinPicker, StartPicker } from "./common.tsx";
 import { EditorBoard } from "./EditorBoard.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Preview } from "./Preview.tsx";
@@ -145,6 +145,7 @@ function Toolbar({ store, state, title, blocked }: ToolbarProps) {
       <SkinPicker store={store} state={state} />
       {copy && !playing && (
         <>
+          <StartPicker store={store} state={state} />
           <SeedField value={state.seed} onChange={(seed) => store.set({ seed })} />
           <button
             className="primary"

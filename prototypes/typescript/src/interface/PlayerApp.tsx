@@ -2,7 +2,7 @@ import { useSyncExternalStore } from "react";
 import { messageFor } from "../pack/index.ts";
 import { parseSeed } from "./appStore.ts";
 import { BattleScreen, Goals } from "./BattleScreen.tsx";
-import { ArtWarning, NoticeBox, SeedField, SkinPicker } from "./common.tsx";
+import { ArtWarning, NoticeBox, SeedField, SkinPicker, StartPicker } from "./common.tsx";
 import { useDevice, useIntents } from "./devices.ts";
 import type { PlayerState, PlayerStore } from "./playerStore.ts";
 
@@ -17,7 +17,8 @@ export function PlayerApp({ store }: { readonly store: PlayerStore }) {
           {...playing}
           art={art}
           onSaveLog={(name, text) => void store.saveLog(name, text)}
-          onLeave={() => store.leaveBattle()}
+          onBattle={(battle) => store.keepBattle(battle, playing.setup)}
+          onLeave={(finished) => store.leaveBattle(finished)}
           leaveLabel="Leave battle"
         >
           <SkinPicker store={store} state={state} />
@@ -42,7 +43,7 @@ const KEYS_HELP: Readonly<Record<string, string>> = {
 
 /** Chooses the pack, seed, skin and starting state. */
 function StartScreen({ store, state }: Props) {
-  const { pack, packName, problems, starts, start, seed, art } = state;
+  const { pack, packName, problems, seed, art, kept, note } = state;
   const device = useDevice();
   useIntents(() => false);
   const playable = pack.factions.some((f) => f.controller === "person");
@@ -70,16 +71,33 @@ function StartScreen({ store, state }: Props) {
           </div>
         )}
         <ArtWarning state={state} pack={pack} />
+        {kept && (
+          <p className="quiet" data-testid="kept">
+            A battle is kept: {kept.pack.name}, turn {kept.play.battle.turn}.
+          </p>
+        )}
+        {note && (
+          <p className="quiet" role="status" data-testid="note">
+            {note}
+          </p>
+        )}
       </section>
       <section className="choices" data-scope>
-        <button
-          data-first
-          className="primary big"
-          disabled={!art || problems.length > 0 || parseSeed(seed) === null}
-          onClick={() => store.play()}
-        >
-          Play
-        </button>
+        <div className="row">
+          {kept && (
+            <button data-first className="primary big" disabled={!art} onClick={() => store.continueBattle()}>
+              Continue battle
+            </button>
+          )}
+          <button
+            data-first
+            className={kept ? "big" : "primary big"}
+            disabled={!art || problems.length > 0 || parseSeed(seed) === null}
+            onClick={() => store.play()}
+          >
+            Play
+          </button>
+        </div>
         <div className="row">
           <SeedField value={seed} onChange={(value) => store.set({ seed: value })} />
           <button onClick={() => store.set({ seed: String(Math.floor(Math.random() * 100_000)) })}>
@@ -87,17 +105,7 @@ function StartScreen({ store, state }: Props) {
           </button>
         </div>
         <SkinPicker store={store} state={state} />
-        <label>
-          Start from{" "}
-          <select value={start ?? ""} onChange={(e) => store.chooseStart(e.target.value || null)}>
-            <option value="">The pack's own start</option>
-            {starts.map(({ id }) => (
-              <option key={id} value={id}>
-                {id}
-              </option>
-            ))}
-          </select>
-        </label>
+        <StartPicker store={store} state={state} />
         <div className="row">
           <button onClick={() => void store.open()}>Open a pack</button>
           <button onClick={() => store.useReference()}>Reference battle</button>

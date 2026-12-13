@@ -58,6 +58,14 @@ export function startPlay(pack: Pack, seed: number, setup: Setup = {}): Play {
   };
 }
 
+/** A battle already under way, with nothing left to show. */
+export const resumePlay = (battle: Battle): Play => ({
+  battle,
+  stage: MAP,
+  cursor: firstReady(battle) ?? [0, 0],
+  frames: [],
+});
+
 const firstReady = (battle: Battle): Tile | undefined => readyUnits(battle)[0]?.tile;
 
 /** Units the person can still give an order to this phase. */

@@ -1,6 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
   commit,
   findUnit,
@@ -207,12 +205,18 @@ export async function playScript(
   pack: Pack,
   script: Script,
   handsFor: (index: number) => Hands,
-  options: Options & { readonly refused?: ReadonlySet<number> } = {},
+  options: Options & {
+    readonly refused?: ReadonlySet<number>;
+    /** The first action to play, when the app already shows the battle up to there. */
+    readonly from?: number;
+  } = {},
 ): Promise<Battle> {
   let battle = startBattle(pack, script.seed, script.setup);
   await settle(app, handsFor(0));
+  const from = options.from ?? 0;
+  for (const action of script.actions.slice(0, from)) battle = commit(battle, action).battle;
   for (const [i, action] of script.actions.entries())
-    if (!options.refused?.has(i))
+    if (i >= from && !options.refused?.has(i))
       battle = await playAction(app, handsFor(i), battle, action, options);
   return battle;
 }
@@ -223,9 +227,5 @@ export async function savedLog(
   name: string,
   save: () => Promise<void> = () => mouse(app).button("Save log"),
 ): Promise<unknown> {
-  const path = join(app.folder, name);
-  await app.answerSave(path);
-  await save();
-  await app.page.getByText(`Saved ${name}.`).waitFor();
-  return JSON.parse(readFileSync(path, "utf8"));
+  return JSON.parse(await app.saving(name, save));
 }

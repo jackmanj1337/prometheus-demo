@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prometheus rules check</title>
+    <style>
+      body { font: 16px/1.5 system-ui, sans-serif; margin: 16px; }
+      .bad { color: #b00020; font-weight: 700; }
+    </style>
+  </head>
+  <body>
+    <h1>Rules check</h1>
+    <p>Runs every action script in this browser and compares each log with the expected one.</p>
+    <p><strong id="summary">Running…</strong></p>
+    <ul id="results"></ul>
+    <script type="module" src="./check.ts"></script>
+  </body>
+</html>
