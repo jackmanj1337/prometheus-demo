@@ -120,49 +120,14 @@ class _StartPageState extends State<StartPage> {
     final file = await _pick('Open action scripts');
     if (file == null) return;
     await _try('${file.name} has no test setup to use', () async {
-      final scripts = [
-        for (final json in parseJson(await file.readText()) as List<Object?>)
-          BattleScript.fromJson(jsonObject(json)),
-      ];
+      final text = await file.readText();
       if (!mounted) return;
-      final chosen = await _askWhich(scripts);
+      final chosen = await chooseTestSetup(context, text: text, pack: _pack!);
       if (chosen == null) return;
-      // Finds out now whether the setup fits this pack.
-      Battle(_pack!, seed: chosen.seed, setup: chosen.setup);
       _testSetup = chosen;
       _seed = chosen.seed;
     });
   }
-
-  Future<BattleScript?> _askWhich(List<BattleScript> scripts) =>
-      showDialog<BattleScript>(
-        context: context,
-        builder: (context) => CompactDialog(
-          title: 'Start from which script?',
-          actions: [
-            TextButton(
-              style: touchable,
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel'),
-            ),
-          ],
-          child: SingleChildScrollView(
-            child: Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (index, script) in scripts.indexed)
-                  OutlinedButton(
-                    style: touchable,
-                    autofocus: index == 0,
-                    onPressed: () => Navigator.pop(context, script),
-                    child: Text(script.id),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
 
   Future<void> _chooseSeed() async {
     final seed = await showSeedDialog(context, seed: _seed, action: 'Use seed');

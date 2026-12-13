@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_board/board.dart';
+import 'package:prometheus_play/play.dart';
 
 import 'support.dart';
 
@@ -141,6 +142,59 @@ void main() {
           ],
         }),
       ),
+    );
+  });
+
+  group('A7: a test setup is played in the preview:', () {
+    final scripts = [
+      for (final json in parseJson(
+        File(milestonePath('action-scripts.json')).readAsStringSync(),
+      ) as List)
+        BattleScript.fromJson(jsonObject(json)),
+    ];
+    for (final script in scripts) {
+      final expected = runScript(Pack.fromJson(referenceJson()), script);
+      // The preview never offers the illegal commands that two scripts need.
+      if ((expected['rejected']! as List).isNotEmpty) continue;
+      testWidgets(script.id, (tester) async {
+        useDesktopSize(tester);
+        final path = copyOf('reference-battle.json');
+        final folder = File(path).parent.path;
+        File(milestonePath('action-scripts.json'))
+            .copySync('$folder/action-scripts.json');
+        await tester.startEditor(path);
+        await tester.click('Play');
+        await tester.click('Test setup');
+        await tester.click('action-scripts.json');
+        await tester.ensureVisible(find.text(script.id));
+        await tester.click(script.id);
+        await tester.play(script.commands);
+        if (find.text('Save log').evaluate().isEmpty) {
+          await tester.click('Menu');
+        }
+        await tester.click('Save log');
+        await tester.click('Save');
+        expect(readJson('$folder/${script.id}.json'), expected);
+      });
+    }
+  });
+
+  testWidgets('a file without test setups leaves the preview as it was', (
+    tester,
+  ) async {
+    useDesktopSize(tester);
+    final path = copyOf('reference-battle.json');
+    await tester.startEditor(path);
+    await tester.click('Play');
+    await tester.endTurn();
+    final session = tester.widget<BattleView>(find.byType(BattleView)).session;
+    await tester.click('Test setup');
+    await tester.click(fileNameOf(path));
+    expect(find.textContaining('no test setup'), findsOneWidget);
+    await tester.click('OK');
+    expect(
+      tester.widget<BattleView>(find.byType(BattleView)).session,
+      same(session),
     );
   });
 

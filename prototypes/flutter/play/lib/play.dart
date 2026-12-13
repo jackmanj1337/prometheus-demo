@@ -24,4 +24,5 @@ export 'src/save_slot_none.dart'
 export 'src/seed_dialog.dart';
 export 'src/skin_choice.dart';
 export 'src/skin_controls.dart';
+export 'src/test_setup.dart';
 export 'src/words.dart';
