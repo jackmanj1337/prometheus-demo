@@ -1,0 +1,7 @@
+; Engine configuration file. Edit through the Godot editor where possible.
+config_version=5
+
+[application]
+
+config/name="Prometheus demo (Godot)"
+config/features=PackedStringArray("4.6")
