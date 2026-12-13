@@ -4,6 +4,7 @@ extends SceneTree
 const ErrorCounter := preload("res://headless/error_counter.gd")
 const JsonText := preload("res://io/json_text.gd")
 const ScriptPlayer := preload("res://sim/script_player.gd")
+const Validator := preload("res://pack/validator.gd")
 
 
 func _initialize() -> void:
@@ -17,17 +18,21 @@ func _initialize() -> void:
 
 	var pack: Variant = _read(arguments[0])
 	var scripts: Variant = _read(arguments[1])
-	if pack is not Dictionary or scripts is not Array:
-		printerr("The pack must be an object and the scripts a list.")
+	if pack == null or scripts is not Array:
+		printerr("Needs a readable pack and a list of scripts.")
 		return
-	if pack.get("format_version") is not int or pack.format_version != 1:
-		printerr("unknown_version at /format_version")
+	var report := Validator.check(pack)
+	for problem: Dictionary in report.problems:
+		printerr("%s at %s" % [problem.code, problem.at])
+	if not report.opens:
 		return
 	DirAccess.make_dir_recursive_absolute(arguments[2])
 
 	var written := 0
 	for script: Variant in scripts:
 		var problem := ScriptPlayer.problem_with(pack, script)
+		if problem.is_empty() and report.problems and not script.has("setup"):
+			problem = "the pack has problems that block play"
 		var errors_before := errors.count
 		if problem.is_empty():
 			var output := ScriptPlayer.play(pack, script)

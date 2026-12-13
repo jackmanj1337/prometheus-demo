@@ -17,15 +17,19 @@ def add_godot_option(parser):
     parser.add_argument("--godot", default=default, help="path to Godot 4.6.3 (default: the GODOT variable)")
 
 
+def godot_command(godot, script, *arguments):
+    """The command that runs one project script without graphics."""
+    # Godot changes folder to the project, so every path must be absolute.
+    return [godot, "--headless", "--no-header", "--path", str(PROJECT), "--script", f"res://{script}", "--", *map(str, arguments)]
+
+
 def run_godot(godot, script, *arguments):
     """Run one project script without graphics and return its exit code."""
     if not godot:
         print("Godot was not found. Set GODOT or use --godot.", file=sys.stderr)
         return 2
-    command = [godot, "--headless", "--no-header", "--path", str(PROJECT), "--script", f"res://{script}", "--"]
     try:
-        # Godot changes folder to the project, so every path must be absolute.
-        return subprocess.run([*command, *map(str, arguments)], timeout=300).returncode
+        return subprocess.run(godot_command(godot, script, *arguments), timeout=300).returncode
     except OSError as error:
         print(f"Cannot start Godot: {error}", file=sys.stderr)
     except subprocess.TimeoutExpired:
