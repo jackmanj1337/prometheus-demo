@@ -238,10 +238,64 @@ To test the tests, 22 bugs were planted in `src/play/`. The tests caught 16. Tes
 | --- | --- |
 | Tool and model | Claude Code, claude-opus-5-5 |
 | Started | 2026-12-13 09:49 (UTC-8) |
+| Finished | 2026-12-13 10:32 (UTC-8) |
+| Active time | About 43 minutes. No usage limit was reached, so there were no stops or restarts. |
 | Human help | None |
 
-**State:** in progress. The earlier checks and 22 interface tests passed before any change.
+**State:** complete. Building stops here, and session 5 is for maintenance tasks. [ACCEPTANCE.md](ACCEPTANCE.md) holds the results, measurements and unfinished work.
 
-**Next:** browser build, offline use, packages, then `ACCEPTANCE.md`.
+**To resume:** read this log and `git status`, then run `npm ci`, `npm run check`, `npm run test:interface` and `npm run web:test` in `prototypes/typescript`.
 
-**To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.
+### What was added
+
+- A browser player that can be installed and works offline, and a page that checks all 18 logs in any browser.
+- An unfinished battle is kept after every action, in the browser and on the desktop.
+- The editor preview offers the test starting states, so all 18 scripts could be played there. Before, only one had been.
+- Packages for Windows and Linux, and a command that measures them.
+- A list of every dependency, which `npm run check` keeps up to date. One package was added: `@electron/packager` (BSD-2-Clause).
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| `npm run check` | 89 of 89 tests and 18 of 18 logs, on Windows and on Linux (Ubuntu under WSL, fresh clone) |
+| Interface tests on the packaged apps | 24 of 24 on Windows and on Linux |
+| Browser tests | 18 of 18 in Chrome 158 and in Edge 159 |
+
+To test the tests, 7 bugs were planted in the code that keeps a battle. The tests caught 6. A test was added for the last, and it is now caught.
+
+### Not tested
+
+- Any phone, touch screen or controller.
+- Safari, and saving a log through the iPhone's share sheet.
+- Native Linux outside WSL, and macOS.
+- A person playing by hand, as A8 words it.
+- The system's own file windows, and screen readers.
+
+### Failed attempts and defects
+
+- The first browser test run hung for over six minutes. The tests tried to delete the browser's files before closing it. They now do so at the very end.
+- One browser test failed because it pressed Play before its file had opened. The mistake was in the test.
+- The first attempt at the Linux run stopped at once because of a path mistake.
+- A one-off test with Playwright's WebKit failed several times. One cause was a defect in the app, below. The others were mistakes in timing in that test. It is not part of the test commands.
+- `npm run web:test` first ran the desktop app by mistake, because no browser was named. It now uses Chrome unless told otherwise. The Chrome and Edge results above are from after this was fixed.
+- Defects found in the app, all fixed:
+  - Where a browser has no controller support, the app raised an error on every frame. It still played.
+  - On a touch screen the first instruction said "Click" until the first tap.
+  - Held upright, the panel grew as it filled, which moved the map under the player's finger.
+
+### Guesses
+
+| # | Unclear | Assumed | Could also mean |
+| --- | --- | --- | --- |
+| 1 | How a browser build can match the six refused actions, which its menus never offer | The check page runs the scripts themselves in the browser and compares the whole file. Logs saved by playing have an empty `rejected` list. | The menus should let a tester try refused actions |
+| 2 | Whether A7's "editor preview" covers scripts that need a `setup` | Yes, so the preview now offers the same starting states as the player app | Only scripts without a `setup` |
+| 3 | What "keep a save" means in U5, when Milestone 0 has no saves | One battle can be continued after closing the app. It is kept after every action. | Keep a saved log, or several saves chosen by the player |
+| 4 | What to keep | The pack, start, seed and the person's orders. A future version with different rules might refuse to continue it, or reach another result. | The whole state of the battle |
+| 5 | Whether a new battle may replace the kept one | Yes, at its first action, without asking | Ask first, or keep both |
+| 6 | Whether the browser player must open other packs and save logs | Yes, the same as the desktop player | Only the reference battle |
+| 7 | Whether "Real Chrome or Edge" allows simulated input | Yes. The installed browsers were used, with their windows visible, but driven by tests. | A person must try it |
+| 8 | What to package | One folder for each app, without an installer, since the specification leaves installers out | One package holding both, or installers |
+| 9 | Whether WSL counts as running natively on Linux (U3) | Only partly, so it is recorded as an exception | It counts, or it does not count at all |
+| 10 | When startup ends | When the first content is on the screen. The player app shows nothing until it is ready. | When the window opens, or when the map is drawn |
+| 11 | When an update reaches someone who plays offline | After the app is fully closed, so files never change during a battle | At once, or when the player agrees |

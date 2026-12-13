@@ -14,7 +14,7 @@ Checked on 2026-12-13, at the end of session 4. The checks are defined in [the s
 
 | Command | Result |
 | --- | --- |
-| `npm run check` | 89 of 89 tests and 18 of 18 logs, on Windows. An earlier commit also passed on Linux. |
+| `npm run check` | 89 of 89 tests and 18 of 18 logs, on Windows and on Linux |
 | `TEST_IN=package`, interface tests | 24 of 24 on Windows and on Linux |
 | `npm run web:test` | 18 of 18 in Chrome and in Edge |
 
