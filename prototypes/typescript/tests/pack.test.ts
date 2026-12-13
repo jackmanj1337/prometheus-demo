@@ -80,6 +80,7 @@ test("fields, types and choices are checked at every depth", () => {
     [(p) => (p.units[2].hp = null), "wrong_type /units/2/hp"],
     [(p) => (p.units[2].can_seize = 1), "wrong_type /units/2/can_seize"],
     [(p) => (p.units[2].tile = [1]), "wrong_type /units/2/tile"],
+    [(p) => (p.units[2].tile = [1, 2, 3]), "wrong_type /units/2/tile"],
     [(p) => (p.units[2].tile = [1, "2"]), "wrong_type /units/2/tile/1"],
     [(p) => (p.units = {}), "wrong_type /units"],
     [(p) => (p.weapons = []), "wrong_type /weapons"],

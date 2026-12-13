@@ -107,6 +107,12 @@ test("a missing objective can be added, with or without an entry", () => {
   }
 });
 
+test("moving one of two objectives leaves the other alone", () => {
+  const two = placeObjective(reference, "allies", 1, [7, 7]);
+  const tiles = placeObjective(two, "allies", 0, [0, 0]).objectives["allies"]!.victory.map((r) => r.tile);
+  assert.deepEqual(tiles, [[0, 0], [7, 7]]);
+});
+
 test("E2: a battle leaves the edited pack as it was", () => {
   const copy = applyEdit(startEditing(reference), "paint", paintTerrain(reference, [[2, 5]], "F"));
   const before = writePack(copy.pack);
@@ -155,4 +161,7 @@ test("attackable targets depend on the chosen tile", () => {
   assert.deepEqual(ids([3, 4]), ["lancer"]);
   assert.equal(canCommand(battle, "captain"), true);
   assert.equal(canCommand(battle, "lancer"), false);
+  const waited = commit(battle, { do: "wait", unit: "captain", to: [3, 5] }).battle;
+  assert.equal(canCommand(waited, "captain"), false);
+  assert.equal(canCommand(waited, "blade"), true);
 });
