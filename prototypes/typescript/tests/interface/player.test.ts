@@ -200,6 +200,7 @@ test("a controller can do everything on the start screen except open files", asy
   const app = await launch(t, "player", PHONE);
   const { page } = app;
   const pad = await controller(app);
+  await app.button("Play").waitFor();
   const [A, RB, DOWN, LEFT, RIGHT] = [0, 5, 13, 14, 15] as const;
   await pad.press(DOWN); // Shows the highlight on Play.
   await pad.press(DOWN);
