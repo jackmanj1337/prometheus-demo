@@ -143,6 +143,19 @@ public sealed class BrowserTests(Running running) : IClassFixture<Running>
         Assert.Equal(Expected(Full), await screen.SaveLog());
     }
 
+    /// <summary>Windows often shows everything at 125 percent. Here the browser itself does, with nothing imitated.</summary>
+    [Fact]
+    public async Task U1_a_press_lands_where_it_should_on_a_scaled_display()
+    {
+        await using var browser = await WebBrowser.Start(Directory.CreateTempSubdirectory("prometheus-scaled-").FullName, display: 1.25);
+        var screen = await PageScreen.Open(browser, running.Site.Address, Hand.Mouse, 1280, 800, scale: 0);
+        var seen = await screen.Look();
+        Assert.Equal((1280, 800), (seen.Width, seen.Height));
+        await screen.Begin(Full);
+        await screen.Play(Full);
+        Assert.Equal(Expected(Full), await screen.SaveLog());
+    }
+
     /// <summary>Not a check. Writes how long starting takes, how much is downloaded and how much memory a battle uses.</summary>
     [Fact]
     public async Task Measure_starting_and_memory()

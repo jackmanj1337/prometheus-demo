@@ -7,7 +7,7 @@ Checked on 2026-12-13 at the end of build session 4, against the frozen specific
 How the evidence was made:
 
 - **Window tests** use the real desktop screens without a monitor, with input simulated inside the program. They pass on Windows 11 and on Ubuntu 26.04 under WSL 2.
-- **Browser tests** use the built page in real Microsoft Edge 159, running without a visible window. Mouse, touch and keys are sent to the browser itself. The gamepad is made up inside the page.
+- **Browser tests** use the built page in real Microsoft Edge 159, both with a visible window and without one. Mouse, touch and keys are sent to the browser itself. The gamepad is made up inside the page.
 - **Packaged apps** are the files from `build.py windows`, opened as real windows and used through Windows accessibility.
 
 Run `python prototypes/avalonia/check.py --browser` to repeat the first two. Names in code style are tests.
@@ -26,7 +26,7 @@ Run `python prototypes/avalonia/check.py --browser` to repeat the first two. Nam
 | E2 | Pass | `E2_a_battle_changes_nothing_that_is_saved` |
 | E3 | Pass | `E3_save_close_and_reopen_keeps_the_meaning`. The system's own Open and Save dialogs are replaced by fixed answers in tests, so those are untested. |
 | E4 | Pass | All 14 broken packs give the expected code and location through the real command. `E4_a_pack_that_cannot_open_keeps_the_one_already_open` and `E4_a_problem_is_shown_where_it_is_fixed_and_blocks_play_until_then` cover the editor. |
-| U1 | Pass, not judged by a person | `U1_nothing_needed_is_cut_off` at both sizes on the desktop, and `U1_no_button_is_cut_off` at both sizes in Edge, also with a notch and upright. Screenshots at both sizes were looked at. The smallest words are about 12 units high. |
+| U1 | Pass, not judged by a person | `U1_nothing_needed_is_cut_off` at both sizes on the desktop, and `U1_no_button_is_cut_off` at both sizes in Edge, also with a notch and upright. `U1_a_press_lands_where_it_should_on_a_scaled_display` plays a battle at a real 125% scale. Screenshots at both sizes were looked at. The smallest words are about 12 units high. |
 | U2 | **Untested on hardware**, passes simulated | The full battle was finished by touch alone, gamepad alone, mouse alone and keyboard alone, on the desktop and in Edge. On the desktop it was also finished changing device at every action. Missing: a touch screen, a gamepad, and a person with a mouse. |
 | U3 | Pass, with exceptions | Windows 11: the packaged editor and player open, and were used through their windows. Linux: the whole check passes from a new clone, and both packaged apps open their windows. Exceptions: Linux was only Ubuntu under WSL 2, and nobody has looked at those Linux windows. |
 | U4 | Pass | The page opens the reference battle in Edge. 16 logs, downloaded after playing by touch at 844 by 390, match. So do all 18 from the rules in the page. The full battle matches at both sizes. Chrome, Firefox and Safari are untested. |

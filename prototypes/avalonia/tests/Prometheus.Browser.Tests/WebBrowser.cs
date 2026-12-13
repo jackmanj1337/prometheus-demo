@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -37,13 +38,16 @@ internal sealed class WebBrowser : IAsyncDisposable
         }
     }
 
-    public static async Task<WebBrowser> Start(string profile)
+    /// <param name="display">The real scale of the display, whatever this computer uses. Pages can imitate another.</param>
+    public static async Task<WebBrowser> Start(string profile, double display = 1)
     {
         var info = new ProcessStartInfo(Program) { RedirectStandardError = true };
         string[] options =
         [
             "--remote-debugging-port=0", $"--user-data-dir={profile}", "--no-first-run", "--no-default-browser-check",
-            "--disable-sync", "--disable-background-networking", "about:blank",
+            "--disable-sync", "--disable-background-networking",
+            string.Create(CultureInfo.InvariantCulture, $"--force-device-scale-factor={display}"), "--window-size=1400,1000",
+            "about:blank",
         ];
         foreach (var option in options) info.ArgumentList.Add(option);
         if (Environment.GetEnvironmentVariable("PROMETHEUS_BROWSER_VISIBLE") is not { Length: > 0 }) info.ArgumentList.Add("--headless=new");

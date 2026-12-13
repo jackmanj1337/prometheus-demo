@@ -54,7 +54,7 @@ internal sealed class PageScreen
     public Hand Hand { get; }
     private bool Pointing => Hand is Hand.Mouse or Hand.Touch;
 
-    /// <param name="scale">Screen pixels for each CSS pixel.</param>
+    /// <param name="scale">Screen pixels for each CSS pixel to imitate, or 0 to keep the display's own.</param>
     /// <param name="side">Space a notch takes on the left and right.</param>
     /// <param name="bottom">Space the home bar takes.</param>
     /// <param name="slower">Slow the processor by this much, as a rough stand-in for a phone.</param>
@@ -69,7 +69,7 @@ internal sealed class PageScreen
         await screen.Send("Emulation.setTouchEmulationEnabled", new { enabled = hand == Hand.Touch });
         await screen.Send("Emulation.setSafeAreaInsetsOverride", new { insets = new { left = side, right = side, bottom, top = 0 } });
         // Safari has no such size, and the one Chrome gives ignores an emulated scale, so hide it as on an iPhone.
-        if (scale != 1) await screen.Send("Page.addScriptToEvaluateOnNewDocument", new { source = "delete ResizeObserverEntry.prototype.devicePixelContentBoxSize;" });
+        if (scale is not (0 or 1)) await screen.Send("Page.addScriptToEvaluateOnNewDocument", new { source = "delete ResizeObserverEntry.prototype.devicePixelContentBoxSize;" });
         if (hand == Hand.Gamepad) await screen.Send("Page.addScriptToEvaluateOnNewDocument", new { source = FakePad });
         await browser.Send("Browser.setDownloadBehavior", new { behavior = "allow", downloadPath = screen._downloads });
         if (slower != 1) await screen.Send("Emulation.setCPUThrottlingRate", new { rate = slower });
