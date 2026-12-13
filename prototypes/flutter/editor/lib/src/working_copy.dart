@@ -59,6 +59,11 @@ final class WorkingCopy extends ChangeNotifier {
     if (!continues) _undo.add((label: label, json: _json));
     _gesture = gesture;
     _redo.clear();
+    // Dragging something back to where it started leaves nothing to undo.
+    if (continues && encodePack(_undo.last.json) == nextText) {
+      _undo.removeLast();
+      _gesture = null;
+    }
     _show(next, check);
     return null;
   }

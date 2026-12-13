@@ -70,8 +70,8 @@ sealed class Shape {
   const Shape();
 }
 
-final class Text extends Shape {
-  const Text();
+final class PlainText extends Shape {
+  const PlainText();
 }
 
 final class Flag extends Shape {
@@ -139,9 +139,9 @@ const _stat = WholeNumber(least: 0);
 const _tile = NumberPair('Column', 'Row');
 
 const unitShape = Fields({
-  'id': Text(),
-  'sprite': Text(),
-  'name': Text(),
+  'id': PlainText(),
+  'sprite': PlainText(),
+  'name': PlainText(),
   'faction': Reference(ReferenceKind.faction),
   'tile': _tile,
   'hp': WholeNumber(least: 1),
@@ -159,22 +159,22 @@ const unitShape = Fields({
 
 const packShape = Fields({
   'format_version': WholeNumber(),
-  'id': Text(),
-  'name': Text(),
-  'pack_version': Text(),
-  'status': Text(),
+  'id': PlainText(),
+  'name': PlainText(),
+  'pack_version': PlainText(),
+  'status': PlainText(),
   'terrain': Named(
     Fields({
-      'id': Text(),
+      'id': PlainText(),
       'cost': WholeNumber(least: 0, orNull: true),
       'defense': WholeNumber(),
       'dodge': WholeNumber(),
     }),
   ),
-  'grid': ListOf(Text()),
+  'grid': ListOf(PlainText()),
   'weapons': Named(
     Fields({
-      'name': Text(),
+      'name': PlainText(),
       'might': _stat,
       'hit': _stat,
       'crit': _stat,
@@ -194,8 +194,8 @@ const packShape = Fields({
   ),
   'factions': ListOf(
     Fields({
-      'id': Text(),
-      'alliance': Text(),
+      'id': PlainText(),
+      'alliance': PlainText(),
       'controller': Choice(['person', 'ai']),
     }),
   ),
@@ -204,17 +204,17 @@ const packShape = Fields({
     Fields({
       'victory': ListOf(
         Tagged({
-          'seize': Fields({'type': Text(), 'tile': _tile}),
+          'seize': Fields({'type': PlainText(), 'tile': _tile}),
         }),
       ),
       'defeat': ListOf(
         Tagged({
           'protect': Fields({
-            'type': Text(),
+            'type': PlainText(),
             'unit': Reference(ReferenceKind.unit),
           }),
           'turn_limit': Fields({
-            'type': Text(),
+            'type': PlainText(),
             'turns': WholeNumber(least: 1),
           }),
         }),
@@ -270,7 +270,7 @@ Iterable<PackProblem> _shapeProblems(
   String at,
 ) sync* {
   final fits = switch (shape) {
-    Text() || Choice() || Reference() => json is String,
+    PlainText() || Choice() || Reference() => json is String,
     Flag() => json is bool,
     WholeNumber(:final orNull) => json is int || (orNull && json == null),
     NumberPair() => json is List && json.length == 2 && json.every(_isWhole),
