@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { parseScripts } from "../src/play/scripts.ts";
 import { ordersGiven, resume, suspend } from "../src/play/suspend.ts";
 import { commit, startBattle, toBattleLog } from "../src/simulation/index.ts";
-import { readShared, reference } from "./helpers.ts";
+import { packWith, readShared, reference } from "./helpers.ts";
 
 test("every script can stop after any order and continue to the same log", () => {
   for (const { id, seed, setup, actions } of parseScripts(readShared("action-scripts.json"))) {
@@ -35,6 +35,7 @@ test("a damaged, newer or impossible kept battle is ignored", () => {
     changed({ format_version: 2 }),
     changed({ pack: {} }),
     changed({ pack: { ...reference, units: [] } }),
+    changed({ pack: packWith({ lancer: { tile: [2, 3] } }) }), // On a wall.
     changed({ script: { ...script, actions: [...script.actions, ...script.actions] } }),
   ])
     assert.equal(resume(bad), null);

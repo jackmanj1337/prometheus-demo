@@ -19,7 +19,7 @@
     "player": "node scripts/build.ts && electron out/app/player.mjs",
     "web:build": "node scripts/build.ts --web",
     "web:serve": "node scripts/serve.ts",
-    "web:test": "node scripts/build.ts --web && node --test --test-concurrency=1 tests/interface/player.test.ts tests/interface/web.test.ts",
+    "web:test": "node scripts/build.ts --web && node --env-file=tests/interface/web.env --test --test-concurrency=1 tests/interface/player.test.ts tests/interface/web.test.ts",
     "package": "node scripts/build.ts && node scripts/package.ts",
     "measure": "node scripts/measure.ts",
     "dependencies": "node scripts/licences.ts",
