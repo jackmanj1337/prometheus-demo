@@ -3,17 +3,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { test } from "node:test";
 import { readPack } from "../../src/pack/index.ts";
-import {
-  commit,
-  findUnit,
-  runScript,
-  startBattle,
-  type Action,
-  type Pack,
-  type Script,
-} from "../../src/simulation/index.ts";
+import { runScript, type Pack, type Script } from "../../src/simulation/index.ts";
 import { readShared, reference } from "../helpers.ts";
-import { launch, milestone, type Editor } from "./driver.ts";
+import { launch, milestone, type AppUnderTest as Editor } from "./driver.ts";
+import { mouse, playScript, savedLog, settle } from "./hands.ts";
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
 const referenceFile = `--pack=${join(milestone, "reference-battle.json")}`;
@@ -35,22 +28,8 @@ async function setField(editor: Editor, label: string, value: string): Promise<v
   await field(editor, label).press("Enter");
 }
 
-/** Plays one action the way a person would: the unit, the tile, then the order. */
-async function play(editor: Editor, pack: Pack, battle: ReturnType<typeof startBattle>, action: Action) {
-  if (action.do === "end_phase") {
-    await editor.button("End turn").click();
-  } else {
-    await editor.clickTile(findUnit(battle, action.unit)!.tile);
-    await editor.clickTile(action.to);
-    const target = action.do === "attack" && pack.units.find((u) => u.id === action.target)!.name;
-    const name = target ? `Attack ${target}` : action.do === "seize" ? "Seize" : "Wait";
-    await editor.page.locator(".orders button", { hasText: name }).click();
-  }
-  return commit(battle, action).battle;
-}
-
 test("E1: each edit works with real clicks, and undoes and redoes", async (t) => {
-  const editor = await launch(t);
+  const editor = await launch(t, "editor");
   const { button, page } = editor;
   await editor.screenshot("welcome");
   await button("Start from the reference battle").click();
@@ -127,7 +106,7 @@ test("E1: each edit works with real clicks, and undoes and redoes", async (t) =>
 });
 
 test("typed values are checked, and a half-typed one is kept by Ctrl+S", async (t) => {
-  const editor = await launch(t);
+  const editor = await launch(t, "editor");
   await editor.button("Start from the reference battle").click();
   for (const bad of ["6.5", "", "x", "0"]) {
     await setField(editor, "HP", bad);
@@ -154,7 +133,7 @@ test("typed values are checked, and a half-typed one is kept by Ctrl+S", async (
 });
 
 test("E2: edit, launch, fight, reset and return leaves the pack the same", async (t) => {
-  const editor = await launch(t);
+  const editor = await launch(t, "editor");
   const { button, page } = editor;
   await button("Start from the reference battle").click();
   await button("Paint forest").click();
@@ -163,16 +142,23 @@ test("E2: edit, launch, fight, reset and return leaves the pack the same", async
 
   await page.getByLabel("Seed").fill("7");
   await button("Play").click();
+  await page.keyboard.press("Escape"); // Skips what is being shown.
   await button("End turn").click();
-  await page.getByText("Lancer moves to 1,5 and attacks Blade").waitFor();
+  await page.getByRole("dialog").getByRole("button", { name: "End turn", exact: true }).click();
+  await page.getByTestId("caption").getByText("Lancer moves to 1,5 and attacks Blade").waitFor();
+  await settle(editor);
   await editor.clickTile([1, 6]);
   await editor.clickTile([1, 6]);
   await editor.screenshot("play-menu");
-  await page.locator(".orders button", { hasText: "Attack Lancer" }).click();
+  await button("Attack").click();
+  await button("Attack Lancer").click();
   await page.getByText("Blade attacks Lancer").waitFor();
-  await button("Reset battle").click();
-  assert.equal(await page.getByTestId("turn").innerText(), "Turn 1: Player");
-  assert.equal(await page.getByTestId("events").locator("li").count(), 2);
+  await button("Menu").click();
+  await button("Restart battle").click();
+  await settle(editor);
+  assert.equal(await page.getByTestId("turn").innerText(), "Turn 1 of 8");
+  assert.equal(await page.locator(".history li").count(), 2);
+  await button("Menu").click();
   await button("Return to editing").click();
 
   assert.equal((await saveAs(editor, "after.json")).text, before.text);
@@ -180,7 +166,7 @@ test("E2: edit, launch, fight, reset and return leaves the pack the same", async
 });
 
 test("E3: a saved pack reopens with the same meaning", async (t) => {
-  const first = await launch(t, referenceFile);
+  const first = await launch(t, "editor", referenceFile);
   await first.page.locator(".board canvas").waitFor();
   const saved = await saveAs(first, "copy.json");
   assert.deepEqual(saved.pack, reference);
@@ -190,7 +176,7 @@ test("E3: a saved pack reopens with the same meaning", async (t) => {
   assert.equal(pack.units[3]!.name, "Lancer é “二”");
   await first.app.close();
 
-  const second = await launch(t, `--pack=${path}`);
+  const second = await launch(t, "editor", `--pack=${path}`);
   await second.page.getByTestId("title").getByText("renamed.json").waitFor();
   await second.clickTile([4, 4]);
   assert.equal(await field(second, "Name").inputValue(), "Lancer é “二”");
@@ -207,7 +193,7 @@ interface Expected {
 }
 
 test("E4: broken packs are refused, or shown where they can be fixed", async (t) => {
-  const editor = await launch(t);
+  const editor = await launch(t, "editor");
   const { button, page } = editor;
   await button("Start from the reference battle").click();
   await setField(editor, "HP", "33");
@@ -269,32 +255,24 @@ test("the preview plays FULL_win_from_start by hand in every skin, with the same
   const script = (readShared("action-scripts.json") as Script[]).find((s) => s.id === "FULL_win_from_start")!;
   const expected = runScript(reference, script);
   assert.equal(expected.result?.outcome, "victory");
-  const editor = await launch(t, referenceFile);
+  const editor = await launch(t, "editor", referenceFile);
   const { button, page } = editor;
   await page.getByLabel("Seed").fill(String(script.seed));
   await button("Play").click();
   for (const skin of ["skin-default.json", "skin-alternate.json", "skin-missing-image.json"]) {
     await page.getByLabel("Skin").selectOption(skin);
     await page.waitForFunction((file) => document.querySelector("select")?.value === file, skin);
-    let battle = startBattle(reference, script.seed);
-    for (const [i, action] of script.actions.entries()) {
-      battle = await play(editor, reference, battle, action);
-      if (i === 4) await editor.screenshot(`play-${skin.replace(".json", "")}`);
-    }
-    await page.getByText("Allies: victory (seize)").waitFor();
-    const path = join(editor.folder, `${skin}-log.json`);
-    await editor.answerSave(path);
-    await button("Save log").click();
-    await page.getByText(`Saved ${skin}-log.json.`).waitFor();
-    assert.deepEqual(readJson(path), JSON.parse(JSON.stringify(expected)), skin);
-    assert.equal(await button("End turn").isDisabled(), true);
-    if (skin === "skin-default.json") await editor.screenshot("victory");
-    await button("Reset battle").click();
+    await playScript(editor, reference, script, () => mouse(editor));
+    await page.getByTestId("result").getByText("Victory").waitFor();
+    await editor.screenshot(`play-${skin.replace(".json", "")}`);
+    assert.deepEqual(await savedLog(editor, `${skin}-log.json`), JSON.parse(JSON.stringify(expected)), skin);
+    assert.equal(await button("End turn").count(), 0);
+    await button("Play again").click();
   }
 });
 
 test("L1: a missing image shows a placeholder and a message, and skins change the map", async (t) => {
-  const editor = await launch(t, referenceFile);
+  const editor = await launch(t, "editor", referenceFile);
   const { page } = editor;
   await page.locator(".board canvas").waitFor();
   const ground = await editor.colourAt([7, 7]);
@@ -315,7 +293,7 @@ test("L1: a missing image shows a placeholder and a message, and skins change th
 });
 
 test("unsaved changes are never lost without asking", async (t) => {
-  const editor = await launch(t, referenceFile);
+  const editor = await launch(t, "editor", referenceFile);
   const { button, page } = editor;
   await page.locator(".board canvas").waitFor();
   await setField(editor, "HP", "40");
@@ -347,7 +325,7 @@ test("unsaved changes are never lost without asking", async (t) => {
 });
 
 test("a map larger than the window scrolls and can still be edited", async (t) => {
-  const editor = await launch(t);
+  const editor = await launch(t, "editor");
   const path = join(editor.folder, "large.json");
   const grid = Array.from({ length: 40 }, () => ".".repeat(60));
   writeFileSync(path, JSON.stringify({ ...reference, grid }));

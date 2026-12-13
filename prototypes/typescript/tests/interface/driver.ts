@@ -10,11 +10,13 @@ const root = join(import.meta.dirname, "..", "..");
 export const milestone = join(root, "..", "..", "milestone-0");
 const screenshots = join(root, "out", "screenshots");
 
-export interface Editor {
+export interface AppUnderTest {
   readonly app: ElectronApplication;
   readonly page: Page;
   readonly folder: string;
   readonly button: (name: string) => ReturnType<Page["getByRole"]>;
+  /** Where a tile is on the page, as shares of the tile from its top left. */
+  readonly point: (tile: Tile, across?: number, down?: number) => Promise<{ x: number; y: number }>;
   readonly clickTile: (tile: Tile) => Promise<void>;
   readonly dragTile: (from: Tile, to: Tile) => Promise<void>;
   readonly colourAt: (tile: Tile, across?: number, down?: number) => Promise<string>;
@@ -27,14 +29,18 @@ export interface Editor {
 }
 
 /**
- * Starts the built editor with real clicks and drawing. Only the operating
+ * Starts a built app with real clicks and drawing. Only the operating
  * system's own file and question dialogs are replaced, because a test cannot click those.
  */
-export async function launch(t: TestContext, ...args: string[]): Promise<Editor> {
-  const folder = mkdtempSync(join(tmpdir(), "prometheus-editor-"));
+export async function launch(
+  t: TestContext,
+  name: "editor" | "player",
+  ...args: string[]
+): Promise<AppUnderTest> {
+  const folder = mkdtempSync(join(tmpdir(), "prometheus-app-"));
   const app = await _electron.launch({
     executablePath: createRequire(import.meta.url)("electron") as string,
-    args: [root, `--user-data-dir=${join(folder, "profile")}`, ...args],
+    args: [join(root, "out", "app", `${name}.mjs`), `--user-data-dir=${join(folder, "profile")}`, ...args],
   });
   t.after(async () => {
     // Skips the unsaved changes question.
@@ -57,14 +63,17 @@ export async function launch(t: TestContext, ...args: string[]): Promise<Editor>
   const point = async (tile: Tile, across = 0.5, down = 0.5) => {
     const canvas = page.locator(".board canvas");
     await canvas.waitFor();
-    const size = Number(await canvas.getAttribute("data-tile"));
+    const [size, left, top] = (await canvas.evaluate((c) =>
+      ["tile", "left", "top"].map((name) => Number((c as HTMLElement).dataset[name])),
+    )) as [number, number, number];
     const box = (await canvas.boundingBox())!;
-    return { x: box.x + (tile[0] + 1 + across) * size, y: box.y + (tile[1] + 1 + down) * size };
+    return { x: box.x + left + (tile[0] + across) * size, y: box.y + top + (tile[1] + down) * size };
   };
   return {
     app,
     page,
     folder,
+    point,
     button: (name) => page.getByRole("button", { name, exact: true }),
     async clickTile(tile) {
       const { x, y } = await point(tile);

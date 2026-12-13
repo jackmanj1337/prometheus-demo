@@ -118,7 +118,7 @@ export function EditorBoard({ store, state, pack, art, problems }: Props) {
       selected: shown.units.find((u) => u.id === selected)?.tile ?? null,
       hover,
       problems: gesture ? [] : problemTiles(shown, problems),
-      showHealth: false,
+      mode: "edit",
     };
   }, [pack, gesture, selected, hover, problems]);
 

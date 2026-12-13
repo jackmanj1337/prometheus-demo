@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { wordFor } from "../play/words.ts";
 import { messageFor, playProblems, type Problem } from "../pack/index.ts";
 import type { Pack } from "../simulation/index.ts";
-import { artWarnings } from "./art.ts";
+import { parseSeed } from "./appStore.ts";
+import { ArtWarning, NoticeBox, SeedField, SkinPicker } from "./common.tsx";
 import { EditorBoard } from "./EditorBoard.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Preview } from "./Preview.tsx";
-import { parseSeed, type EditorState, type EditorStore } from "./store.ts";
-import { wordFor } from "./words.ts";
+import type { EditorState, EditorStore } from "./store.ts";
 
 /** Uses whatever is half typed, as clicking elsewhere would. */
 const finishTyping = () => (document.activeElement as HTMLElement | null)?.blur();
@@ -61,7 +62,8 @@ export function App({ store }: { readonly store: EditorStore }) {
   return (
     <main>
       <Toolbar store={store} state={state} title={title} blocked={problems.length > 0} />
-      <Messages store={store} state={state} pack={pack} />
+      <NoticeBox store={store} state={state} />
+      <ArtWarning state={state} pack={pack} />
       {!pack && (
         <section className="welcome">
           <h1>Prometheus editor</h1>
@@ -76,7 +78,7 @@ export function App({ store }: { readonly store: EditorStore }) {
           </div>
         </section>
       )}
-      {art && playing && <Preview store={store} art={art} pack={playing.pack} seed={playing.seed} />}
+      {art && playing && <Preview store={store} art={art} {...playing} />}
       {pack && art && !playing && (
         <div className="workspace">
           <Tools store={store} state={state} pack={pack} problems={problems} />
@@ -140,27 +142,10 @@ function Toolbar({ store, state, title, blocked }: ToolbarProps) {
       <span className="title" data-testid="title">
         {playing ? `Previewing ${title}` : title}
       </span>
-      <label>
-        Skin{" "}
-        <select value={state.skin} onChange={(e) => void store.chooseSkin(e.target.value)}>
-          {state.skins.map((file) => (
-            <option key={file} value={file}>
-              {wordFor(file.replace(/^skin-|\.json$/g, "").replaceAll("-", " "))}
-            </option>
-          ))}
-        </select>
-      </label>
+      <SkinPicker store={store} state={state} />
       {copy && !playing && (
         <>
-          <label>
-            Seed{" "}
-            <input
-              className="number"
-              aria-invalid={badSeed}
-              value={state.seed}
-              onChange={(e) => store.set({ seed: e.target.value })}
-            />
-          </label>
+          <SeedField value={state.seed} onChange={(seed) => store.set({ seed })} />
           <button
             className="primary"
             disabled={blocked || badSeed}
@@ -178,32 +163,6 @@ function Toolbar({ store, state, title, blocked }: ToolbarProps) {
         </>
       )}
     </header>
-  );
-}
-
-interface MessagesProps {
-  readonly store: EditorStore;
-  readonly state: EditorState;
-  readonly pack: Pack | null;
-}
-
-function Messages({ store, state, pack }: MessagesProps) {
-  const { art, notice } = state;
-  const warnings = useMemo(() => (art && pack ? artWarnings(art, pack) : []), [art, pack]);
-  return (
-    <div className="messages">
-      {notice && (
-        <p className={`notice ${notice.tone}`} role={notice.tone === "bad" ? "alert" : "status"}>
-          {notice.text}
-          <button onClick={() => store.set({ notice: null })}>Dismiss</button>
-        </p>
-      )}
-      {warnings.length > 0 && (
-        <p className="notice warn" role="status" data-testid="art-warning">
-          {warnings.join(" ")} A magenta placeholder is shown. Play still works.
-        </p>
-      )}
-    </div>
   );
 }
 

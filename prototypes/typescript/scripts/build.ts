@@ -1,4 +1,4 @@
-/** Builds the desktop editor into out/app. */
+/** Builds the desktop editor and player app into out/app. */
 import { cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import react from "@vitejs/plugin-react";
@@ -16,10 +16,18 @@ await build({
   base: "./",
   plugins: [react()],
   resolve: { alias: { "@shared": shared } },
-  build: { outDir: join(output, "interface"), emptyOutDir: false, chunkSizeWarningLimit: 2000 },
+  build: {
+    outDir: join(output, "interface"),
+    emptyOutDir: false,
+    chunkSizeWarningLimit: 2000,
+    rolldownOptions: {
+      input: ["index.html", "player.html"].map((page) => join(root, "src", "interface", page)),
+    },
+  },
 });
 for (const [name, format, extension] of [
-  ["main", "es", "mjs"],
+  ["editor", "es", "mjs"],
+  ["player", "es", "mjs"],
   ["preload", "cjs", "cjs"], // Electron's sandbox only loads CommonJS here.
 ] as const)
   await build({

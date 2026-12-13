@@ -19,7 +19,7 @@ import {
 import type { Objectives } from "../simulation/index.ts";
 import { Choice, Field, ProblemSpot, type Editing } from "./Field.tsx";
 import type { Tab, Tool } from "./store.ts";
-import { wordFor } from "./words.ts";
+import { wordFor } from "../play/words.ts";
 
 const TABS: readonly (readonly [Tab, string])[] = [
   ["unit", "Unit"],
