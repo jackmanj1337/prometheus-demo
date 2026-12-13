@@ -35,6 +35,8 @@ Each prototype will add its own setup and build commands in its folder.
 
 Nothing here is automatically part of the main Prometheus project. Rules, numbers, formats, art and code each need a separate review first.
 
-## Permissions
+## Credits and licence
 
-The art is CC0. See [its sources](milestone-0/art/SOURCES.md). No licence has been chosen for the code and documents yet, so the usual copyright rules apply to them.
+Art: [MiniWorld Sprites](https://merchant-shade.itch.io/16x16-mini-world-sprites) by [Shade (Kurt Gabriel Sotelo)](https://merchant-shade.itch.io/), with [octoshrimpy](https://octoshrimpy.itch.io), released under CC0. [Full credits](milestone-0/art/SOURCES.md).
+
+Code and documents: [MIT](LICENSE). The art stays under CC0.

@@ -1,10 +1,16 @@
-# Art sources
+# Art credits
 
-All 18 images come from **MiniWorld Sprites by Shade (Havi Averilla)**, released under **CC0**. Credit is a courtesy, not a requirement.
+All 18 images come from **MiniWorld Sprites** by **Shade (Kurt Gabriel Sotelo)**, with **octoshrimpy** listed as co-author on itch.io. Thank you both.
 
-- Licence checked 2026-12-12 at [OpenGameArt](https://opengameart.org/content/miniworld-sprites) and [itch.io](https://merchant-shade.itch.io/16x16-mini-world-sprites).
-- The crops were copied unchanged from `Project_Prometheus_Campaign_Pack_0`, `main` at `4398bf84`, which records how each was made.
-- Pack 0's original text and data are not yet licensed. None of it is used here.
+| | |
+| --- | --- |
+| Original artwork | [itch.io](https://merchant-shade.itch.io/16x16-mini-world-sprites), [OpenGameArt](https://opengameart.org/content/miniworld-sprites) |
+| Artists | [Shade on itch.io](https://merchant-shade.itch.io/), [Shade on OpenGameArt](https://opengameart.org/users/shade-1), [octoshrimpy](https://octoshrimpy.itch.io) |
+| Licence | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), checked on both pages on 2026-12-12. Credit is appreciated, not required. |
+
+The images were cropped and arranged for this demo. The knights are recoloured spearmen, and the forest places a tree over grass. `milestone-0/preview.png` is made from the same art.
+
+"Original" below is the file path inside the artist's download.
 
 | File | Original | Change |
 | --- | --- | --- |
