@@ -1,0 +1,30 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    5,
+    1
+   ],
+   "to": [
+    6,
+    1
+   ],
+   "do": "wait",
+   "target": null
+  }
+ ]
+}

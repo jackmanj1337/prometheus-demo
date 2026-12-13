@@ -1,0 +1,78 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    1,
+    2
+   ],
+   "to": [
+    1,
+    2
+   ],
+   "do": "attack",
+   "target": "keep_guard"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 78,
+   "hit_rolls": [
+    55,
+    98
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 93,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 22
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "blade",
+   "hit_chance": 79,
+   "hit_rolls": [
+    39,
+    93
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 50,
+   "crit": false,
+   "damage": 10,
+   "hp_left": 10
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "keep_guard",
+   "hit_chance": 78,
+   "hit_rolls": [
+    57,
+    39
+   ],
+   "hit": true,
+   "crit_chance": 8,
+   "crit_roll": 95,
+   "crit": false,
+   "damage": 0,
+   "hp_left": 22
+  }
+ ]
+}

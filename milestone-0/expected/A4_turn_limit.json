@@ -1,0 +1,116 @@
+{
+ "rejected": [],
+ "result": {
+  "alliance": "allies",
+  "outcome": "defeat",
+  "reason": "turn_limit"
+ },
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 8
+  },
+  {
+   "event": "phase_start",
+   "turn": 8,
+   "faction": "player"
+  },
+  {
+   "event": "phase_end",
+   "turn": 8,
+   "faction": "player"
+  },
+  {
+   "event": "phase_start",
+   "turn": 8,
+   "faction": "enemy"
+  },
+  {
+   "event": "action",
+   "unit": "lancer",
+   "from": [
+    4,
+    4
+   ],
+   "to": [
+    1,
+    5
+   ],
+   "do": "attack",
+   "target": "blade"
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "blade",
+   "hit_chance": 82,
+   "hit_rolls": [
+    78,
+    76
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 98,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 11
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    4,
+    89
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 8,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 14
+  },
+  {
+   "event": "action",
+   "unit": "archer",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    3,
+    4
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "action",
+   "unit": "keep_guard",
+   "from": [
+    6,
+    1
+   ],
+   "to": [
+    3,
+    1
+   ],
+   "do": "wait",
+   "target": null
+  },
+  {
+   "event": "phase_end",
+   "turn": 8,
+   "faction": "enemy"
+  },
+  {
+   "event": "battle_end",
+   "turn": 9,
+   "alliance": "allies",
+   "outcome": "defeat",
+   "reason": "turn_limit"
+  }
+ ]
+}

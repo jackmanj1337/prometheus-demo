@@ -1,0 +1,50 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 9,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "mage",
+   "from": [
+    6,
+    3
+   ],
+   "to": [
+    6,
+    3
+   ],
+   "do": "attack",
+   "target": "keep_guard"
+  },
+  {
+   "event": "strike",
+   "attacker": "mage",
+   "defender": "keep_guard",
+   "hit_chance": 97,
+   "hit_rolls": [
+    77,
+    12
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 0,
+   "crit": true,
+   "damage": 27,
+   "hp_left": 0
+  },
+  {
+   "event": "defeated",
+   "unit": "keep_guard"
+  }
+ ]
+}

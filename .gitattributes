@@ -1,0 +1,4 @@
+# The last rule wins: frozen files must stay byte-for-byte identical on every system.
+* text=auto eol=lf
+*.png binary
+milestone-0/** -text

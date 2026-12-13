@@ -1,0 +1,62 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 71,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "blade",
+   "from": [
+    3,
+    4
+   ],
+   "to": [
+    3,
+    4
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "blade",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    51,
+    75
+   ],
+   "hit": true,
+   "crit_chance": 7,
+   "crit_roll": 7,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 14
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "blade",
+   "hit_chance": 82,
+   "hit_rolls": [
+    72,
+    91
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 73,
+   "crit": false,
+   "damage": 9,
+   "hp_left": 11
+  }
+ ]
+}

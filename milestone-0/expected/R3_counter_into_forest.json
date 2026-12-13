@@ -1,0 +1,62 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    4,
+    5
+   ],
+   "to": [
+    4,
+    5
+   ],
+   "do": "attack",
+   "target": "lancer"
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "lancer",
+   "hit_chance": 86,
+   "hit_rolls": [
+    15,
+    66
+   ],
+   "hit": true,
+   "crit_chance": 2,
+   "crit_roll": 53,
+   "crit": false,
+   "damage": 7,
+   "hp_left": 11
+  },
+  {
+   "event": "strike",
+   "attacker": "lancer",
+   "defender": "captain",
+   "hit_chance": 57,
+   "hit_rolls": [
+    44,
+    50
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 98,
+   "crit": false,
+   "damage": 5,
+   "hp_left": 15
+  }
+ ]
+}

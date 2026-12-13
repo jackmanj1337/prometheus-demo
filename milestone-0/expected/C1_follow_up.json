@@ -1,0 +1,78 @@
+{
+ "rejected": [],
+ "result": null,
+ "log": [
+  {
+   "event": "battle_start",
+   "seed": 1,
+   "turn": 1
+  },
+  {
+   "event": "phase_start",
+   "turn": 1,
+   "faction": "player"
+  },
+  {
+   "event": "action",
+   "unit": "captain",
+   "from": [
+    6,
+    2
+   ],
+   "to": [
+    6,
+    2
+   ],
+   "do": "attack",
+   "target": "keep_guard"
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    10,
+    98
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 34,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 18
+  },
+  {
+   "event": "strike",
+   "attacker": "keep_guard",
+   "defender": "captain",
+   "hit_chance": 69,
+   "hit_rolls": [
+    37,
+    99
+   ],
+   "hit": true,
+   "crit_chance": 0,
+   "crit_roll": 83,
+   "crit": false,
+   "damage": 7,
+   "hp_left": 13
+  },
+  {
+   "event": "strike",
+   "attacker": "captain",
+   "defender": "keep_guard",
+   "hit_chance": 93,
+   "hit_rolls": [
+    62,
+    31
+   ],
+   "hit": true,
+   "crit_chance": 3,
+   "crit_roll": 41,
+   "crit": false,
+   "damage": 4,
+   "hp_left": 14
+  }
+ ]
+}
