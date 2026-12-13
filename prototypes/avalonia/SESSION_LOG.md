@@ -74,8 +74,8 @@ No expected log settles these, unless stated. "Could also mean" is the other rea
 | | |
 | --- | --- |
 | Started | 2026-12-12 22:25 (UTC-8) |
-| Finished | 2026-12-12 22:50 (UTC-8) |
-| Active time | About 25 minutes. No limits reached, so no stops or restarts. |
+| Finished | 2026-12-12 22:49 (UTC-8) |
+| Active time | About 24 minutes. No limits reached, so no stops or restarts. |
 | Human help | None after the brief |
 
 **State:** finished. Session 3 can build the player app on `Prometheus.Presentation`, which already has the board, skins and battle session.
@@ -122,7 +122,7 @@ All are fixed.
 
 - By a test: clicking a unit in the list stopped the editor with an error, because the list was rebuilt while it was reporting the click.
 - By a test: after a skin was refused, the list still showed it as selected.
-- By looking at screenshots: health bars covered the team rings. Health is now in the tile's top corner, and a test checks the ring's colour.
+- By looking at screenshots: health bars covered the team rings. Health is now in the tile's top corner, and a test checks the ring's colour. The objective's border also covered most of a ring, so it is now drawn under the unit.
 - In session 1's runner: it played packs with play-blocking problems. It now refuses them for a script without a `setup`, which settles the last guess in session 1's table.
 
 ### Guesses

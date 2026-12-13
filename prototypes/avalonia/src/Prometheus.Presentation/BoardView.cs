@@ -110,12 +110,13 @@ public sealed class BoardView : Control
         foreach (var tile in scene.Reachable) context.FillRectangle(ReachableFill, Area(tile));
         foreach (var tile in scene.Targets) context.FillRectangle(TargetFill, Area(tile));
 
+        // Under the units, so that the border and the team ring both show.
+        foreach (var tile in objectives) Outline(context, Area(tile), Brushes.Gold, 1.2);
+
         // Lower rows last, because a sprite may overlap the tile above it.
         var units = scene.Units.Where(u => OnMap(u.Tile)).OrderBy(u => u.Tile.Row).ToList();
         foreach (var unit in units) DrawUnit(context, skin, unit, Area(unit.Tile));
 
-        // Borders go over the units, so a unit never hides the objective or a problem.
-        foreach (var tile in objectives) Outline(context, Area(tile), Brushes.Gold, 1.2);
         if (scene.Selected is { } selected && OnMap(selected)) Outline(context, Area(selected).Deflate(1), Brushes.White, 0.9);
         if (scene.Destination is { } destination) Outline(context, Area(destination).Deflate(1), Brushes.Cyan, 0.9);
         foreach (var unit in units) DrawHealth(context, unit, Area(unit.Tile));
