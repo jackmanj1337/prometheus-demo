@@ -14,9 +14,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BATTLE = HERE / "battle"
-APPS = [HERE / "board", HERE / "editor"]
+APPS = [HERE / "board", HERE / "play", HERE / "editor", HERE / "player"]
 MILESTONE = ROOT / "milestone-0"
 LOGS = HERE / "build" / "logs"
+# Logs that the player app's tests save through its interface.
+PLAYED = HERE / "player" / "build" / "played"
 
 
 def run(title, *command, cwd=BATTLE):
@@ -26,8 +28,48 @@ def run(title, *command, cwd=BATTLE):
         sys.exit(f"FAILED: {title} (exit code {code})")
 
 
+def run_flutter_tests(title, flutter, cwd):
+    """Require the final "All tests passed" too.
+
+    On a full disk, a test file once failed to load and Flutter still exited
+    with 0.
+    """
+    print(f"\n== {title}", flush=True)
+    command = [flutter, "test", "--no-pub"]
+    last = ""
+    with subprocess.Popen(
+        command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace",
+    ) as process:
+        for line in process.stdout:
+            print(line.encode("ascii", "replace").decode(), end="", flush=True)
+            last = line.strip() or last
+    if process.returncode or "All tests passed" not in last or " -" in last.split(": ")[0]:
+        sys.exit(f"FAILED: {title} (exit code {process.returncode}, ended with: {last})")
+
+
 def read_logs(folder):
     return {path.name: path.read_bytes() for path in folder.glob("*.json")}
+
+
+def compare_played(shared, headless):
+    """Compare the logs saved in the player app with the frozen ones.
+
+    The app cannot give an illegal command, so the scripts that need one keep
+    the headless runner's log.
+    """
+    played = read_logs(PLAYED)
+    full = played.get("FULL_win_from_start.json")
+    copies = [name for name in played if name.startswith("FULL_win_from_start-")]
+    if not full or not copies or any(played[name] != full for name in copies):
+        sys.exit("FAILED: the full battle differs between kinds of input, sizes or skins")
+    folder = LOGS / "player"
+    shutil.copytree(headless, folder)
+    scripts = [name for name in played if name not in copies]
+    for name in scripts:
+        (folder / name).write_bytes(played[name])
+    run("Logs saved in the player app", sys.executable, shared, "compare", folder, cwd=ROOT)
+    print(f"{len(scripts)} of these came from the player app, and {len(copies)} more full battles were identical.")
 
 
 def main():
@@ -63,12 +105,16 @@ def main():
     if not first or first != second:
         sys.exit("FAILED: two separate runs wrote different logs")
 
+    shutil.rmtree(PLAYED, ignore_errors=True)
     for app in [] if options.rules_only else APPS:
         name = app.name
         run(f"Packages: {name}", flutter, "pub", "get", "--enforce-lockfile", cwd=app)
         run(f"Formatting: {name}", dart, "format", "--output=none", "--set-exit-if-changed", ".", cwd=app)
         run(f"Analysis: {name}", flutter, "analyze", "--no-pub", cwd=app)
-        run(f"Tests: {name}", flutter, "test", "--no-pub", cwd=app)
+        run_flutter_tests(f"Tests: {name}", flutter, app)
+
+    if not options.rules_only:
+        compare_played(shared, folders[0])
 
     scope = "Rules only. " if options.rules_only else ""
     print(f"\nAll checks passed. {scope}{len(first)} logs were identical in two separate runs.")

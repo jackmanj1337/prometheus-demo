@@ -53,17 +53,19 @@ void main() {
     expect(jsonEncode(readJson(path)), jsonEncode(referenceJson()));
 
     await tester.click('Play');
-    await tester.type('Seed', '329');
-    await tester.click('Reset battle');
+    await tester.restart(329);
     await tester.clickTile(0, 7);
     await tester.clickTile(2, 5);
     await tester.click('Wait');
+    await tester.skip();
     await tester.clickTile(1, 6);
     await picture(tester, '04-preview-reachable');
     await tester.clickTile(3, 4);
-    await picture(tester, '05-preview-forecast');
     await tester.click('Attack Lancer');
-    await tester.click('End turn');
+    await picture(tester, '05-preview-forecast');
+    await tester.click('Attack');
+    await tester.skip();
+    await tester.endTurn();
     await picture(tester, '06-preview-turn-2');
     await tester.click('Return to editor');
 

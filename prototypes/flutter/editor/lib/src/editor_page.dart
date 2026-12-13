@@ -6,14 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_board/board.dart';
+import 'package:prometheus_play/play.dart';
 
 import 'edits.dart';
-import 'file_dialog.dart';
-import 'files.dart';
 import 'pack_form.dart';
 import 'preview_page.dart';
-import 'skin_choice.dart';
-import 'skin_controls.dart';
 import 'working_copy.dart';
 
 class EditorApp extends StatelessWidget {
@@ -150,18 +147,13 @@ class _EditorPageState extends State<EditorPage> {
   Future<void> _open(String path) async {
     final WorkingCopy opened;
     try {
-      opened = openPack(path);
+      opened = WorkingCopy(readPackFile(path));
     } catch (error) {
-      final reason = switch (error) {
-        FormatException(:final message) ||
-        FileSystemException(:final message) => message,
-        _ => '$error',
-      };
       await showDialog<void>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text('${fileNameOf(path)} cannot be opened'),
-          content: Text(reason),
+          content: Text(reasonFor(error)),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),

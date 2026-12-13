@@ -4,9 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:prometheus_battle/battle.dart';
 import 'package:prometheus_editor/src/edits.dart';
-import 'package:prometheus_editor/src/files.dart';
-import 'package:prometheus_editor/src/preview_session.dart';
 import 'package:prometheus_editor/src/working_copy.dart';
+import 'package:prometheus_play/play.dart';
 
 import 'support.dart';
 
@@ -121,7 +120,7 @@ void main() {
   group('files', () {
     test('saving and reopening keeps the meaning', () {
       final path = copyOf('reference-battle.json');
-      final opened = openPack(path);
+      final opened = WorkingCopy(readPackFile(path));
       writeFileSafely(path, opened.text);
       expect(jsonEncode(readJson(path)), jsonEncode(referenceJson()));
       expect(Directory(folderOf(path)).listSync(), hasLength(1));
@@ -138,7 +137,7 @@ void main() {
 
     test('refuses what cannot open, with a reason', () {
       expect(
-        () => openPack(milestonePath('broken-packs/wrong_type.json')),
+        () => readPackFile(milestonePath('broken-packs/wrong_type.json')),
         throwsA(
           isFormatException.having(
             (error) => error.message,
@@ -148,69 +147,9 @@ void main() {
         ),
       );
       expect(
-        () => openPack(milestonePath('specification.md')),
+        () => readPackFile(milestonePath('specification.md')),
         throwsFormatException,
       );
-    });
-  });
-
-  group('preview', () {
-    final scripts = (jsonDecode(
-      File(milestonePath('action-scripts.json')).readAsStringSync(),
-    ) as List).map(jsonObject);
-
-    /// Presses the tiles and buttons a person would for [script].
-    void play(PreviewSession session, BattleScript script) {
-      for (final command in script.commands) {
-        switch (command) {
-          case EndPhase():
-            session.endTurn();
-          case UnitCommand(:final unit, :final to, :final kind, :final target):
-            session
-              ..press(session.battle.livingUnit(unit)!.tile)
-              ..press(to);
-            if (target == null) {
-              session.act(kind);
-            } else {
-              session.press(session.battle.livingUnit(target)!.tile);
-            }
-        }
-      }
-    }
-
-    test('writes the same logs as the headless runner', () {
-      for (final json in scripts.where((s) => s['setup'] == null)) {
-        final script = BattleScript.fromJson(json);
-        final session = PreviewSession(copy.pack, seed: script.seed);
-        play(session, script);
-        final log = jsonDecode(session.logText);
-        expect(log, runScript(copy.pack, script), reason: script.id);
-        session.reset(script.seed);
-        play(session, script);
-        expect(jsonDecode(session.logText), log, reason: 'after reset');
-      }
-    });
-
-    test('cancelling a move commits nothing', () {
-      final session = PreviewSession(copy.pack);
-      final before = session.logText;
-      session
-        ..press(at(1, 6))
-        ..press(at(3, 4));
-      expect(session.targets.single.id, 'lancer');
-      expect(session.canSeize, isFalse);
-      session.cancel();
-      expect(session.logText, before);
-      expect(session.selected, isNull);
-    });
-
-    test('never changes the pack', () {
-      final before = copy.text;
-      final script = BattleScript.fromJson(
-        scripts.firstWhere((s) => s['id'] == 'FULL_win_from_start'),
-      );
-      play(PreviewSession(copy.pack, seed: script.seed), script);
-      expect(copy.text, before);
     });
   });
 }

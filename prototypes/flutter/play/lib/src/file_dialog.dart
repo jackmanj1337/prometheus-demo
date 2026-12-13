@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
+import 'compact_dialog.dart';
 import 'files.dart';
 
 /// Asks for a JSON file to open, or a place to save when [saveAs] gives a
@@ -122,10 +123,24 @@ class _FileDialogState extends State<_FileDialog> {
   @override
   Widget build(BuildContext context) {
     final replacing = _replacing;
-    return AlertDialog(
-      title: Text(widget.title),
-      content: SizedBox(
-        width: 620,
+    return CompactDialog(
+      title: widget.title,
+      width: 660,
+      actions: [
+        TextButton(
+          style: touchable,
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        if (_isSaving)
+          FilledButton(
+            style: touchable,
+            autofocus: true,
+            onPressed: _save,
+            child: Text(replacing == null ? 'Save' : 'Replace'),
+          ),
+      ],
+      child: SizedBox(
         height: 420,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -157,10 +172,23 @@ class _FileDialogState extends State<_FileDialog> {
                 type: MaterialType.transparency,
                 child: ListView(
                   children: [
-                    for (final folder in _folders)
-                      _entry(Icons.folder, folder, _show),
-                    for (final file in _files)
-                      _entry(Icons.description_outlined, file, _pick),
+                    for (final (index, path) in [
+                      ..._folders,
+                      ..._files,
+                    ].indexed)
+                      ListTile(
+                        dense: true,
+                        // Gives a controller somewhere to start.
+                        autofocus: index == 0 && !_isSaving,
+                        leading: Icon(
+                          index < _folders.length
+                              ? Icons.folder
+                              : Icons.description_outlined,
+                        ),
+                        title: Text(fileNameOf(path)),
+                        onTap: () =>
+                            index < _folders.length ? _show(path) : _pick(path),
+                      ),
                     if (_folders.isEmpty && _files.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(16),
@@ -174,7 +202,6 @@ class _FileDialogState extends State<_FileDialog> {
               TextField(
                 key: const ValueKey('file name'),
                 controller: _nameText,
-                autofocus: true,
                 onChanged: (_) => setState(() => _replacing = null),
                 onSubmitted: (_) => _save(),
                 decoration: const InputDecoration(labelText: 'File name'),
@@ -190,28 +217,9 @@ class _FileDialogState extends State<_FileDialog> {
           ],
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
-        ),
-        if (_isSaving)
-          FilledButton(
-            onPressed: _save,
-            child: Text(replacing == null ? 'Save' : 'Replace'),
-          ),
-      ],
     );
   }
 
   static String? _replacingMessage(String? path) =>
       path == null ? null : '${fileNameOf(path)} already exists. Replace it?';
-
-  Widget _entry(IconData icon, String path, ValueChanged<String> onTap) =>
-      ListTile(
-        dense: true,
-        leading: Icon(icon),
-        title: Text(fileNameOf(path)),
-        onTap: () => onTap(path),
-      );
 }
