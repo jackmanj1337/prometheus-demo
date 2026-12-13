@@ -1,0 +1,7 @@
+{
+  // Checked on its own with no Node or browser types, so the rules cannot
+  // quietly come to depend on files, a screen or an interface.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": [] },
+  "include": ["."]
+}
