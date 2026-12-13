@@ -156,3 +156,86 @@ No shared file settles these. "Could also mean" is the other reading.
 | Which seed the preview starts with | 1, then the last one used until the editor closes | A random one |
 | Whether the preview ends the turn when all units have acted | No, a person always does | End it automatically |
 | Opening the supplied battle | It opens as an unsaved copy, so Save asks where to put it | Save over the supplied file |
+
+## Session 3: player app
+
+| | |
+| --- | --- |
+| Started | 2026-12-12 23:02 (UTC-8) |
+| Stopped by a usage limit | About 23:08, with the turn steps and replay written but not yet built or committed |
+| Restarted | 2026-12-13 01:30, from `git status` and the files in the folder |
+| Finished | 2026-12-13 01:54 |
+| Active time | About 30 minutes, without the limit |
+| Human help | None after the brief, apart from being told to continue after the limit |
+
+**State:** finished. Session 4 can add a browser host beside `Prometheus.Player.Desktop` that fills in `Platform`. The supplied battle, skins and test starts are already embedded, and files are read as streams.
+
+**Resume:** read this file and `git status`, then run `python prototypes/avalonia/check.py` from the repository folder.
+
+### Results
+
+| Check | Result |
+| --- | --- |
+| `check.py`, Windows 11 | Passes in about 60 seconds, up from 22. Nearly all of it is the window tests. This is well over the ten-second target. |
+| Rule, validation and runner tests | 116 of 116 pass |
+| Editor tests | 51 of 51 pass, now with the player's battle screen as the preview |
+| Player tests, Windows 11 | 74 of 74 pass |
+| Player tests, Ubuntu under WSL 2 | Built on Windows. 74 of 74 pass. |
+| Shared logs and broken packs, headless | 18 of 18 and 14 of 14 |
+| A1 to A6 | Pass through the player app's window |
+| A7, player app | 16 of 18 scripts played by simulated touch at 844 by 390. The logs saved by the app match `expected/`. The other two, `A2_ineligible_rejected` and `R8_rejections`, need an illegal action, which the menus never offer. The headless runner covers those. |
+| A8 | `FULL_win_from_start` played with a forecast opened and the move cancelled before every attack. The saved log matches. |
+| U1 | At 1280 by 800 and 844 by 390, tests walk through each kind of screen and check that no word, button or tile is cut off. Screenshots at both sizes were also looked at. Buttons and tiles are at least 44 units, also at 125, 150, 200 and 300% scaling. |
+| U2, simulated only | The full battle was finished by mouse alone, touch alone, gamepad alone and keyboard alone, and again changing device at every action |
+| L1 | The full battle gives the same log when the skin changes before every action. The missing image is announced and shows a placeholder. |
+| Menus | From every reachable tile at the start of all 18 scripts, the menu offers every legal action and no other |
+| Real player window | On Windows 11 at 125% scaling it opened at 844 by 390, and its start screen looked right. On Ubuntu under WSL 2 it opened and kept running, but nobody looked at it. |
+
+### Not tested
+
+- **A real touch screen, a real gamepad and a person with a mouse.** All input above was simulated inside the program.
+- Gamepads were tested in two halves: the app with made-up button states, and SDL's own virtual gamepad through the code that reads SDL. No physical gamepad has been connected, and the whole chain has not been run together.
+- The real Open dialog in the player app. Tests replace it with fixed answers. The folder that saved logs go to by default has not been used either. Tests save to a temporary folder.
+- Battles in the real window. Only its start screen was seen. The battle screenshots come from the same window drawn without a screen.
+- Maps of other sizes by eye. A much larger map would shrink, because the board does not scroll.
+- Linux outside WSL, the SDK on Linux, macOS, and any browser.
+- Screen readers in the player app.
+
+### Failed attempts
+
+- Twice, a shell command that created many files was too long for Windows, as in both earlier sessions. The files were then written one at a time.
+- The first gamepad tests stalled, because timers do not run while a test only empties the job queue. The tests now run a real message loop for a moment.
+
+### Defects found
+
+All are fixed, and the first two now have tests.
+
+- By looking at screenshots: with a gamepad, the Stay here button looked chosen while A was acting on the map.
+- By looking at screenshots: the log did not always scroll to the latest event.
+- By looking at screenshots: the damage number covered the health it had just changed.
+- By looking at screenshots: blue tiles looked green on grass. The blue is now stronger.
+- By looking at the real window: at 125% scaling, tiles at 844 by 390 would have been only 38 units wide. The board now allows half steps in scale when tiles would be too small for a finger.
+
+### Suggested CI changes
+
+Not made, as the brief asks. Add a job on Windows and Ubuntu that installs the .NET 10 SDK and runs `python prototypes/avalonia/check.py`. If a minute is too long for every commit, run only `dotnet test tests/Prometheus.Simulation.Tests -c Release` on pushes and the whole check on pull requests.
+
+### Guesses
+
+No shared file settles these. "Could also mean" is the other reading.
+
+| Unclear | Assumed | Could also mean |
+| --- | --- | --- |
+| "By hand" in A8, with nobody present | Simulated input through the real window. A person should still do it once. | Only a person counts |
+| What "undo a move" goes back to | The unit returns to its tile and stays selected. A second step back clears the selection. The button says Cancel move, the glossary's term. | Clear the selection at once |
+| How a tester reaches the starting states of A1 to A5 | The start screen lists the prepared states in the shared scripts | Only play up to them, or only through tests |
+| The two scripts with illegal actions, in the app | Cannot be played there, since only legal actions may be offered | The app needs a script mode |
+| Whether ending a turn early should ask first | Yes, when a unit can still act. When none can, it ends at once. | Never ask |
+| Whether the turn ends by itself after the last unit | No. The app says that every unit has acted. | End it automatically |
+| Attackable targets before a move is chosen | Enemies attackable from any reachable tile are red. After the move, only those in range from there. | Only show targets after the move |
+| How long to show enemy actions | About a second for each event, slower for long moves, with Next, Skip to end and a fast setting | Wait for a press after every event |
+| Where logs are saved | Straight to a folder, without a dialog, because a gamepad cannot use one. The app shows the path. | Ask each time |
+| Whether everything must work by gamepad | The battle, seed, skin, prepared starts and saving do. Opening another pack uses the system's dialog. | Every step, including choosing a file |
+| "Read without zooming" | No word smaller than 12 units, except that map health is about 12 high at 844 by 390. Pressable things are at least 44. | A stated text size |
+| Which skins the player app offers | The three supplied ones. The editor can load others. | Load any skin file |
+| What the editor preview should reuse | All of the battle screen. The editor adds the seed box and its own skin list. | Only the board or forecast |
