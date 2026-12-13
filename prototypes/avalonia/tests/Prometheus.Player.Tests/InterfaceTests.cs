@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Prometheus.Presentation;
 using Prometheus.Simulation;
@@ -102,6 +103,22 @@ public sealed class InterfaceTests
         screen.Choose(new Tile(3, 4));
         screen.Press("Attack Lancer");
         screen.Capture("forecast");
+        screen.NothingIsCutOff();
+    }
+
+    /// <summary>Windows often shows everything at 125 or 150 percent, and phones at 200 or 300.</summary>
+    [AvaloniaTheory]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(2)]
+    [InlineData(3)]
+    public void U1_tiles_stay_large_enough_at_other_screen_scales(double scaling)
+    {
+        using var screen = new Screen(Hand.Touch, 844, 390);
+        screen.Window.SetRenderScaling(scaling);
+        screen.Begin(1);
+        screen.Choose(new Tile(1, 6));
+        screen.Capture($"scaled-{scaling * 100}");
         screen.NothingIsCutOff();
     }
 

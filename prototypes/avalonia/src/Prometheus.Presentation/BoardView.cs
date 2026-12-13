@@ -77,19 +77,23 @@ public sealed class BoardView : Control
         return column >= 0 && row >= 0 && column < Columns && row < Rows ? new Tile((int)column, (int)row) : null;
     }
 
-    /// <summary>The largest scale where one art pixel covers a whole number of screen pixels.</summary>
+    /// <summary>
+    /// The largest scale where one art pixel covers a whole number of screen pixels. If that leaves tiles too small for a
+    /// finger, half steps are allowed, which draw some art pixels wider than others.
+    /// </summary>
     private (double Scale, Point Origin, bool Numbers) Layout()
     {
         var screen = TopLevel.GetTopLevel(this)?.RenderScaling ?? 1;
         var (width, height) = (Columns * Skin!.TileSize, Rows * Skin.TileSize);
-        double ScaleWith(double edge)
+        double ScaleWith(double edge, int steps = 1)
         {
             var fit = Math.Min(Bounds.Width / (width + 2 * edge), Bounds.Height / (height + 2 * edge));
-            return Math.Max(1, Math.Floor(fit * screen)) / screen;
+            return Math.Max(1, Math.Floor(fit * screen * steps) / steps) / screen;
         }
         var scale = ScaleWith(FullEdge);
-        var numbers = scale * Skin.TileSize >= ComfortableTile || ScaleWith(0) <= scale;
+        var numbers = scale * Skin.TileSize >= ComfortableTile;
         if (!numbers) scale = ScaleWith(0);
+        if (scale * Skin.TileSize < ComfortableTile) scale = ScaleWith(0, steps: 2);
         // Any spare room goes above the map, where sprites may need it, up to what the top row can use.
         var left = Math.Max(0, Math.Floor((Bounds.Width - width * scale) / 2 * screen) / screen);
         var spare = Math.Max(0, Bounds.Height - height * scale);
