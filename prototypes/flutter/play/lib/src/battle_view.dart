@@ -20,7 +20,7 @@ import 'skin_controls.dart';
 import 'unit_details.dart';
 import 'words.dart';
 
-const _reachable = Color(0x663399ff);
+const _reachable = Color(0x992f7dff);
 const _targetFill = Color(0x66ff3030);
 const _selected = Color(0xffffffff);
 const _destination = Color(0xff00e5ff);

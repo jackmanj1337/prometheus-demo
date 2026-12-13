@@ -48,9 +48,9 @@ void main() {
         }
         await hands.first.button('Use seed');
         await hands.first.button('Start battle');
-        await playScript(
+        await playCommands(
           tester,
-          script,
+          script.commands,
           (index) => hands[index % hands.length],
         );
 
@@ -119,7 +119,7 @@ void main() {
         final hands = PointerHands(tester, PointerDeviceKind.mouse);
         await tester.startPlayer(openPath: '$folder/reference-battle.json');
         await _chooseSetup(hands, script.id);
-        await playScript(tester, script, (_) => hands);
+        await playCommands(tester, script.commands, (_) => hands);
         final log = await saveLog(tester, hands, '$folder/${script.id}.json');
         expect(jsonDecode(log), expected);
         File('$_played/${script.id}.json').writeAsStringSync(log);
@@ -227,7 +227,7 @@ void main() {
         file == 'skin-missing-image' ? findsOneWidget : findsNothing,
         reason: '$skin, shown as ${shown.name}',
       );
-      await playScript(tester, script, (_) => hands);
+      await playCommands(tester, script.commands, (_) => hands);
       final path = '$folder/reference_battle-seed-329.json';
       final log = await saveLog(tester, hands, path);
       expect(jsonDecode(log), runScript(referencePack(), script));

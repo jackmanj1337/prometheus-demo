@@ -121,7 +121,11 @@ final class PointerHands extends Hands {
   }
 
   @override
-  Future<void> skip() => button('Skip');
+  Future<void> skip() async {
+    // In a real window the results may finish on their own in the meantime.
+    await tester.tap(find.text('Skip'), kind: kind);
+    await tester.pumpAndSettle();
+  }
 }
 
 final class PadHands extends Hands {
@@ -232,14 +236,14 @@ extension Player on WidgetTester {
       widget<BattleView>(find.byType(BattleView)).session;
 }
 
-/// Plays [script] with [handsFor] choosing who makes each command. Before each
+/// Plays [commands] with [handsFor] choosing who makes each command. Before each
 /// attack it opens the forecast, goes back and undoes the move, as A8 asks.
-Future<void> playScript(
+Future<void> playCommands(
   WidgetTester tester,
-  BattleScript script,
+  Iterable<Command> commands,
   Hands Function(int command) handsFor,
 ) async {
-  for (final (index, command) in script.commands.indexed) {
+  for (final (index, command) in commands.indexed) {
     final hands = handsFor(index);
     Tile tileOf(String? id) => tester.session.battle.livingUnit(id)!.tile;
     switch (command) {

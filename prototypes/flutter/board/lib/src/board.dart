@@ -22,7 +22,7 @@ final class BoardUnit {
   final String faction;
   final Tile tile;
 
-  /// Shown as a number on the tile when given.
+  /// Shown as a number in the team's colour when given.
   final int? health;
 
   /// Greyed out, because the unit has used its action.
@@ -203,7 +203,7 @@ final class _BoardPainter extends CustomPainter {
       _unit(canvas, unit);
     }
     for (final unit in units) {
-      if (unit.health case final health?) _health(canvas, unit.tile, health);
+      if (unit.health case final health?) _health(canvas, unit, health);
     }
     if (board.cursor case final tile?) _cursor(canvas, tile);
     for (final label in board.labels) {
@@ -314,10 +314,25 @@ final class _BoardPainter extends CustomPainter {
     );
   }
 
-  void _health(Canvas canvas, Tile tile, int health) {
-    final corner = geometry.rectOf(tile).topRight;
-    final centre = corner.translate(-3.5 * _scale, 3 * _scale);
-    _text(canvas, '$health', centre, 6 * _scale);
+  /// A number on the team's colour, which stays visible where a sprite hides
+  /// most of its ring.
+  void _health(Canvas canvas, BoardUnit unit, int health) {
+    final corner = geometry.rectOf(unit.tile).topRight;
+    final badge = RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: corner.translate(-4 * _scale, 3 * _scale),
+        width: max(2, '$health'.length) * 4.5 * _scale,
+        height: 6.5 * _scale,
+      ),
+      Radius.circular(1.5 * _scale),
+    );
+    canvas
+      ..drawRRect(badge, Paint()..color = _black)
+      ..drawRRect(
+        badge.deflate(_scale / 2),
+        Paint()..color = _skin.teamRings[unit.faction] ?? _placeholder,
+      );
+    _text(canvas, '$health', badge.center, 5.5 * _scale);
   }
 
   /// Outlined text, moved as needed to stay inside [within].

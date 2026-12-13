@@ -123,17 +123,20 @@ final class Playback extends ChangeNotifier {
   }
 
   void _step() {
-    final pause = _advance();
+    int? pause;
+    do {
+      pause = _advance();
+    } while (pause == 0);
     _timer = pause == null
         ? null
-        : Timer(Duration(milliseconds: isFast ? pause ~/ 3 : pause), () {
+        : Timer(Duration(milliseconds: pause ~/ (isFast ? 3 : 1)), () {
             _step();
             notifyListeners();
           });
   }
 
   /// Shows the next thing. Returns how many milliseconds it should stay, or
-  /// null when there is nothing left.
+  /// null when there is nothing left. 0 means it needs no time of its own.
   int? _advance() {
     _cue = null;
     _banner = null;
@@ -208,7 +211,7 @@ final class Playback extends ChangeNotifier {
       return battle.pack.faction(unit.definition.faction).controller ==
               Controller.ai
           ? 900
-          : 200;
+          : 0;
     }
     bool isHostile(Tile tile) => switch (unitAt(tile)) {
       final other? => other.unit.alliance != unit.unit.alliance,
