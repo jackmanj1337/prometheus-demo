@@ -27,6 +27,7 @@ import {
   livingUnits,
   sameTile,
   toBattleLog,
+  type Battle,
   type BattleResult,
   type Pack,
   type Setup,
@@ -45,7 +46,11 @@ interface Props {
   readonly seed: number;
   readonly setup?: Setup | undefined;
   readonly onSaveLog: (name: string, text: string) => void;
-  readonly onLeave: () => void;
+  /** Continues a kept battle instead of starting one. */
+  readonly from?: Play | undefined;
+  /** Told about every committed change. */
+  readonly onBattle?: (battle: Battle) => void;
+  readonly onLeave: (finished: boolean) => void;
   readonly leaveLabel: string;
   /** Anything else the app wants in the menu. */
   readonly children?: ReactNode;
@@ -74,8 +79,8 @@ const STEP_BACK = { move: "Cancel", orders: "Cancel move", forecast: "Back" } as
 
 /** One battle, from first phase to result. The player app and the editor preview both use it. */
 export function BattleScreen(props: Props) {
-  const { pack, art, setup, onSaveLog, onLeave, leaveLabel, children } = props;
-  const [play, setPlay] = useState(() => startPlay(pack, props.seed, setup));
+  const { pack, art, setup, onSaveLog, onBattle, leaveLabel, children } = props;
+  const [play, setPlay] = useState(() => props.from ?? startPlay(pack, props.seed, setup));
   const [dialog, setDialog] = useState<"menu" | "end" | null>(null);
   const [speed, setSpeed] = useState<Speed>("normal");
   const [seedText, setSeedText] = useState(String(props.seed));
@@ -92,6 +97,9 @@ export function BattleScreen(props: Props) {
     const timer = setTimeout(() => setPlay(advance), frame.time * SPEEDS[speed]);
     return () => clearTimeout(timer);
   }, [frame, dialog, speed]);
+
+  useEffect(() => onBattle?.(battle), [battle]);
+  const onLeave = () => props.onLeave(battle.result !== null);
 
   function requestEnd(): void {
     if (ready > 0) return setDialog("end");

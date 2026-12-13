@@ -44,7 +44,9 @@ try {
   step("Simulation stands alone", node, [tsc, "-p", "src/simulation"]);
   step("Pack, editing and play stand alone", node, [tsc, "-p", "src/pack"]);
   step("Interface types", node, [tsc, "-p", "src/interface"]);
+  step("Browser types", node, [tsc, "-p", "src/browser"]);
   step("Interface test types", node, [tsc, "-p", "tests/interface"]);
+  step("List of dependencies", node, ["scripts/licences.ts", "--check"]);
   step("Tests", node, ["--test", "tests/*.test.ts"]);
   const folders = ["first", "second"].map((name) => join(temporary, name)) as [string, string];
   for (const [i, folder] of folders.entries())

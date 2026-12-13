@@ -1,13 +1,15 @@
-import sharedStarts from "@shared/action-scripts.json?raw";
 import referenceText from "@shared/reference-battle.json?raw";
-import type { Host, OpenedFile } from "../desktop/host.ts";
+import type { PlayerHost, TextFile } from "../desktop/host.ts";
 import { playProblems, readPack, type Problem } from "../pack/index.ts";
 import { parseScripts } from "../play/scripts.ts";
-import { startBattle, type Pack, type Script, type Setup } from "../simulation/index.ts";
+import type { Play } from "../play/play.ts";
+import { resume, suspend, type Suspended } from "../play/suspend.ts";
+import { startBattle, type Battle, type Pack, type Setup } from "../simulation/index.ts";
 import { artWarnings } from "./art.ts";
 import {
   APP_START,
   AppStore,
+  SHARED_STARTS,
   messageOf,
   parseSeed,
   refusal,
@@ -18,18 +20,20 @@ export interface PlayerState extends AppState {
   readonly pack: Pack;
   readonly packName: string;
   readonly problems: readonly Problem[];
-  /** Starting states a tester can choose, read from an action script file. */
-  readonly starts: readonly Script[];
-  /** A script's ID, or null to start as the pack says. */
-  readonly start: string | null;
+  /** The battle kept from last time, if any. */
+  readonly kept: Suspended | null;
+  /** Something the app wants to say on the start screen. */
+  readonly note: string | null;
   readonly playing: {
     readonly pack: Pack;
     readonly seed: number;
     readonly setup?: Setup | undefined;
+    /** Where to continue from, instead of the start. */
+    readonly from?: Play | undefined;
   } | null;
 }
 
-const SHARED_STARTS = parseScripts(JSON.parse(sharedStarts));
+const KEPT = "prometheus.battle";
 
 /** The built-in reference battle always opens, so there is something to play without a file. */
 function reference() {
@@ -46,12 +50,15 @@ function reference() {
 
 /** The player app's state outside a battle. */
 export class PlayerStore extends AppStore<PlayerState> {
-  constructor(host: Host) {
-    super(host, { ...APP_START, ...reference(), playing: null });
+  declare protected readonly host: PlayerHost;
+
+  constructor(host: PlayerHost) {
+    super(host, { ...APP_START, ...reference(), playing: null, kept: null, note: null });
   }
 
   async start(): Promise<void> {
     await this.startArt();
+    this.set({ kept: this.#readKept() });
     await this.attempt("The pack could not be opened", async () => {
       const file = await this.host.startupPack();
       if (file) this.#load(file);
@@ -69,7 +76,7 @@ export class PlayerStore extends AppStore<PlayerState> {
     this.set({ ...reference(), notice: null });
   }
 
-  #load(file: OpenedFile): void {
+  #load(file: TextFile): void {
     const result = readPack(file.text);
     if (!result.opens) {
       this.set({ notice: refusal(file, result.problems[0], this.get().packName) });
@@ -88,17 +95,11 @@ export class PlayerStore extends AppStore<PlayerState> {
     });
   }
 
-  /** Also takes the seed that belongs to the start, which can still be changed. */
-  chooseStart(id: string | null): void {
-    const script = this.get().starts.find((s) => s.id === id);
-    this.set({ start: script?.id ?? null, ...(script && { seed: String(script.seed) }) });
-  }
-
   play(): void {
-    const { pack, starts, start, art } = this.get();
+    const { pack, art } = this.get();
     const seed = parseSeed(this.get().seed);
     if (!art || seed === null || playProblems(pack).length > 0) return;
-    const setup = starts.find((s) => s.id === start)?.setup;
+    const setup = this.chosenSetup();
     try {
       startBattle(pack, seed, setup);
       const [warning] = artWarnings(art, pack);
@@ -109,7 +110,36 @@ export class PlayerStore extends AppStore<PlayerState> {
     }
   }
 
-  leaveBattle(): void {
-    this.set({ playing: null, notice: null });
+  continueBattle(): void {
+    const { kept, art } = this.get();
+    if (!kept || !art) return;
+    const { pack, seed, setup, play } = kept;
+    this.set({ playing: { pack, seed, setup, from: play }, notice: null });
+  }
+
+  /** Called after every change, so closing the app at any moment loses nothing committed. */
+  keepBattle(battle: Battle, setup: Setup | undefined): void {
+    // Until something happens there is nothing to lose, and an older battle may still be wanted.
+    if (!battle.log.some((e) => e.event === "action" || e.event === "phase_end")) return;
+    try {
+      localStorage.setItem(KEPT, suspend(battle, setup));
+    } catch {
+      const text = "There is no room to keep this battle. Do not close the app before you finish.";
+      if (this.get().notice?.text !== text) this.set({ notice: { tone: "bad", text } });
+    }
+  }
+
+  #readKept(): Suspended | null {
+    try {
+      return resume(localStorage.getItem(KEPT) ?? "");
+    } catch {
+      return null; // Storage is switched off.
+    }
+  }
+
+  /** A finished battle is let go. An unfinished one can be continued. */
+  leaveBattle(finished: boolean): void {
+    if (finished) localStorage.removeItem(KEPT);
+    this.set({ playing: null, notice: null, kept: this.#readKept() });
   }
 }

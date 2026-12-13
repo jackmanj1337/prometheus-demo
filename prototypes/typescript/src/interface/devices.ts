@@ -4,7 +4,7 @@ import { PadReader, type Intent } from "../play/controller.ts";
 /** What the person last used. It only changes wording and highlights, never what is possible. */
 export type Device = "mouse" | "touch" | "controller" | "keyboard";
 
-let device: Device = "mouse";
+let device: Device = matchMedia("(pointer: coarse)").matches ? "touch" : "mouse";
 const listeners = new Set<() => void>();
 /** The screen now in front. One reader outlives every screen, so a held button acts once. */
 let receiver: ((intent: Intent) => void) | null = null;
@@ -54,7 +54,9 @@ function notePointer(event: PointerEvent): void {
 
 function readPads(now: number): void {
   requestAnimationFrame(readPads);
-  const pads = navigator.getGamepads().filter((pad) => pad !== null && pad.connected);
+  // Some browsers have no controller support, or offer it only at a secure address.
+  const all = (navigator as Partial<Navigator>).getGamepads?.() ?? [];
+  const pads = all.filter((pad) => pad !== null && pad.connected);
   const intents = reader.read(pads as Gamepad[], now);
   // A press meant for another window is read, so that it is not a new press later, but ignored.
   if (!document.hasFocus()) return;

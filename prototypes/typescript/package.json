@@ -10,13 +10,19 @@
   },
   "scripts": {
     "check": "node scripts/check.ts",
-    "typecheck": "tsc -p . && tsc -p src/simulation && tsc -p src/pack && tsc -p src/interface && tsc -p tests/interface",
+    "typecheck": "tsc -p . && tsc -p src/simulation && tsc -p src/pack && tsc -p src/interface && tsc -p src/browser && tsc -p tests/interface",
     "test": "node --test \"tests/*.test.ts\"",
     "battle": "node src/runner/main.ts",
     "validate": "node src/validator/main.ts",
     "build": "node scripts/build.ts",
     "editor": "node scripts/build.ts && electron .",
     "player": "node scripts/build.ts && electron out/app/player.mjs",
+    "web:build": "node scripts/build.ts --web",
+    "web:serve": "node scripts/serve.ts",
+    "web:test": "node scripts/build.ts --web && node --env-file=tests/interface/web.env --test --test-concurrency=1 tests/interface/player.test.ts tests/interface/web.test.ts",
+    "package": "node scripts/build.ts && node scripts/package.ts",
+    "measure": "node scripts/measure.ts",
+    "dependencies": "node scripts/licences.ts",
     "test:interface": "node scripts/build.ts && node --test --test-concurrency=1 \"tests/interface/*.test.ts\""
   },
   "dependencies": {
@@ -26,6 +32,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@electron/packager": "20.3.1",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",

@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-main { display: flex; flex-direction: column; height: 100vh; }
+main { display: flex; flex-direction: column; height: 100dvh; }
 h1, h2, h3, p { margin: 0; }
 h2 { font-size: 16px; }
 h3 { margin-top: 10px; font-size: 13px; color: var(--quiet); }
@@ -54,6 +54,8 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .notice.good { background: #1d4d2b; }
 .notice.bad { background: #6b1f1f; }
 .notice.warn { background: #5c4708; }
+
+.toolbar .starts select { width: 150px; }
 
 .welcome { margin: auto; display: grid; gap: 14px; justify-items: center; }
 .workspace { flex: 1; min-height: 0; display: grid; }

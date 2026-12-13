@@ -1,5 +1,8 @@
-import type { Host, OpenedFile } from "../desktop/host.ts";
+import sharedStarts from "@shared/action-scripts.json?raw";
+import type { AppHost, TextFile } from "../desktop/host.ts";
 import { messageFor, type Problem } from "../pack/index.ts";
+import { parseScripts } from "../play/scripts.ts";
+import type { Script } from "../simulation/index.ts";
 import { loadArt, type Art } from "./art.ts";
 
 export interface Notice {
@@ -15,7 +18,13 @@ export interface AppState {
   readonly art: Art | null;
   /** As typed, so a half-typed seed is not lost. */
   readonly seed: string;
+  /** Starting states a tester can choose, read from an action script file. */
+  readonly starts: readonly Script[];
+  /** A script's ID, or null to start as the pack says. */
+  readonly start: string | null;
 }
+
+export const SHARED_STARTS: readonly Script[] = parseScripts(JSON.parse(sharedStarts));
 
 export const APP_START: AppState = {
   notice: null,
@@ -23,6 +32,8 @@ export const APP_START: AppState = {
   skin: "skin-default.json",
   art: null,
   seed: "1",
+  starts: SHARED_STARTS,
+  start: null,
 };
 
 export function parseSeed(text: string): number | null {
@@ -39,7 +50,7 @@ export const messageOf = (error: unknown): string =>
   );
 
 /** Why a pack was refused, and what is still open. */
-export function refusal(file: Pick<OpenedFile, "name">, problem: Problem, kept: string | null): Notice {
+export function refusal(file: Pick<TextFile, "name">, problem: Problem, kept: string | null): Notice {
   const where = problem.at && ` at ${problem.at}`;
   const still = kept === null ? "" : ` ${kept} is still open.`;
   const text = `${file.name} cannot open. ${messageFor(problem)} (${problem.code}${where})${still}`;
@@ -48,12 +59,12 @@ export function refusal(file: Pick<OpenedFile, "name">, problem: Problem, kept: 
 
 /** Holds an app's state and tells React when it changes. */
 export class AppStore<State extends AppState> {
-  protected readonly host: Host;
+  protected readonly host: AppHost;
   readonly #listeners = new Set<() => void>();
   #state: State;
   #wantedSkin = "";
 
-  constructor(host: Host, state: State) {
+  constructor(host: AppHost, state: State) {
     this.host = host;
     this.#state = state;
   }
@@ -84,6 +95,17 @@ export class AppStore<State extends AppState> {
       // A slow skin must not replace one chosen after it.
       if (this.#wantedSkin === skin) this.setApp({ art, skin });
     });
+  }
+
+  /** Also takes the seed that belongs to the start, which can still be changed. */
+  chooseStart(id: string | null): void {
+    const script = this.#state.starts.find((s) => s.id === id);
+    this.setApp({ start: script?.id ?? null, ...(script && { seed: String(script.seed) }) });
+  }
+
+  protected chosenSetup(): Script["setup"] {
+    const { starts, start } = this.#state;
+    return starts.find((s) => s.id === start)?.setup;
   }
 
   async saveLog(name: string, text: string): Promise<void> {

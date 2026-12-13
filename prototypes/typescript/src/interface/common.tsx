@@ -26,6 +26,23 @@ export function SkinPicker<State extends AppState>({ store, state }: Props<State
   );
 }
 
+/** For testers: the pack's own start, or the starting state of an action script. */
+export function StartPicker<State extends AppState>({ store, state }: Props<State>) {
+  return (
+    <label className="starts">
+      Start from{" "}
+      <select value={state.start ?? ""} onChange={(e) => store.chooseStart(e.target.value || null)}>
+        <option value="">The pack's own start</option>
+        {state.starts.map(({ id }) => (
+          <option key={id} value={id}>
+            {id}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 interface SeedProps {
   readonly value: string;
   readonly onChange: (value: string) => void;

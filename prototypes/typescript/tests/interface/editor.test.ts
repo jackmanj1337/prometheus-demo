@@ -3,9 +3,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { test } from "node:test";
 import { readPack } from "../../src/pack/index.ts";
-import { runScript, type Pack, type Script } from "../../src/simulation/index.ts";
+import { runScript, type BattleLog, type Pack, type Script } from "../../src/simulation/index.ts";
+import { parseScripts } from "../../src/play/scripts.ts";
 import { readShared, reference } from "../helpers.ts";
-import { launch, milestone, type AppUnderTest as Editor } from "./driver.ts";
+import { launch, milestone, type DesktopApp as Editor } from "./driver.ts";
 import { mouse, playScript, savedLog, settle } from "./hands.ts";
 
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"));
@@ -166,7 +167,7 @@ test("E2: edit, launch, fight, reset and return leaves the pack the same", async
 });
 
 test("E3: a saved pack reopens with the same meaning", async (t) => {
-  const first = await launch(t, "editor", referenceFile);
+  const first = await launch(t, "editor", [referenceFile]);
   await first.page.locator(".board canvas").waitFor();
   const saved = await saveAs(first, "copy.json");
   assert.deepEqual(saved.pack, reference);
@@ -176,7 +177,7 @@ test("E3: a saved pack reopens with the same meaning", async (t) => {
   assert.equal(pack.units[3]!.name, "Lancer é “二”");
   await first.app.close();
 
-  const second = await launch(t, "editor", `--pack=${path}`);
+  const second = await launch(t, "editor", [`--pack=${path}`]);
   await second.page.getByTestId("title").getByText("renamed.json").waitFor();
   await second.clickTile([4, 4]);
   assert.equal(await field(second, "Name").inputValue(), "Lancer é “二”");
@@ -255,7 +256,7 @@ test("the preview plays FULL_win_from_start by hand in every skin, with the same
   const script = (readShared("action-scripts.json") as Script[]).find((s) => s.id === "FULL_win_from_start")!;
   const expected = runScript(reference, script);
   assert.equal(expected.result?.outcome, "victory");
-  const editor = await launch(t, "editor", referenceFile);
+  const editor = await launch(t, "editor", [referenceFile]);
   const { button, page } = editor;
   await page.getByLabel("Seed").fill(String(script.seed));
   await button("Play").click();
@@ -272,7 +273,7 @@ test("the preview plays FULL_win_from_start by hand in every skin, with the same
 });
 
 test("L1: a missing image shows a placeholder and a message, and skins change the map", async (t) => {
-  const editor = await launch(t, "editor", referenceFile);
+  const editor = await launch(t, "editor", [referenceFile]);
   const { page } = editor;
   await page.locator(".board canvas").waitFor();
   const ground = await editor.colourAt([7, 7]);
@@ -293,7 +294,7 @@ test("L1: a missing image shows a placeholder and a message, and skins change th
 });
 
 test("unsaved changes are never lost without asking", async (t) => {
-  const editor = await launch(t, "editor", referenceFile);
+  const editor = await launch(t, "editor", [referenceFile]);
   const { button, page } = editor;
   await page.locator(".board canvas").waitFor();
   await setField(editor, "HP", "40");
@@ -341,4 +342,22 @@ test("a map larger than the window scrolls and can still be edited", async (t) =
   await editor.screenshot("large-map");
   const { pack } = await saveAs(editor, "painted.json");
   assert.deepEqual([pack.grid[35]![50], pack.grid[39]![59]], ["#", "#"]);
+});
+
+test("A7: every script played in the preview gives its expected log", async (t) => {
+  const editor = await launch(t, "editor", [referenceFile]);
+  const { button, page } = editor;
+  for (const script of parseScripts(readShared("action-scripts.json"))) {
+    const expected = readShared(`expected/${script.id}.json`) as BattleLog;
+    await page.getByLabel("Start from").selectOption(script.id);
+    await button("Play").click();
+    await page.locator(".battle .board canvas").waitFor();
+    await playScript(editor, reference, script, () => mouse(editor), {
+      refused: new Set(expected.rejected.map((r) => r.action)),
+    });
+    await button("Menu").click();
+    const log = await savedLog(editor, `${script.id}.json`);
+    assert.deepEqual(log, { ...expected, rejected: [] }, script.id);
+    await mouse(editor).button("Return to editing");
+  }
 });

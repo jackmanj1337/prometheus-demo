@@ -1,10 +1,16 @@
 /* The battle screen, and the player app's start screen. */
-main.player { user-select: none; }
+main.player {
+  user-select: none;
+  /* Clear of a phone's camera, rounded corners and home bar. */
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
 main.player input { user-select: text; }
 .battle { position: relative; flex: 1; min-height: 0; }
 .battle-main { height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 380px; }
 /* Large enough for a finger. */
-:is(.battle, .player) :is(button, select, input) { min-height: 44px; font-size: 15px; }
+:is(.battle, .player) :is(button, select, input) { min-height: 44px; font-size: 15px; touch-action: manipulation; }
+/* An iPhone zooms in on a field with smaller text, and does not zoom back out. */
+.player :is(select, input) { font-size: 16px; }
 .board-area { position: relative; min-width: 0; min-height: 0; display: grid; }
 .board.play canvas { touch-action: pan-x pan-y; }
 
@@ -80,9 +86,10 @@ button.big { font-size: 20px; }
   .dialog { padding: 10px 14px; gap: 6px; }
   .start { padding: 8px 16px; }
 }
-/* Taller than wide, as on a phone held upright: the map goes above the panel. */
+/* Taller than wide, as on a phone held upright: the map goes above the panel.
+   The panel starts at its usual tallest, so the map rarely moves under a finger. */
 @media (max-aspect-ratio: 1/1) {
-  .battle-main { grid-template: minmax(0, 1fr) minmax(290px, auto) / minmax(0, 1fr); }
+  .battle-main { grid-template: minmax(0, 1fr) minmax(370px, auto) / minmax(0, 1fr); }
   .side { border-left: 0; border-top: 1px solid var(--line); }
   .side .history { display: none; }
   .start, .menu { grid-template-columns: 1fr; align-content: start; }

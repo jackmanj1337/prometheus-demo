@@ -1,0 +1,5 @@
+{
+  "extends": "../interface/tsconfig.json",
+  "compilerOptions": { "lib": ["ES2023", "DOM", "DOM.Iterable", "WebWorker"] },
+  "include": [".", "../interface/window.d.ts"]
+}

@@ -1,5 +1,5 @@
 import referenceText from "@shared/reference-battle.json?raw";
-import type { Host, OpenedFile } from "../desktop/host.ts";
+import type { Host, TextFile } from "../desktop/host.ts";
 import {
   applyEdit,
   hasChanges,
@@ -18,7 +18,7 @@ import {
   writePack,
   type Problem,
 } from "../pack/index.ts";
-import { startBattle, type Pack } from "../simulation/index.ts";
+import { startBattle, type Pack, type Setup } from "../simulation/index.ts";
 import { APP_START, AppStore, messageOf, parseSeed, refusal, type AppState } from "./appStore.ts";
 
 export type Tool =
@@ -39,11 +39,17 @@ export interface EditorState extends AppState {
   /** The location to scroll to and focus. A new object each time, so repeating works. */
   readonly reveal: { readonly at: string } | null;
   /** The pack a preview started from, or null while editing. */
-  readonly playing: { readonly pack: Pack; readonly seed: number } | null;
+  readonly playing: {
+    readonly pack: Pack;
+    readonly seed: number;
+    readonly setup?: Setup | undefined;
+  } | null;
 }
 
 /** All editor state and every command that changes it. React only displays it. */
 export class EditorStore extends AppStore<EditorState> {
+  declare protected readonly host: Host;
+
   constructor(host: Host) {
     super(host, {
       ...APP_START,
@@ -84,7 +90,7 @@ export class EditorStore extends AppStore<EditorState> {
   }
 
   /** A pack that cannot open leaves the current one alone. */
-  #load(file: { readonly path: string | null } & Omit<OpenedFile, "path">): void {
+  #load(file: { readonly path: string | null } & TextFile): void {
     const result = readPack(file.text);
     if (!result.opens) {
       const kept = this.get().copy ? this.get().file.name : null;
@@ -98,6 +104,7 @@ export class EditorStore extends AppStore<EditorState> {
       selected: result.pack.units[0]?.id ?? null,
       tab: "unit",
       reveal: null,
+      start: null,
       notice: null,
       playing: null,
     });
@@ -183,8 +190,9 @@ export class EditorStore extends AppStore<EditorState> {
     if (!copy || playing || seed === null || playProblems(copy.pack).length > 0) return;
     try {
       // A pack with no person's faction has no listed problem, yet cannot start.
-      startBattle(copy.pack, seed);
-      this.set({ playing: { pack: copy.pack, seed }, notice: null });
+      const setup = this.chosenSetup();
+      startBattle(copy.pack, seed, setup);
+      this.set({ playing: { pack: copy.pack, seed, setup }, notice: null });
     } catch (error) {
       this.set({ notice: { tone: "bad", text: messageOf(error) } });
     }
