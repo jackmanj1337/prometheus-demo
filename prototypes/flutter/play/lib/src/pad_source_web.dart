@@ -1,10 +1,14 @@
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:web/web.dart' as web;
 
 import 'pad.dart';
 
-PadSource openPads() => const BrowserPads();
+/// Browsers can leave controllers out, above all on pages without HTTPS.
+PadSource openPads() => (web.window.navigator as JSObject).has('getGamepads')
+    ? const BrowserPads()
+    : const NoPads();
 
 /// Controllers through the browser's Gamepad API, which hides each one until a
 /// button on it is pressed.

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
@@ -20,7 +21,9 @@ Future<PickedFile?> pickJsonFile(
 }) {
   // Browsers ignore a request that does not follow a touch, click or key, and
   // a controller's buttons do not count.
-  if (!web.window.navigator.userActivation.isActive) {
+  final navigator = web.window.navigator;
+  if ((navigator as JSObject).has('userActivation') &&
+      !navigator.userActivation.isActive) {
     throw const FormatException(
       'The browser only opens files after a touch, a click or a key',
     );
