@@ -285,6 +285,7 @@ void main() {
     await hands.button('Attack');
     expect(tester.session.battle.events, hasLength(greaterThan(3)));
     tester.session.playback.skip();
+    await tester.pumpAndSettle();
     await hands.endTurn();
     await hands.skip();
     expect(tester.session.playback.turn, 2);
