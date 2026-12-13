@@ -10,7 +10,7 @@ import {
 } from "../pack/index.ts";
 import type { Pack } from "../simulation/index.ts";
 import type { EditorStore } from "./store.ts";
-import { wordFor } from "./words.ts";
+import { wordFor } from "../play/words.ts";
 
 /** What every editing panel needs. */
 export interface Editing {

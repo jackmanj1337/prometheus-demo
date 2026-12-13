@@ -6,7 +6,7 @@ import { EditorBoard } from "./EditorBoard.tsx";
 import { Inspector } from "./Inspector.tsx";
 import { Preview } from "./Preview.tsx";
 import { parseSeed, type EditorState, type EditorStore } from "./store.ts";
-import { wordFor } from "./words.ts";
+import { wordFor } from "../play/words.ts";
 
 /** Uses whatever is half typed, as clicking elsewhere would. */
 const finishTyping = () => (document.activeElement as HTMLElement | null)?.blur();

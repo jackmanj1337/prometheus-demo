@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { readPack } from "../pack/index.ts";
 import { runScript, type Pack } from "../simulation/index.ts";
-import { parseScripts } from "./scripts.ts";
+import { parseScripts } from "../play/scripts.ts";
 
 function readJson(path: string): unknown {
   try {

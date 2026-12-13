@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { parseScripts } from "../src/runner/scripts.ts";
+import { parseScripts } from "../src/play/scripts.ts";
 
 const path = (relative: string) => fileURLToPath(new URL(relative, import.meta.url));
 const runner = path("../src/runner/main.ts");

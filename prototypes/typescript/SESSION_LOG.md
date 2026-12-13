@@ -151,3 +151,16 @@ None of these is settled by the supplied broken packs or the specification.
 | 21 | Whether "edit properties" includes IDs | No. IDs are shown but fixed, so references cannot break. | Allow it and update every reference |
 | 22 | Whether an edit may be launched before it is saved | Yes. The preview plays what is on screen. | Save first |
 | 23 | What lies under clear pixels in terrain images | White, as in the supplied preview image | Plain terrain |
+
+## Session 3: player app
+
+| | |
+| --- | --- |
+| Tool and model | Claude Code, claude-opus-5-5 |
+| Started | 2026-12-12 23:02 (UTC-8) |
+| Stops and restarts | Stopped about 23:06, restarted 2026-12-13 01:30 |
+| Human help | None, apart from being told to continue |
+
+**State:** in progress. The screen-free part is done and tested: menus, cursor, playback of events and controller reading, in `src/play/`. Next is the player app's screens, then the interface tests.
+
+**To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.

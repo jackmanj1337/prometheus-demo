@@ -19,7 +19,7 @@ import type { Art } from "./art.ts";
 import { BoardView } from "./BoardView.tsx";
 import type { Scene } from "./board.ts";
 import { parseSeed, type EditorStore } from "./store.ts";
-import { wordFor } from "./words.ts";
+import { wordFor } from "../play/words.ts";
 
 interface Props {
   readonly store: EditorStore;

@@ -4,7 +4,16 @@ export { canSeizeAt, commit, currentFaction, findUnit, rejectionOf, startBattle 
 export type { Commit } from "./battle.ts";
 export { battleSpeed, inRange, planExchange, strikeOdds } from "./combat.ts";
 export type { Fighter, Odds, PlannedStrike } from "./combat.ts";
-export { gridDistance, hostilesOf, livingUnits, reachableTiles, sameTile, terrainAt } from "./map.ts";
+export {
+  allianceOf,
+  gridDistance,
+  hostilesOf,
+  livingUnits,
+  pathTo,
+  reachableTiles,
+  sameTile,
+  terrainAt,
+} from "./map.ts";
 export type { TileCost } from "./map.ts";
 export { runScript, toBattleLog } from "./script.ts";
 export type { BattleLog, Script } from "./script.ts";
