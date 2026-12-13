@@ -6,7 +6,7 @@ internal static class Shared
     public static string Folder { get; } = FindFolder();
     public static string PackFile => Path.Combine(Folder, "reference-battle.json");
     public static string ScriptsFile => Path.Combine(Folder, "action-scripts.json");
-    public static Pack Reference { get; } = Json.ReadPack(File.ReadAllText(PackFile));
+    public static Pack Reference { get; } = Simulation.PackFile.Open(File.ReadAllText(PackFile)).Pack!;
 
     public static Unit Unit(string id) => Reference.Units.Single(u => u.Id == id);
 

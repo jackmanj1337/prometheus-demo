@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="using:Prometheus.Presentation"
+             x:Class="Prometheus.Editor.EditorView">
+  <Grid ColumnDefinitions="190,*,300">
+    <Border Grid.Column="0" Background="#252A31" Padding="10">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4">
+          <TextBlock Text="Tools" FontWeight="SemiBold" />
+          <RadioButton x:Name="SelectTool" GroupName="Tools" Content="Select and move" />
+          <RadioButton x:Name="AddTool" GroupName="Tools" Content="Add unit"
+                       ToolTip.Tip="Copies the selected unit to the tile you click" />
+          <RadioButton x:Name="ObjectiveTool" GroupName="Tools" Content="Place objective" />
+          <TextBlock Text="Paint terrain" FontWeight="SemiBold" Margin="0,8,0,0" />
+          <StackPanel x:Name="Palette" Spacing="4" />
+          <TextBlock Text="Units, in acting order" FontWeight="SemiBold" Margin="0,8,0,0" />
+        </StackPanel>
+        <ListBox x:Name="UnitList" Margin="0,4,0,0" AutomationProperties.Name="Units" />
+      </DockPanel>
+    </Border>
+
+    <DockPanel Grid.Column="1">
+      <Border DockPanel.Dock="Bottom" Padding="10,6" Background="#15181C">
+        <TextBlock x:Name="Hint" TextWrapping="Wrap" MinHeight="18" />
+      </Border>
+      <p:BoardView x:Name="Board" AutomationProperties.Name="Map" />
+    </DockPanel>
+
+    <Border Grid.Column="2" Background="#252A31" Padding="10,10,2,10">
+      <ScrollViewer>
+        <StackPanel Margin="0,0,8,0">
+          <StackPanel x:Name="ProblemPanel" Margin="0,0,0,8">
+            <TextBlock x:Name="ProblemTitle" FontWeight="SemiBold" Foreground="Salmon" TextWrapping="Wrap" />
+            <StackPanel x:Name="ProblemList" Spacing="2" Margin="0,4,0,0" />
+          </StackPanel>
+          <TextBlock x:Name="UnitTitle" FontWeight="SemiBold" Margin="0,0,0,4" TextWrapping="Wrap" />
+          <ContentControl x:Name="UnitHost" />
+          <StackPanel x:Name="UnitButtons" Orientation="Horizontal" Spacing="6">
+            <Button x:Name="MoveButton" Content="Move unit on map…" />
+            <Button x:Name="DeleteButton" Content="Delete unit" />
+          </StackPanel>
+          <ContentControl x:Name="RulesHost" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+  </Grid>
+</UserControl>

@@ -1,8 +1,9 @@
-"""Test the battle rules and compare every log. Needs Python 3.10 and the .NET 10 SDK.
+"""Test the rules and the editor, check every broken pack and compare every log. Needs Python 3.10 and the .NET 10 SDK.
 
 Run `python prototypes/avalonia/check.py` from any folder. The .NET SDK comes from
 DOTNET_ROOT when that is set, and from PATH otherwise.
 """
+import json
 import os
 import shutil
 import subprocess
@@ -33,12 +34,26 @@ def run(title, *command):
         sys.exit(f"\nFAILED: {title} (exit code {code})")
 
 
+def check_broken_packs(dotnet):
+    """Give every shared pack to the check command and compare its answers."""
+    print("\n== Broken packs", flush=True)
+    expected = json.loads((KIT / "broken-packs/expected.json").read_text(encoding="utf-8"))
+    answers = {KIT / "broken-packs" / name: answer for name, answer in expected.items()}
+    answers[KIT / "reference-battle.json"] = {"opens_for_editing": True, "problems": []}
+    for pack, answer in answers.items():
+        result = subprocess.run([dotnet, str(RUNNER), "check", str(pack)], capture_output=True, encoding="utf-8")
+        if not result.stdout or json.loads(result.stdout) != answer or result.returncode != (1 if answer["problems"] else 0):
+            sys.exit(f"FAILED: {pack.name}\nexpected {answer}\ngot {result.stdout}{result.stderr}")
+    print(f"{len(expected)} broken packs give the expected code and location. The reference pack has no problems.")
+
+
 def main():
     dotnet = find_dotnet()
     demo = ROOT / "tools/demo.py"
     run("Shared files", sys.executable, demo, "setup")
-    run("Rule tests", dotnet, "test", "Prometheus.slnx", "-c", "Release", "--nologo", "-v", "quiet")
+    run("Rule and editor tests", dotnet, "test", "Prometheus.slnx", "-c", "Release", "--nologo", "-v", "quiet")
 
+    check_broken_packs(dotnet)
     shutil.rmtree(OUT, ignore_errors=True)
     for name in ("first", "second"):
         run(f"Headless runner, {name} run", dotnet, RUNNER,
