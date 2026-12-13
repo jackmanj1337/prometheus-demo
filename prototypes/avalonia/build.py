@@ -16,6 +16,7 @@ OUT = HERE / "out"
 
 def build_web(dotnet):
     """Publish, leave out what no browser needs, and list the rest for the service worker."""
+    shutil.rmtree(OUT / "publish", ignore_errors=True)  # File names change with their content, so old ones would stay.
     run("Browser player", dotnet, "publish", "src/Prometheus.Player.Browser", "-c", "Release",
         "-o", OUT / "publish/web", "--nologo", "-v", "quiet")
     web = OUT / "web"
