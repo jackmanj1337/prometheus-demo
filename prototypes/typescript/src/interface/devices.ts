@@ -4,7 +4,7 @@ import { PadReader, type Intent } from "../play/controller.ts";
 /** What the person last used. It only changes wording and highlights, never what is possible. */
 export type Device = "mouse" | "touch" | "controller" | "keyboard";
 
-let device: Device = "mouse";
+let device: Device = matchMedia("(pointer: coarse)").matches ? "touch" : "mouse";
 const listeners = new Set<() => void>();
 /** The screen now in front. One reader outlives every screen, so a held button acts once. */
 let receiver: ((intent: Intent) => void) | null = null;

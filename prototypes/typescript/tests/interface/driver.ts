@@ -12,11 +12,12 @@ const root = join(import.meta.dirname, "..", "..");
 export const milestone = join(root, "..", "..", "milestone-0");
 const screenshots = join(root, "out", "screenshots");
 
-/**
- * Where the player tests run: `desktop`, or an installed browser's name, `chrome` or `msedge`.
- * The editor is a desktop app only.
- */
-export const browserName = ((name) => (name === "desktop" ? null : name))(process.env["TEST_IN"] ?? "desktop");
+const place = process.env["TEST_IN"] ?? "desktop";
+const browsers = ["chrome", "msedge"];
+if (!["desktop", "package", ...browsers].includes(place)) throw new Error(`TEST_IN cannot be ${place}`);
+
+/** The installed browser the player tests run in, or null for a desktop app, packaged or not. */
+export const browserName = browsers.includes(place) ? place : null;
 
 /** What the operating system would do, which differs between the desktop and a browser. */
 interface Outside {
@@ -64,6 +65,13 @@ export function testFolder(): string {
   return folder;
 }
 
+function packaged(app: string): string {
+  const name = `prometheus-${app}`;
+  const windows = process.platform === "win32";
+  const folder = `${name}-${process.platform}-${process.arch}`;
+  return join(root, "out", "packages", folder, windows ? `${name}.exe` : name);
+}
+
 /**
  * Starts a built app with real clicks and drawing. Only the operating
  * system's own file and question dialogs are replaced, because a test cannot click those.
@@ -75,8 +83,8 @@ export async function launch(
   folder = testFolder(),
 ): Promise<DesktopApp> {
   const app = await _electron.launch({
-    executablePath: createRequire(import.meta.url)("electron") as string,
-    args: [join(root, "out", "app", `${name}.mjs`), `--user-data-dir=${join(folder, "profile")}`, ...args],
+    executablePath: place === "package" ? packaged(name) : (createRequire(import.meta.url)("electron") as string),
+    args: [...(place === "package" ? [] : [join(root, "out", "app", `${name}.mjs`)]), `--user-data-dir=${join(folder, "profile")}`, ...args],
   });
   t.after(async () => {
     // Skips the unsaved changes question.
@@ -226,9 +234,9 @@ function driveWith(t: TestContext, folder: string, outside: Outside): AppUnderTe
       }, image.toString("base64"));
     },
     async screenshot(name) {
-      const place = join(screenshots, browserName ?? "desktop");
-      mkdirSync(place, { recursive: true });
-      await page.screenshot({ path: join(place, `${name}.png`) });
+      const folder = join(screenshots, place);
+      mkdirSync(folder, { recursive: true });
+      await page.screenshot({ path: join(folder, `${name}.png`) });
     },
   };
 }
