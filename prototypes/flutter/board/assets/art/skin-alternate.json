@@ -1,0 +1,34 @@
+{
+  "format_version": 1,
+  "name": "Alternate",
+  "tile_size": 16,
+  "unit_frame": {
+    "width": 32,
+    "height": 32,
+    "ground_line": 26,
+    "rows": [
+      "down",
+      "up",
+      "right",
+      "left"
+    ]
+  },
+  "terrain": {
+    "plain": "terrain/desert.png",
+    "forest": "terrain/forest.png",
+    "wall": "terrain/wall.png"
+  },
+  "objective": "terrain/mountain.png",
+  "team_rings": {
+    "player": "#2f8f2f",
+    "enemy": "#7a3fb0"
+  },
+  "sprites": {
+    "captain": "units/knight__lime.png",
+    "blade": "units/mercenary__lime.png",
+    "mage": "units/mage__lime.png",
+    "lancer": "units/soldier__purple.png",
+    "archer": "units/archer__purple.png",
+    "keep_guard": "units/knight__purple.png"
+  }
+}
