@@ -10,6 +10,16 @@
 **Works:** the battle rules, the headless runner, pack validation, the editor, the battle preview, skins, the tests and the check command.
 **Next:** review of the session 2 pull request. Then the player app (session 3) and the browser build (session 4).
 
+## Session 3 (2026-12-12 to 13, US Pacific time)
+
+| Time | Event |
+| --- | --- |
+| 23:00 | Started. The session 2 check passed |
+| 23:08 | Stopped by a usage limit, with the shared pieces of the battle screen written |
+| 01:30 | Restarted |
+
+In progress: `battle/` (battle screen), then `player/` (player app), `player.py` and tests.
+
 ## Session 2 (2026-12-12, US Pacific time)
 
 | Time | Event |

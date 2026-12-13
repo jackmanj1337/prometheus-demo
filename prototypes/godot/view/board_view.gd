@@ -2,8 +2,8 @@
 ## rules: the editor and the battle screen tell it what to show, then call
 ## queue_redraw().
 ##
-## A border one tile wide surrounds the map. Anything placed off the map appears
-## there, on the side it lies, so that it can still be seen and picked up.
+## The editor leaves a border one tile wide around the map. Anything placed off
+## the map appears there, on the side it lies, so it can be seen and picked up.
 extends Control
 
 const BattleSkin := preload("res://view/skin.gd")
@@ -22,7 +22,8 @@ var skin: BattleSkin
 var terrain := {}
 var grid: Array = []
 ## Each has `tile`, `sprite` and `faction`. With `hp` and `max_hp` it shows a
-## health bar, and with `faded` true it is dimmed.
+## health bar, and with `faded` true it is dimmed. While it moves, `position` says
+## where it is between tiles. `tint` multiplies its colours.
 var units: Array[Dictionary] = []
 var objectives: Array[Vector2i] = []
 ## Tile to colour.
@@ -31,6 +32,9 @@ var tints := {}
 var problems: Array[Vector2i] = []
 ## A tile, or null.
 var selected: Variant = null
+
+## Tiles of border on each side.
+var border := 1
 
 var _last := Vector2i.MIN
 
@@ -51,16 +55,19 @@ func contains(tile: Vector2i) -> bool:
 
 ## Where something at `tile` is drawn: itself, or the border if it is off the map.
 func shown_at(tile: Vector2i) -> Vector2i:
-	return tile.clamp(-Vector2i.ONE, size_in_tiles())
+	return tile.clamp(-Vector2i.ONE * border, size_in_tiles() + Vector2i.ONE * (border - 1))
 
 
 func rect_of(tile: Vector2i) -> Rect2:
-	var tiles := Vector2(size_in_tiles() + Vector2i.ONE * 2)
+	var tiles := Vector2(size_in_tiles() + Vector2i.ONE * 2 * border)
 	var fit := minf(size.x / tiles.x, size.y / tiles.y) / skin.tile_size
-	# Whole steps keep the pixels square. Below 1 there is no choice.
-	var side := (floorf(fit) if fit >= 1 else fit) * skin.tile_size
+	# Whole steps keep the pixels square. On a small screen size matters more, so
+	# half steps are allowed there. Below 1 there is no choice.
+	if fit >= 1:
+		fit = floorf(fit) if fit >= 3 else floorf(fit * 2) / 2
+	var side := fit * skin.tile_size
 	var corner := ((size - tiles * side) / 2).floor()
-	return Rect2(corner + Vector2(tile + Vector2i.ONE) * side, Vector2.ONE * side)
+	return Rect2(corner + Vector2(tile + Vector2i.ONE * border) * side, Vector2.ONE * side)
 
 
 func tile_at(point: Vector2) -> Vector2i:
@@ -127,8 +134,15 @@ func _draw_badge(tile: Vector2i) -> void:
 	_draw_text("!", centre, int(radius * 1.7))
 
 
-func _draw_ring(unit: Dictionary) -> void:
+func _area_of(unit: Dictionary) -> Rect2:
 	var area := rect_of(shown_at(unit.tile))
+	if unit.has("position"):
+		area.position += (unit.position - Vector2(unit.tile)) * area.size
+	return area
+
+
+func _draw_ring(unit: Dictionary) -> void:
+	var area := _area_of(unit)
 	var pixel := area.size.x / 16
 	draw_set_transform(area.position + area.size * Vector2(0.5, 0.84), 0, Vector2(1, 0.46))
 	draw_circle(Vector2.ZERO, pixel * 8, OUTLINE)
@@ -137,7 +151,7 @@ func _draw_ring(unit: Dictionary) -> void:
 
 
 func _draw_unit(unit: Dictionary) -> void:
-	var area := rect_of(shown_at(unit.tile))
+	var area := _area_of(unit)
 	var texture := skin.sprite(unit.sprite)
 	if skin.is_placeholder(texture):
 		draw_texture_rect(texture, area.grow(-area.size.x / 6), false, _shade(unit, Color.WHITE))
@@ -150,7 +164,7 @@ func _draw_unit(unit: Dictionary) -> void:
 
 
 func _draw_health(unit: Dictionary) -> void:
-	var area := rect_of(shown_at(unit.tile))
+	var area := _area_of(unit)
 	var bar := Rect2(area.position + area.size * Vector2(0.08, 0.88), area.size * Vector2(0.84, 0.1))
 	var part := clampf(float(unit.hp) / maxi(1, unit.max_hp), 0, 1)
 	draw_rect(bar.grow(1), OUTLINE)
@@ -158,13 +172,13 @@ func _draw_health(unit: Dictionary) -> void:
 	_draw_text(str(unit.hp), area.position + area.size * Vector2(0.2, 0.74), int(maxf(11, area.size.x * 0.28)))
 
 
-func _draw_text(text: String, centre: Vector2, font_size: int) -> void:
+func _draw_text(text: String, centre: Vector2, font_size: int, colour := Color.WHITE) -> void:
 	var font := get_theme_default_font()
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var start := centre + Vector2(-width, font.get_ascent(font_size) - font.get_descent(font_size)) / 2
-	draw_string_outline(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, OUTLINE)
-	draw_string(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color.WHITE)
+	draw_string_outline(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 5, Color(OUTLINE, colour.a))
+	draw_string(font, start, text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, colour)
 
 
 func _shade(unit: Dictionary, colour: Color) -> Color:
-	return colour.darkened(0.45) if unit.get("faded", false) else colour
+	return (colour.darkened(0.45) if unit.get("faded", false) else colour) * unit.get("tint", Color.WHITE)

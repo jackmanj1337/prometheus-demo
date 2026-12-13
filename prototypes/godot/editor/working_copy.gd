@@ -5,9 +5,9 @@
 ## play are allowed, and listed in `problems`.
 extends RefCounted
 
-const Battle := preload("res://sim/battle.gd")
 const Format := preload("res://pack/format.gd")
 const JsonText := preload("res://io/json_text.gd")
+const PackFile := preload("res://pack/pack_file.gd")
 const Validator := preload("res://pack/validator.gd")
 
 ## The pack, its history or its file changed.
@@ -30,15 +30,12 @@ var _gesture := ""
 
 ## Replace the pack with one from a file. A refused file leaves everything as it was.
 func open(file: String) -> String:
-	var reader := JsonText.read_file(file)
-	if reader.error:
-		return reader.error
-	var report := Validator.check(reader.value)
-	if not report.opens:
-		return describe(report.problems[0])
-	pack = reader.value
+	var opened := PackFile.read(file)
+	if opened.error:
+		return opened.error
+	pack = opened.pack
 	path = file
-	problems = report.problems
+	problems = opened.problems
 	_saved = pack
 	_undo.clear()
 	_redo.clear()
@@ -112,7 +109,7 @@ func edit(label: String, change: Callable, gesture := "") -> String:
 		return ""
 	var report := Validator.check(draft)
 	if not report.opens:
-		return describe(report.problems[0])
+		return PackFile.describe(report.problems[0])
 	if gesture.is_empty() or gesture != _gesture:
 		_undo.append({"label": label, "pack": pack})
 	_gesture = gesture
@@ -198,19 +195,12 @@ func value_at(at: Array) -> Variant:
 
 ## Why the battle cannot be played, one message each. Empty when it can.
 func play_blockers() -> Array:
-	if problems:
-		return problems.map(describe)
-	var other := Battle.start_problem(pack)
-	return ["This battle cannot be played: %s." % other] if other else []
+	return PackFile.play_blockers(pack, problems)
 
 
 ## The problems whose location is exactly `at`.
 func problems_at(at: String) -> Array:
 	return problems.filter(func(problem: Dictionary) -> bool: return problem.at == at)
-
-
-static func describe(problem: Dictionary) -> String:
-	return "%s (%s at %s)" % [Validator.MEANINGS[problem.code], problem.code, problem.at if problem.at else "/"]
 
 
 static func _find(from: Dictionary, at: Array) -> Variant:

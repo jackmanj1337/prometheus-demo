@@ -54,3 +54,24 @@ func travel(start: Vector2i, limit := NO_LIMIT, blocked := {}) -> Dictionary:
 					costs[next] = total
 					by_cost.get_or_add(total, []).append(next)
 	return costs
+
+
+## A cheapest path from `start` to `goal`, with both ends. Only for showing a
+## move: the rules need just its ends. Without a way there it is a single jump.
+func route(start: Vector2i, goal: Vector2i, blocked := {}) -> Array[Vector2i]:
+	var costs := travel(start, NO_LIMIT, blocked)
+	if not costs.has(goal):
+		return [start, goal]
+	var path: Array[Vector2i] = [goal]
+	var seen := {goal: true}
+	while path[0] != start:
+		var best := path[0]
+		for step in STEPS:
+			var tile := path[0] + step
+			if costs.has(tile) and not seen.has(tile) and (best == path[0] or costs[tile] < costs[best]):
+				best = tile
+		if best == path[0]:
+			return [start, goal]
+		seen[best] = true
+		path.push_front(best)
+	return path
