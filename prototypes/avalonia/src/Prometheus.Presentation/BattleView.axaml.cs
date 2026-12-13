@@ -46,6 +46,9 @@ public sealed partial class BattleView : CommandPage
         Board.TilePressed += tile => { _cursor = tile; Choose(tile, pointer: true); };
         Board.Hovered += tile => { if (tile is { } over && over != _cursor) MoveCursor(over); };
         SizeChanged += (_, _) => Arrange();
+        // After the layout, when the log's new length is known.
+        LogText.SizeChanged += (_, _) => LogScroll.ScrollToEnd();
+        LogScroll.SizeChanged += (_, _) => LogScroll.ScrollToEnd();
         _clock.Tick += (_, _) => Tick();
         GoToReadyUnit(0);
         Refresh();
@@ -261,7 +264,6 @@ public sealed partial class BattleView : CommandPage
 
         LogText.Text = string.Join("\n", Session.Replay.Shown.Select(_text.Describe));
         MainScroll.Offset = default;
-        Dispatcher.UIThread.Post(LogScroll.ScrollToEnd, DispatcherPriority.Background);
     }
 
     private void ShowStep(PlayStep step)
@@ -348,7 +350,8 @@ public sealed partial class BattleView : CommandPage
             button.Click += (_, _) => act();
             Actions.Children.Add(button);
         }
-        if (Device != Device.Pointer && actions.Length > 0) FocusFirst();
+        // While a tile is being chosen, commands move on the map, so no button may look as if it would be pressed.
+        if (Device != Device.Pointer && (_page != Page.Battle || Session.Step != PlayStep.PickTile)) FocusFirst();
     }
 
     /// <summary>Both sides of an exchange, side by side.</summary>

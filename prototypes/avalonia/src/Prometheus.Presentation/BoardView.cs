@@ -24,8 +24,8 @@ public sealed class BoardView : Control
     private const double ComfortableTile = 44;
 
     private static readonly IBrush Shade = new SolidColorBrush(Color.Parse("#D0101418"));
-    private static readonly IBrush ReachableFill = new SolidColorBrush(Color.Parse("#702A7FFF"));
-    private static readonly IBrush TargetFill = new SolidColorBrush(Color.Parse("#70E02020"));
+    private static readonly IBrush ReachableFill = new SolidColorBrush(Color.Parse("#A03A7BFF"));
+    private static readonly IBrush TargetFill = new SolidColorBrush(Color.Parse("#90E02020"));
     private static readonly IPen GridLine = new Pen(new SolidColorBrush(Color.Parse("#30000000")), 0.25);
     private static readonly IPen Dark = new Pen(Brushes.Black, 0.6);
     private static readonly IPen RingEdge = new Pen(Brushes.Black, 0.4);
@@ -187,7 +187,7 @@ public sealed class BoardView : Control
         }
     }
 
-    /// <summary>Over the unit's upper half, kept inside the map so that nothing is cut off.</summary>
+    /// <summary>Above the unit, or below it in the top row, so that its health stays readable. Kept inside the map.</summary>
     private void DrawPopup(DrawingContext context, Popup popup, Rect area)
     {
         var (brush, size) = popup.Kind switch
@@ -198,7 +198,8 @@ public sealed class BoardView : Control
         };
         var width = Shape(popup.Text, size, brush).Width + 4;
         var middle = Math.Clamp(area.Center.X, width / 2, Math.Max(width / 2, Columns * Skin!.TileSize - width / 2));
-        var tag = new Rect(middle - width / 2, Math.Max(0, area.Top - size * 0.6), width, size * 1.3);
+        var height = size * 1.3;
+        var tag = new Rect(middle - width / 2, area.Top >= height ? area.Top - height : area.Bottom, width, height);
         context.DrawRectangle(Shade, new Pen(brush, 0.4), new RoundedRect(tag, 1.5));
         DrawText(context, popup.Text, tag.Center, size, brush);
     }

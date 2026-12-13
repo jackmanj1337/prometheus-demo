@@ -60,6 +60,8 @@ public sealed class InterfaceTests
             screen.Press("Next");
         }
         Look("next-turn");
+        var log = screen.All<ScrollViewer>().Single(s => s.Name == "LogScroll");
+        Assert.True(log.Offset.Y >= log.Extent.Height - log.Viewport.Height - 1, "The log does not show the latest events.");
     }
 
     /// <summary>Three targets at once, with a follow-up, is the most the reference units can ask of the layout.</summary>
@@ -151,6 +153,9 @@ public sealed class InterfaceTests
         screen.Send(Command.Previous);
         screen.Send(Command.Previous);
         Assert.Equal(new Tile(0, 7), screen.Board.Scene!.Cursor);
+        screen.Send(Command.Confirm);
+        Assert.DoesNotContain(screen.All<Button>(), b => b.IsFocused); // The cursor on the map is in use instead.
+        screen.Send(Command.Back);
         screen.Choose(new Tile(2, 7));
         Assert.Contains("Back to battle", screen.Labels);
         screen.Send(Command.Back);

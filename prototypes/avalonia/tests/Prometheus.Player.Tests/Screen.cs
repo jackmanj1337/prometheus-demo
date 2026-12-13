@@ -296,6 +296,7 @@ internal sealed class Screen : IDisposable
     public void Capture(string name)
     {
         Settle();
+        Settle(); // Scrolling to the end of the log waits for a first layout.
         var frame = Window.CaptureRenderedFrame();
         Assert.NotNull(frame);
         if (Environment.GetEnvironmentVariable("PROMETHEUS_SCREENSHOTS") is not { Length: > 0 } folder) return;

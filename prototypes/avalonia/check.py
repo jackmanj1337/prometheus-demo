@@ -1,4 +1,4 @@
-"""Test the rules and the editor, check every broken pack and compare every log. Needs Python 3.10 and the .NET 10 SDK.
+"""Test the rules, the editor and the player app, check every broken pack and compare every log. Needs Python 3.10 and the .NET 10 SDK.
 
 Run `python prototypes/avalonia/check.py` from any folder. The .NET SDK comes from
 DOTNET_ROOT when that is set, and from PATH otherwise.
@@ -47,14 +47,31 @@ def check_broken_packs(dotnet):
     print(f"{len(expected)} broken packs give the expected code and location. The reference pack has no problems.")
 
 
+def check_app_logs(folder):
+    """Compare what the player app saved, after playing through its window, with the shared answers.
+
+    The two scripts that expect a rejection are not here, because the app never offers an illegal action.
+    """
+    print("\n== Logs saved by the player app", flush=True)
+    expected = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in (KIT / "expected").glob("*.json")}
+    expected = {name: log for name, log in expected.items() if not log["rejected"]}
+    saved = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    wrong = sorted(name for name in expected.keys() | saved.keys() if expected.get(name) != saved.get(name))
+    if wrong:
+        sys.exit(f"FAILED: {', '.join(wrong)}")
+    print(f"{len(saved)} of {len(expected)} match.")
+
+
 def main():
     dotnet = find_dotnet()
     demo = ROOT / "tools/demo.py"
     run("Shared files", sys.executable, demo, "setup")
-    run("Rule and editor tests", dotnet, "test", "Prometheus.slnx", "-c", "Release", "--nologo", "-v", "quiet")
+    shutil.rmtree(OUT, ignore_errors=True)
+    os.environ["PROMETHEUS_APP_LOGS"] = str(OUT / "app")
+    run("Rule, editor and player tests", dotnet, "test", "Prometheus.slnx", "-c", "Release", "--nologo", "-v", "quiet")
+    check_app_logs(OUT / "app")
 
     check_broken_packs(dotnet)
-    shutil.rmtree(OUT, ignore_errors=True)
     for name in ("first", "second"):
         run(f"Headless runner, {name} run", dotnet, RUNNER,
             KIT / "reference-battle.json", KIT / "action-scripts.json", OUT / name)
