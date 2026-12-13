@@ -146,13 +146,13 @@ public sealed class BattleSession
     /// <summary>Forget the selection and the uncommitted move.</summary>
     public void Cancel() => (_selected, Destination, Aim) = (null, null, null);
 
-    /// <param name="cursor">The tile being pointed at.</param>
+    /// <param name="cursor">The tile being pointed at, shown while a tile is being chosen.</param>
     /// <param name="progress">How far the event being shown has got, from 0 to 1.</param>
     public BoardScene Scene(Tile? cursor = null, double progress = 1)
     {
         var scene = new BoardScene(Pack, Replay.Units.Select(u => Shown(u, progress)).ToList(), BoardScene.ObjectivesOf(Pack))
         {
-            Cursor = cursor,
+            Cursor = Step is PlayStep.PickUnit or PlayStep.PickTile ? cursor : null,
         };
         if (Step == PlayStep.Watching)
             return scene with
@@ -177,7 +177,7 @@ public sealed class BattleSession
     {
         var here = unit.Unit.Id == _selected && Destination is { } to ? to : unit.Tile;
         var walking = Replay.Walker == unit.Unit.Id && Replay.Path.Count > 1;
-        return new BoardUnit(unit.Unit.Sprite, unit.Unit.Faction, here, unit.Hp, unit.Unit.Hp, unit.HasActed)
+        return new BoardUnit(unit.Unit.Sprite, unit.Unit.Faction, here, unit.Hp, unit.Unit.Hp, unit.HasActed && Step != PlayStep.Over)
         {
             Fallen = unit.Fallen,
             At = walking ? Along(Replay.Path, progress) : null,

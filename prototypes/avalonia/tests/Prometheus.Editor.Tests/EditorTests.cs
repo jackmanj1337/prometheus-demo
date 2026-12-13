@@ -152,17 +152,19 @@ public sealed class EditorTests
         screen.Click("Save as…");
 
         screen.Click("Play");
+        screen.SkipEvents();
         Assert.Equal(30, screen.Board.Scene!.Units[0].Hp);
         screen.ClickTile(1, 6);
         screen.ClickTile(1, 5);
         screen.Capture("preview-move");
-        screen.Click("Wait here");
-        screen.Click("End turn");
+        screen.Click("Wait");
+        screen.EndTurn();
         screen.Capture("preview-after-enemy");
         Assert.Contains("attacks", screen.Text);
         screen.Click("Reset battle");
+        screen.SkipEvents();
         Assert.DoesNotContain("attacks", screen.Text);
-        screen.Click("End turn");
+        screen.EndTurn();
         screen.Click("Return to editor");
 
         screen.NextFile = screen.Temp("after.json");

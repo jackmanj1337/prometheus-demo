@@ -23,7 +23,8 @@ public sealed unsafe class SdlPads : IDisposable
 
     private readonly Dictionary<SDL_JoystickID, nint> _pads = [];
     private readonly Stopwatch _sinceSearch = new();
-    private readonly bool _works;
+    /// <summary>Whether SDL started. Having no gamepads is not a failure.</summary>
+    public bool Works { get; }
 
     public SdlPads()
     {
@@ -32,8 +33,8 @@ public sealed unsafe class SdlPads : IDisposable
             // The window belongs to Avalonia, so SDL must not wait for one of its own to have focus.
             SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1"u8);
             SDL_SetHint(SDL_HINT_JOYSTICK_THREAD, "1"u8);
-            _works = SDL_InitSubSystem(SDL_InitFlags.SDL_INIT_GAMEPAD);
-            if (!_works) Console.Error.WriteLine($"Gamepads are unavailable: {SDL_GetError()}");
+            Works = SDL_InitSubSystem(SDL_InitFlags.SDL_INIT_GAMEPAD);
+            if (!Works) Console.Error.WriteLine($"Gamepads are unavailable: {SDL_GetError()}");
         }
         catch (Exception problem) when (problem is DllNotFoundException or BadImageFormatException or EntryPointNotFoundException)
         {
@@ -43,7 +44,7 @@ public sealed unsafe class SdlPads : IDisposable
 
     public PadState? Read()
     {
-        if (!_works) return null;
+        if (!Works) return null;
         SDL_UpdateGamepads();
         if (!_sinceSearch.IsRunning || _sinceSearch.ElapsedMilliseconds > 500) Search();
         if (_pads.Count == 0) return null;
@@ -62,7 +63,7 @@ public sealed unsafe class SdlPads : IDisposable
 
     public void Dispose()
     {
-        if (!_works) return;
+        if (!Works) return;
         foreach (SDL_Gamepad* pad in _pads.Values) SDL_CloseGamepad(pad);
         _pads.Clear();
         SDL_QuitSubSystem(SDL_InitFlags.SDL_INIT_GAMEPAD);
