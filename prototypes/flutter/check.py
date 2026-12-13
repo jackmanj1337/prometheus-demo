@@ -1,7 +1,8 @@
 """Run every check for the Flutter prototype. Standard library only.
 
-Usage: python prototypes/flutter/check.py [--dart PATH]
-Dart is found through --dart, then the DART variable, then PATH.
+Usage: python prototypes/flutter/check.py [--dart PATH] [--rules-only]
+Dart is found through --dart, then the DART variable, then PATH. Flutter is
+expected beside it, as in the Flutter SDK. --rules-only needs Dart alone.
 """
 import argparse
 import os
@@ -13,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BATTLE = HERE / "battle"
+APPS = [HERE / "board", HERE / "editor"]
 MILESTONE = ROOT / "milestone-0"
 LOGS = HERE / "build" / "logs"
 
@@ -31,9 +33,14 @@ def read_logs(folder):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--dart", default=os.environ.get("DART") or "dart")
-    dart = shutil.which(parser.parse_args().dart)
+    parser.add_argument("--rules-only", action="store_true", help="skip everything that needs Flutter")
+    options = parser.parse_args()
+    dart = shutil.which(options.dart)
     if not dart:
         sys.exit("Dart was not found. Pass --dart PATH or set DART.")
+    flutter = shutil.which("flutter", path=Path(dart).parent)
+    if not flutter and not options.rules_only:
+        sys.exit("Flutter was not found beside Dart. Use the Dart in the Flutter SDK, or --rules-only.")
 
     shared = ROOT / "tools" / "demo.py"
     run("Shared files", sys.executable, shared, "setup", cwd=ROOT)
@@ -55,7 +62,16 @@ def main():
     first, second = map(read_logs, folders)
     if not first or first != second:
         sys.exit("FAILED: two separate runs wrote different logs")
-    print(f"\nAll checks passed. {len(first)} logs were identical in two separate runs.")
+
+    for app in [] if options.rules_only else APPS:
+        name = app.name
+        run(f"Packages: {name}", flutter, "pub", "get", "--enforce-lockfile", cwd=app)
+        run(f"Formatting: {name}", dart, "format", "--output=none", "--set-exit-if-changed", ".", cwd=app)
+        run(f"Analysis: {name}", flutter, "analyze", "--no-pub", cwd=app)
+        run(f"Tests: {name}", flutter, "test", "--no-pub", cwd=app)
+
+    scope = "Rules only. " if options.rules_only else ""
+    print(f"\nAll checks passed. {scope}{len(first)} logs were identical in two separate runs.")
 
 
 if __name__ == "__main__":

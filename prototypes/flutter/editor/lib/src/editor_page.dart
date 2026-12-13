@@ -29,6 +29,10 @@ class EditorApp extends StatelessWidget {
     theme: ThemeData(
       colorSchemeSeed: const Color(0xff2f6f8f),
       visualDensity: VisualDensity.compact,
+      snackBarTheme: const SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        width: 520,
+      ),
     ),
     home: EditorPage(openPath: openPath),
   );
@@ -239,6 +243,7 @@ class _EditorPageState extends State<EditorPage> {
   Future<void> _play() async {
     final copy = _copy!;
     if (!copy.isPlayable) return;
+    ScaffoldMessenger.of(context).clearSnackBars();
     await Navigator.push(
       context,
       MaterialPageRoute<void>(
@@ -844,11 +849,15 @@ class _EditorPageState extends State<EditorPage> {
             copy: copy,
             at: '$at/$list',
           );
-    Widget add(String label, String list, Json rule) => TextButton.icon(
-      onPressed: () =>
-          copy.change(label, addRule(copy.json, alliance, list, rule)),
-      icon: const Icon(Icons.add, size: 18),
-      label: Text(label),
+    Widget add(String label, String list, Json rule) => Align(
+      alignment: Alignment.centerLeft,
+      widthFactor: 1,
+      child: TextButton.icon(
+        onPressed: () =>
+            copy.change(label, addRule(copy.json, alliance, list, rule)),
+        icon: const Icon(Icons.add, size: 18),
+        label: Text(label),
+      ),
     );
     final units = copy.pack.units;
     return [

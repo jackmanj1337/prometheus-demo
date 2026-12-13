@@ -51,7 +51,7 @@ class Board extends StatefulWidget {
   /// Colours laid over the ground, below the units.
   final Map<Tile, Color> fills;
 
-  /// Borders drawn above the units.
+  /// Borders drawn around tiles, below the units.
   final Map<Tile, Color> outlines;
 
   final ValueChanged<Tile>? onPress;
@@ -169,6 +169,13 @@ final class _BoardPainter extends CustomPainter {
       final rect = geometry.rectOf(tile).deflate(_scale / 2);
       canvas.drawRect(rect, Paint()..color = colour);
     }
+    // Borders go below the units, so that they never hide a team ring.
+    for (final tile in objectives) {
+      _outline(canvas, tile, _objectiveBorder, 0);
+    }
+    for (final MapEntry(key: tile, value: colour) in board.outlines.entries) {
+      _outline(canvas, tile, colour, 1);
+    }
     // Units lower on the map stand in front.
     final units = [
       for (final unit in board.units)
@@ -176,12 +183,6 @@ final class _BoardPainter extends CustomPainter {
     ]..sort((a, b) => a.tile.row.compareTo(b.tile.row));
     for (final unit in units) {
       _unit(canvas, unit);
-    }
-    for (final tile in objectives) {
-      _outline(canvas, tile, _objectiveBorder, 0);
-    }
-    for (final MapEntry(key: tile, value: colour) in board.outlines.entries) {
-      _outline(canvas, tile, colour, 1);
     }
     for (final unit in units) {
       if (unit.health case final health?) _health(canvas, unit.tile, health);
@@ -251,8 +252,8 @@ final class _BoardPainter extends CustomPainter {
   }
 
   void _health(Canvas canvas, Tile tile, int health) {
-    final corner = geometry.rectOf(tile).bottomRight;
-    final centre = corner.translate(-3.5 * _scale, -3 * _scale);
+    final corner = geometry.rectOf(tile).topRight;
+    final centre = corner.translate(-3.5 * _scale, 3 * _scale);
     _text(canvas, '$health', centre, 6 * _scale);
   }
 
