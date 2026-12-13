@@ -161,6 +161,6 @@ None of these is settled by the supplied broken packs or the specification.
 | Stops and restarts | Stopped about 23:06, restarted 2026-12-13 01:30 |
 | Human help | None, apart from being told to continue |
 
-**State:** in progress. The screen-free part is done and tested: menus, cursor, playback of events and controller reading, in `src/play/`. Next is the player app's screens, then the interface tests.
+**State:** in progress. The player app runs and its interface tests pass. Next: check the screenshots, then the README, Linux and the pull request.
 
 **To resume:** read this log and `git status`, then run `npm ci`, `npm run check` and `npm run test:interface` in `prototypes/typescript`.

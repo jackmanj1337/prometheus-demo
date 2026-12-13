@@ -50,15 +50,14 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .notice { padding: 7px 12px; }
 .notice button { margin-left: 10px; padding: 1px 8px; }
 /* Floats, so the map never moves under the pointer. */
-.messages [role="alert"], .messages .good { position: fixed; z-index: 1; bottom: 12px; left: 50%; translate: -50%; max-width: 620px; border-radius: 6px; box-shadow: 0 4px 16px #000a; }
+.floating { position: fixed; z-index: 3; bottom: 12px; left: 50%; translate: -50%; max-width: 620px; border-radius: 6px; box-shadow: 0 4px 16px #000a; }
 .notice.good { background: #1d4d2b; }
 .notice.bad { background: #6b1f1f; }
 .notice.warn { background: #5c4708; }
 
 .welcome { margin: auto; display: grid; gap: 14px; justify-items: center; }
-.workspace, .preview { flex: 1; min-height: 0; display: grid; }
+.workspace { flex: 1; min-height: 0; display: grid; }
 .workspace { grid-template: minmax(0, 1fr) / 210px minmax(0, 1fr) 330px; }
-.preview { grid-template: minmax(0, 1fr) / minmax(0, 1fr) 380px; }
 
 .tools, .inspector { min-height: 0; display: flex; flex-direction: column; background: var(--panel); }
 .tools { gap: 4px; padding: 0 10px 10px; overflow-y: auto; border-right: 1px solid var(--line); }
@@ -91,11 +90,6 @@ details .spot { margin-top: 7px; }
 .fault { margin-top: 4px; color: var(--bad); }
 
 .board { min-width: 0; min-height: 0; overflow: auto; display: flex; }
-.board canvas { display: block; flex: none; margin: auto; touch-action: none; cursor: pointer; }
+.stage { position: relative; flex: none; margin: auto; }
+.board canvas { display: block; touch-action: none; cursor: pointer; }
 
-.orders { display: grid; gap: 6px; }
-.orders button { text-align: left; }
-.orders small { display: block; color: var(--text); }
-.result { padding: 8px; border-radius: 6px; background: #5c4708; font-weight: 700; }
-.events { flex: 1 0 120px; margin: 0; padding: 0; overflow-y: auto; list-style: none; font-size: 13px; }
-.events li { padding: 2px 0; border-bottom: 1px solid var(--raised); }

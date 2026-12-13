@@ -16,6 +16,7 @@
     "validate": "node src/validator/main.ts",
     "build": "node scripts/build.ts",
     "editor": "node scripts/build.ts && electron .",
+    "player": "node scripts/build.ts && electron out/app/player.mjs",
     "test:interface": "node scripts/build.ts && node --test \"tests/interface/*.test.ts\""
   },
   "dependencies": {
@@ -34,5 +35,5 @@
     "typescript": "7.0.2",
     "vite": "8.4.2"
   },
-  "main": "out/app/main.mjs"
+  "main": "out/app/editor.mjs"
 }

@@ -19,10 +19,21 @@ export interface Scene {
   readonly objectives: readonly Tile[];
   readonly selected?: Tile | null;
   readonly hover?: Tile | null;
+  readonly cursor?: Tile | null;
+  /** The unit an attack is aimed at. */
+  readonly aimed?: Tile | null;
   readonly reachable?: readonly Tile[];
   readonly targets?: readonly Tile[];
   readonly problems?: readonly Tile[];
-  readonly showHealth: boolean;
+  /** A battle shows health and gives the map more room. The editor marks tiles just off the map. */
+  readonly mode: "edit" | "play";
+}
+
+/** Where the map sits on the canvas, in screen pixels. */
+export interface Geometry {
+  readonly tile: number;
+  readonly left: number;
+  readonly top: number;
 }
 
 const INK = 0x14171c;
@@ -32,9 +43,23 @@ const BLUE = 0x2d7ff9;
 const RED = 0xe03131;
 const MAGENTA = 0xff2bd6;
 
-/** Tiles left free around the map for coordinates and for sprites that overlap the edge. */
-const MARGIN = 1;
-const SMALLEST_TILE = 32;
+/** Room around the map, in tiles, for coordinates and for sprites that overlap the edge. */
+const MARGINS = {
+  edit: { left: 1, right: 1, top: 1, bottom: 1 },
+  play: { left: 0.5, right: 0.15, top: 0.65, bottom: 0.45 },
+} as const;
+/** A smaller tile would be hard to read, or in play hard to tap. A large map scrolls instead. */
+const SMALLEST_TILE = { edit: 32, play: 40 } as const;
+
+/**
+ * Screen pixels for each art pixel. Whole multiples keep pixel art even. Small
+ * screens in play need the steps between, as fine as the screen can show.
+ */
+function scaleFor(mode: Scene["mode"], fit: number, t: number): number {
+  const step = mode === "play" && fit < 3 ? 1 / Math.max(2, window.devicePixelRatio) : 1;
+  const steps = (size: number) => size / step + 1e-6;
+  return Math.max(Math.ceil(SMALLEST_TILE[mode] / t / step - 1e-6), Math.floor(steps(fit))) * step;
+}
 
 /** One drawing. `world` is in art pixels, and `labels` is in screen pixels so text stays sharp. */
 interface Layers {
@@ -51,7 +76,7 @@ interface Layers {
 /** Draws scenes on a canvas. It decides nothing about the game. */
 export class Board {
   readonly #app: Application;
-  #tileOnScreen = SMALLEST_TILE;
+  #at: Geometry = { tile: 1, left: 0, top: 0 };
 
   private constructor(app: Application) {
     this.#app = app;
@@ -81,42 +106,43 @@ export class Board {
 
   /** The tile under a point on the canvas. It may be off the map. */
   tileAt(x: number, y: number): Tile {
-    const size = this.#tileOnScreen;
-    return [Math.floor(x / size) - MARGIN, Math.floor(y / size) - MARGIN];
+    const { tile, left, top } = this.#at;
+    return [Math.floor((x - left) / tile), Math.floor((y - top) / tile)];
   }
 
-  show(scene: Scene, art: Art, room: { readonly width: number; readonly height: number }): void {
+  show(scene: Scene, art: Art, room: { readonly width: number; readonly height: number }): Geometry {
     const t = art.skin.tile_size;
-    const width = (scene.pack.grid[0]!.length + 2 * MARGIN) * t;
-    const height = (scene.pack.grid.length + 2 * MARGIN) * t;
-    // Whole multiples keep pixel art even. A large map scrolls instead of shrinking further.
-    const fit = Math.floor(Math.min(room.width / width, room.height / height));
-    const scale = Math.max(Math.ceil(SMALLEST_TILE / t), fit);
-    this.#tileOnScreen = t * scale;
+    const margin = MARGINS[scene.mode];
+    const width = (scene.pack.grid[0]!.length + margin.left + margin.right) * t;
+    const height = (scene.pack.grid.length + margin.top + margin.bottom) * t;
+    const scale = scaleFor(scene.mode, Math.min(room.width / width, room.height / height), t);
+    this.#at = { tile: t * scale, left: margin.left * t * scale, top: margin.top * t * scale };
     this.#app.renderer.resize(width * scale, height * scale);
-    this.canvas.dataset["tile"] = String(t * scale);
+    Object.assign(this.canvas.dataset, this.#at);
 
     const { stage } = this.#app;
     for (const child of stage.removeChildren()) child.destroy({ children: true });
-    const origin = { x: MARGIN * t * scale, y: MARGIN * t * scale };
+    const origin = { x: this.#at.left, y: this.#at.top };
     const world = stage.addChild(new Container({ ...origin, scale }));
     const labels = stage.addChild(new Container(origin));
     const layers: Layers = { scene, art, world, labels, t, scale };
     drawMap(layers);
     drawUnits(layers);
     drawMarks(layers);
-    if (scene.showHealth) drawHealth(layers);
+    if (scene.mode === "play") drawHealth(layers);
     this.#app.render();
+    return this.#at;
   }
 }
 
 function drawMap({ scene, art, world, labels, t, scale }: Layers): void {
   const { pack, objectives, reachable = [], targets = [] } = scene;
   const size = t * scale;
+  const margin = MARGINS[scene.mode];
   // Some supplied tiles have clear pixels, which are meant to look white.
   world.addChild(new Graphics().rect(0, 0, pack.grid[0]!.length * t, pack.grid.length * t).fill(WHITE));
   for (const [row, line] of pack.grid.entries()) {
-    labels.addChild(label(String(row), 13, -size * 0.3, (row + 0.5) * size));
+    labels.addChild(label(String(row), 13, (-margin.left / 2) * size, (row + 0.5) * size));
     for (let column = 0; column < line.length; column += 1) {
       const isObjective = objectives.some(([c, r]) => c === column && r === row);
       const type = terrainAt(pack, [column, row])!.id;
@@ -125,7 +151,7 @@ function drawMap({ scene, art, world, labels, t, scale }: Layers): void {
     }
   }
   for (let column = 0; column < pack.grid[0]!.length; column += 1)
-    labels.addChild(label(String(column), 13, (column + 0.5) * size, (pack.grid.length + 0.6) * size));
+    labels.addChild(label(String(column), 13, (column + 0.5) * size, (pack.grid.length + margin.bottom / 2) * size));
 
   const tint = (tiles: readonly Tile[], color: number) => {
     for (const [c, r] of tiles)
@@ -187,12 +213,26 @@ function drawMarks({ scene, world, labels, t, scale }: Layers): void {
         .rect(c * t + inset, r * t + inset, t - 2 * inset, t - 2 * inset)
         .stroke({ color, width }),
     );
+  /** Four corner marks over a dark edge, which show on any ground. */
+  const corners = ([c, r]: Tile, color: number, width: number, length: number) => {
+    const [x, y] = [c * t, r * t];
+    const lines = new Graphics();
+    for (const stroke of [{ color: INK, width: width + 1 }, { color, width }]) {
+      for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + t, y, -1, 1], [x, y + t, 1, -1], [x + t, y + t, -1, -1]] as const)
+        lines.moveTo(cx + dx * length, cy).lineTo(cx, cy).lineTo(cx, cy + dy * length);
+      lines.stroke(stroke);
+    }
+    world.addChild(lines);
+  };
   for (const tile of scene.objectives) {
     frame(tile, INK, 0.25, 1.75);
     frame(tile, GOLD, 0.25, 1);
   }
+  for (const tile of scene.mode === "play" ? (scene.targets ?? []) : []) corners(tile, RED, 1, 3.5);
+  if (scene.aimed) frame(scene.aimed, RED, 0.75, 1.5);
   if (scene.hover) frame(scene.hover, WHITE, 0.25, 0.5);
   if (scene.selected) frame(scene.selected, WHITE, 1.25, 0.75);
+  if (scene.cursor) corners(scene.cursor, GOLD, 1.5, 5);
   for (const [c, r] of scene.problems ?? []) {
     const [x, y] = [(c + 0.82) * t * scale, (r + 0.18) * t * scale];
     labels.addChild(
