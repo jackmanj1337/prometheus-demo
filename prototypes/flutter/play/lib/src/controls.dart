@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
@@ -117,6 +118,52 @@ class _ControlScopeState extends State<ControlScope> {
       SingleActivator(LogicalKeyboardKey.keyE): NextUnitIntent(),
       SingleActivator(LogicalKeyboardKey.keyQ): NextUnitIntent(backwards: true),
     },
-    child: widget.child,
+    child: FocusTraversalGroup(policy: NearestRowPolicy(), child: widget.child),
   );
+}
+
+/// Moves the focus one row at a time.
+///
+/// Flutter's own rule prefers whatever is straight above or below, so it can
+/// jump over a row whose buttons stand further to the side.
+class NearestRowPolicy extends ReadingOrderTraversalPolicy {
+  NearestRowPolicy();
+
+  static const _sameRow = 12;
+
+  @override
+  bool inDirection(FocusNode currentNode, TraversalDirection direction) {
+    final scope = currentNode.nearestScope!;
+    final current = scope.focusedChild;
+    if (current == null) return super.inDirection(currentNode, direction);
+    final from = current.rect.center;
+    Offset away(FocusNode node) => node.rect.center - from;
+    double across(FocusNode node) => away(node).dx.abs();
+    double along(FocusNode node) => away(node).dy.abs();
+    bool isAhead(FocusNode node) => switch (direction) {
+      TraversalDirection.up => away(node).dy < -_sameRow,
+      TraversalDirection.down => away(node).dy > _sameRow,
+      TraversalDirection.left => along(node) <= _sameRow && away(node).dx < 0,
+      TraversalDirection.right => along(node) <= _sameRow && away(node).dx > 0,
+    };
+
+    final ahead = [
+      for (final node in scope.traversalDescendants)
+        if (node != current && isAhead(node)) node,
+    ];
+    if (ahead.isEmpty) return false;
+    final row = ahead.map(along).reduce(min) + _sameRow;
+    final next = ahead
+        .where((node) => along(node) <= row)
+        .reduce((best, node) => across(node) < across(best) ? node : best);
+    requestFocusCallback(
+      next,
+      alignmentPolicy: switch (direction) {
+        TraversalDirection.up || TraversalDirection.left =>
+          ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+        _ => ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      },
+    );
+    return true;
+  }
 }

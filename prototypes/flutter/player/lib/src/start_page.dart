@@ -58,13 +58,12 @@ class _StartPageState extends State<StartPage> {
     if (mounted) setState(() => _refusal = refusal);
   }
 
-  Future<void> _openReference() => _try(
-    'The reference battle could not be opened',
-    () async {
-      final text = await rootBundle.loadString('assets/reference-battle.json');
-      _use(jsonObject(jsonDecode(text)));
-    },
-  );
+  Future<void> _openReference() =>
+      _try('The reference battle could not be opened', () async {
+        final data = await rootBundle.load('assets/reference-battle.json');
+        final text = utf8.decode(Uint8List.sublistView(data));
+        _use(jsonObject(jsonDecode(text)));
+      });
 
   Future<void> _openPack(String path) =>
       _try('${fileNameOf(path)} cannot be played', () {
