@@ -50,7 +50,7 @@ func open(name: String) -> void:
 			_at("SeedPage").text = str(_screen.battle_seed)
 			_screen.add_button(_at("PageActions"), "Start again", _start_again)
 		"leave":
-			_at("Status").text = _screen.leave_warning
+			_at("Status").text = "The battle is over." if _screen.is_over() else _screen.leave_warning
 			_screen.add_button(_at("PageActions"), _screen.leave_label, _leave)
 	if page != "menu":
 		_screen.add_button(_at("PageActions"), "Back", back)

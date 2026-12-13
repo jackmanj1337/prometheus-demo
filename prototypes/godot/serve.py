@@ -50,10 +50,17 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        # Browsers drop connections whenever they like. Anything else is worth seeing.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
+
 def make_server(port, host="localhost"):
     if not (WEB / "index.html").exists():
         sys.exit("Nothing to serve yet. Run build.py web first.")
-    return http.server.ThreadingHTTPServer((host, port), functools.partial(Handler, directory=WEB))
+    return Server((host, port), functools.partial(Handler, directory=WEB))
 
 
 def main():
