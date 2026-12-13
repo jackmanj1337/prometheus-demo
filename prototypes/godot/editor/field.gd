@@ -80,6 +80,8 @@ func refresh() -> void:
 				_show_number(_inputs[i], value[i])
 		"flag":
 			_inputs[0].button_pressed = value
+			# In words too, because an empty box is faint.
+			_inputs[0].text = "Yes" if value else "No"
 		"choice", "reference":
 			_show_choice(_inputs[0], value)
 	_refreshing = false
