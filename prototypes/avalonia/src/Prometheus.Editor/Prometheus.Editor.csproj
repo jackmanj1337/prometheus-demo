@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="../Prometheus.Presentation/Prometheus.Presentation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The frozen battle and art are copied beside the app, never edited. -->
+    <Content Include="../../../../milestone-0/art/**" LinkBase="content/art" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../../../milestone-0/reference-battle.json" LinkBase="content" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,5 +1,8 @@
 <Solution>
   <Project Path="src/Prometheus.Simulation/Prometheus.Simulation.csproj" />
   <Project Path="src/Prometheus.Runner/Prometheus.Runner.csproj" />
+  <Project Path="src/Prometheus.Presentation/Prometheus.Presentation.csproj" />
+  <Project Path="src/Prometheus.Editor/Prometheus.Editor.csproj" />
   <Project Path="tests/Prometheus.Simulation.Tests/Prometheus.Simulation.Tests.csproj" />
+  <Project Path="tests/Prometheus.Editor.Tests/Prometheus.Editor.Tests.csproj" />
 </Solution>

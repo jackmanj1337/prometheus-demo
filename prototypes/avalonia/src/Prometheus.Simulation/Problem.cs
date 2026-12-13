@@ -27,6 +27,7 @@ public sealed record Problem(ProblemCode Code, string At)
         ProblemCode.UnevenGrid => "Map rows must all have the same length, and at least one tile.",
         ProblemCode.UnknownReference => "This name, symbol or choice is not defined.",
         ProblemCode.DuplicateId => "This ID is already used.",
+        ProblemCode.MissingObjective when At == "/factions" => "No faction is controlled by a person.",
         ProblemCode.MissingObjective => "The player's side has no way to win. Add a Seize objective.",
         ProblemCode.NoEligibleUnit => "Nobody on this side can seize. Select a unit and tick Can seize.",
         ProblemCode.InvalidObjectiveTile => "The objective is on a wall or off the map. Move it.",
